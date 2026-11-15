@@ -221,7 +221,7 @@ public final class FishingGame {
         if (spec.resident && targets.stream().anyMatch(t -> t.spec.itemId == spec.itemId)) return;
         long fishCount = targets.stream().filter(t -> t.spec.fish).count();
         if (spec.fish && (fishCount >= Math.min(maxTargets - 2, Math.round(populationLimit(stock) * Math.max(0.4F, abundance))) || random.nextFloat() > stock)) return;
-        if (!spec.fish && targets.stream().filter(t -> !t.spec.fish).count() >= 2) return;
+        if (!spec.fish && targets.stream().filter(t -> !t.spec.fish).count() >= 5) return;
         for (int attempt = 0; attempt < 20; attempt++) {
             float x, y, angle;
             if (initial) {
