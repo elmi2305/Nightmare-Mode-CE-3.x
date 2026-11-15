@@ -246,7 +246,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         if (amount < 0) NMInventoryLocks.dropLockedItems((EntityPlayer)(Object)this, false);
     }
 
-    @ModifyVariable(method = "attackTargetEntityWithCurrentItem", at = @At(value = "STORE"), ordinal = 0)
+    @ModifyVariable(method = "attackTargetEntityWithCurrentItem", at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 1, allow = 1)
     private float applySkillMeleeDamage(float damage) {
         float setMultiplier = ArmorSetHelper.isWearingCompleteDeadzoneSet(this)
                 || ArmorSetHelper.isWearingCompleteDarkSet(this) ? 1.25F : 1.0F;
