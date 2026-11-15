@@ -175,6 +175,7 @@
     "blocks.HopperTileEntityMixin",
     "blocks.KilnBlockMixin",
     "blocks.LapisOreBlockMixin",
+    "blocks.LavaIgnitionMixin",
     "blocks.MillstoneTileEntityMixin",
     "blocks.MushroomBlockBrownMixin",
     "blocks.MushroomCapBlockMixin",
