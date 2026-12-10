@@ -46,6 +46,7 @@ import com.itlesports.nightmaremode.skill.SkillNode;
 import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import com.itlesports.nightmaremode.skill.SkillRecipeGates;
 import com.itlesports.nightmaremode.tradetweaks.TradeTweaks;
+import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.*;
 
@@ -202,11 +203,13 @@ public abstract class NMInitializer implements AchievementExt {
         addCraftingRecipes();
         addAutoAnvilUpgradeRecipes();
         addAlloyToolRecipes();
+        com.itlesports.nightmaremode.item.JourneyAlloys.addRecipes();
         validateUltimateCraftingRecipeRegistrations();
         addWashingRecipes();
         addMiscRecipes();
         addHammerRecipes();
         normalizeWoodSawOutputs();
+        addJourneyWoodRecipes();
         addCampfireRecipes();
         addCrucibleRecipes();
         addCauldronRecipes();
@@ -223,6 +226,7 @@ public abstract class NMInitializer implements AchievementExt {
         addMultiplayerRecipes();
         addAccessibleStorageRecipes();
         addSkillLockedRecipes();
+        JourneyRecipes.register();
         addApprovedHandInRecipeGates();
         CraftingManager.getInstance().getRecipeList().add(new com.itlesports.nightmaremode.crafting.recipe.types.DivingTankAttachmentRecipe(false).hideFromEMI());
         CraftingManager.getInstance().getRecipeList().add(new com.itlesports.nightmaremode.crafting.recipe.types.DivingTankAttachmentRecipe(true).hideFromEMI());
@@ -1267,7 +1271,7 @@ public abstract class NMInitializer implements AchievementExt {
         buy("nmNetherTier1FireCharge", profession, 2, Item.fireballCharge.itemID, 0, 48, 64, 0.35F);
         buy("nmNetherTier1GlowstoneDust", profession, 3, Item.glowstone.itemID, 0, 48, 64, 0.35F);
         buy("nmNetherTier1Glowstone", profession, 4, Block.glowStone.blockID, 0, 48, 64, 0.35F);
-        buy("nmNetherTier1Wart", profession, 4, Item.netherStalkSeeds.itemID, 0, 48, 64, 0.35F);
+        buy("nmNetherTier1Wart", profession, 4, Item.netherStalkSeeds.itemID, 0, 8, 16, 0.35F);
         buy("nmNetherTier1Brick", profession, 4, BTWItems.netherBrick.itemID, 0, 48, 64, 0.35F);
 
         sell("nmNetherTier2HempSeeds", profession, 1, BTWItems.hempSeeds.itemID, 0, 5, 8, 3.0F, false, 2, 4);
@@ -1336,6 +1340,7 @@ public abstract class NMInitializer implements AchievementExt {
         sell("nmNetherTier3Diamond", profession, 1, Item.diamond.itemID, 0, 1, 1, 0.35F, false, 24, 36);
         buy("nmNetherTier3Crucible", profession, 2, BTWBlocks.crucible.blockID, 0, 1, 1, 0.4F, false, 12, 18);
         sell("nmNetherTier3ChunkLoader", profession, 2, NMBlocks.chunkLoader.blockID, 0, 1, 1, 0.5F, false, 20, 30);
+        sell("nmNetherTier3HellGem", profession, 2, NMItems.hellGem.itemID, 0, 3, 5, 0.35F, false, 3, 5);
         sell("nmNetherTier3PrecisionGear", profession, 4, NMItems.crystalPrecisionGear.itemID, 0, 1, 2, 0.5F, false, 18, 30);
         sell("nmNetherTier3TungstenIngot", profession, 5, NMItems.tungstenIngot.itemID, 0, 2, 4, 0.55F, false, 24, 36);
 
@@ -1402,11 +1407,11 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(BTWItems.ironNugget, 4), (TagOrStack[])new ItemStack[]{new ItemStack(BTWItems.screw)});
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(BTWItems.ironNugget, 4), (TagOrStack[])new ItemStack[]{new ItemStack(BTWBlocks.screwPump)});
 
-        RecipeManager.addStokedCrucibleRecipe(new ItemStack(BTWItems.ironNugget, 8), (TagOrStack[])new ItemStack[]{new ItemStack(NMItems.ironScythe)});
-        RecipeManager.addStokedCrucibleRecipe(new ItemStack(BTWItems.diamondIngot, 2), (TagOrStack[])new ItemStack[]{new ItemStack(NMItems.diamondScythe)});
-        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.tungstenIngot, 2), (TagOrStack[])new ItemStack[]{new ItemStack(NMItems.tungstenScythe)});
-        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.blackglassIngot, 2), (TagOrStack[])new ItemStack[]{new ItemStack(NMItems.blackglassScythe)});
-        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.deadzoneAlloyIngot, 1), (TagOrStack[])new ItemStack[]{new ItemStack(NMItems.deadzoneScythe)});
+        addCrucibleRecovery(new ItemStack(Item.ingotIron, 2), NMItems.ironScythe);
+        addCrucibleRecovery(new ItemStack(BTWItems.diamondIngot, 2), NMItems.diamondScythe);
+        addCrucibleRecovery(new ItemStack(NMItems.tungstenIngot, 2), NMItems.tungstenScythe);
+        addCrucibleRecovery(new ItemStack(NMItems.blackglassIngot, 2), NMItems.blackglassScythe);
+        addCrucibleRecovery(new ItemStack(NMItems.deadzoneAlloyIngot, 2), NMItems.deadzoneScythe);
 
 
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.refinedDiamondIngot), new ItemStack[]{
@@ -1423,8 +1428,11 @@ public abstract class NMInitializer implements AchievementExt {
                 new ItemStack(Item.ingotIron), new ItemStack(BTWItems.coalDust),
                 new ItemStack(BTWItems.soulUrn), new ItemStack(BTWItems.soulFlux)
         });
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.platinumIngot), new ItemStack[]{
+                new ItemStack(NMItems.rawPlatinum)
+        });
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(BTWItems.soulforgedSteelIngot), new ItemStack[]{
-                new ItemStack(Item.ingotIron),
+                new ItemStack(NMItems.platinumIngot),
                 new ItemStack(BTWItems.coalDust, 2),
                 new ItemStack(BTWItems.soulUrn),
                 new ItemStack(BTWItems.soulFlux, 2),
@@ -1437,6 +1445,7 @@ public abstract class NMInitializer implements AchievementExt {
 
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.bloodIngot), new ItemStack[]{
                 new ItemStack(NMItems.refinedDiamondIngot),
+                new ItemStack(NMItems.platinumCatalyst),
                 new ItemStack(NMItems.bloodOrb, 8),
                 new ItemStack(NMItems.deadzoneShard, 4),
                 new ItemStack(NMItems.nickelBinding, 4),
@@ -3404,6 +3413,10 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.highSpeedMinecart), new Object[]{Item.minecartEmpty, NMTags.highSpeedCartReinforcements});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.highSpeedChestMinecart), new Object[]{Item.minecartCrate, NMTags.highSpeedCartReinforcements});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.highSpeedFurnaceMinecart), new Object[]{Item.minecartPowered, NMTags.highSpeedCartReinforcements});
+        RecipeManager.addRecipe(new ItemStack(NMItems.highSpeedChestMinecart), new Object[]{
+                "H", "C", 'H', BTWBlocks.chest, 'C', NMItems.highSpeedMinecart});
+        RecipeManager.addRecipe(new ItemStack(NMItems.highSpeedFurnaceMinecart), new Object[]{
+                "F", "C", 'F', NMTags.netherCartFurnaces, 'C', NMItems.highSpeedMinecart});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.drill), new Object[]{new ItemStack(BTWItems.pointyStick, 1, Short.MAX_VALUE), NMTags.netherCompatibleSticks, NMTags.toolStringsWithCrude, BTWItems.sawDust});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.stoneLeafRake), new Object[]{BTWTags.looseCobblestones, NMTags.netherCompatibleSticks, NMTags.netherCompatibleSticks, NMTags.netherCompatibleSticks});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.ironLeafRake), new Object[]{Item.ingotIron, NMTags.netherCompatibleSticks, NMTags.netherCompatibleSticks, NMTags.netherCompatibleSticks});
@@ -3530,7 +3543,8 @@ public abstract class NMInitializer implements AchievementExt {
                             Character.valueOf('R'), Item.redstone,
                             Character.valueOf('G'), BTWItems.gear,
                             Character.valueOf('K'), new ItemStack(extractorKeys[type], 1, extractorMetadata[type])}),
-                    NMSkillNodes.CRAFT_BOOK_64, NMSkillNodes.BRING_REDSTONE_16, NMSkillNodes.BRING_GEAR_64);
+                    NMSkillNodes.CRAFT_BOOK_64, NMSkillNodes.BRING_REDSTONE_16, NMSkillNodes.BRING_GEAR_64,
+                    com.itlesports.nightmaremode.block.tileEntities.TerrainExtractorTileEntity.requiredSkill(type));
         }
 
         CraftingManager.getInstance().getRecipeList().add(new QuestToolRepairRecipe(
@@ -5495,6 +5509,31 @@ public abstract class NMInitializer implements AchievementExt {
             }
         }
     }
+
+    private static void addJourneyWoodRecipes() {
+        SawCraftingManager saw = SawCraftingManager.instance;
+        for (JourneyBiome biome : JourneyBiome.values()) {
+            Block log = biome.logBlock();
+            int wood = biome.baseWood();
+            RecipeManager.addLogChoppingRecipe(
+                    new ItemStack(Block.planks, 2, wood),
+                    new ItemStack[]{new ItemStack(BTWItems.bark, 1, wood), new ItemStack(BTWItems.sawDust, 2)},
+                    new ItemStack(Item.stick, 2),
+                    new ItemStack[]{new ItemStack(BTWItems.bark, 1, wood), new ItemStack(BTWItems.sawDust, 4)},
+                    new ItemStack(log));
+            RecipeManager.addKilnRecipe(new ItemStack(Item.coal, 1, 1), log);
+
+            ItemStack[] vanillaOutput = saw.getRecipeResult(Block.wood, wood);
+            if (vanillaOutput == null) continue;
+            ItemStack[] output = new ItemStack[vanillaOutput.length];
+            for (int slot = 0; slot < vanillaOutput.length; ++slot) {
+                output[slot] = vanillaOutput[slot].copy();
+            }
+            int[] placedMetadata = wood == 0 ? new int[]{0, 4, 8} : new int[]{0, wood, wood | 4, wood | 8};
+            saw.addRecipe(output, log, placedMetadata);
+        }
+    }
+
     private static void addMultiplayerRecipes(){
         if(MinecraftServer.getIsServer()){
 

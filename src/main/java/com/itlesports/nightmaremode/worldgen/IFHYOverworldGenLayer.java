@@ -5,7 +5,7 @@ import net.minecraft.src.*;
 /**
  * ifhy's overworld biome pipeline.
  *
- * the vanilla biome roster, terrain noise, and decorators remain untouched.
+ * journey biome variants replace some climate cells before the zoom and river passes.
  * cold regions allow some plains and forest, breaking up broad snow fields.
  * the ocean breakup pass runs before mushroom islands are considered.
  */

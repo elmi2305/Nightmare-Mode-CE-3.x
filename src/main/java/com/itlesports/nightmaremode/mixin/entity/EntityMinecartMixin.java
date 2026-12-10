@@ -191,7 +191,8 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             return;
         }
         this.minecartItemToDrop = switch (minecart.getMinecartType()) {
-            case 1 -> NMItems.highSpeedChestMinecart;
+            case 1 -> this.minecartItemToDrop == Item.minecartCrate
+                    ? NMItems.highSpeedChestMinecart : NMItems.highSpeedMinecart;
             case 2 -> NMItems.highSpeedMinecart;
             default -> NMItems.highSpeedMinecart;
         };
@@ -311,16 +312,23 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             return;
         }
 
-        double acceleration = cart.getMinecartType() == 2 ? 0.145D : 0.12D;
-        if (this.nightmareMode$isHighSpeed()) {
-            acceleration *= 1.25D;
-        }
+        boolean limitRiderPush = this.nightmareMode$isHighSpeed() || cart.getMinecartType() == 2;
+        if (limitRiderPush && speed >= 0.4D) return;
+
+        double acceleration = 0.12D;
         if (cart.getMinecartType() == 2) {
             int extraCarts = Math.max(0, this.nightmareMode$getTrainLength() - 5);
             acceleration /= 1.0D + extraCarts * 0.18D;
         }
         cart.motionX += forwardX * acceleration * input;
         cart.motionZ += forwardZ * acceleration * input;
+        if (limitRiderPush) {
+            double pushedSpeed = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ);
+            if (pushedSpeed > 0.4D) {
+                cart.motionX *= 0.4D / pushedSpeed;
+                cart.motionZ *= 0.4D / pushedSpeed;
+            }
+        }
     }
 
     @Inject(method = "func_94088_b", at = @At("HEAD"), cancellable = true)

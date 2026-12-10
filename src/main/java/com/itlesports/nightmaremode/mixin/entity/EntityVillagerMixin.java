@@ -20,6 +20,7 @@ import com.itlesports.nightmaremode.entity.EntityFishermanVillager;
 import com.itlesports.nightmaremode.skill.SkillHandler;
 import com.itlesports.nightmaremode.util.interfaces.FoodItemExt;
 import com.itlesports.nightmaremode.util.interfaces.VillagerHunger;
+import com.itlesports.nightmaremode.util.interfaces.VillagerEntryQuest;
 import net.minecraft.src.*;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -37,7 +38,7 @@ import static com.itlesports.nightmaremode.util.NMFields.HARDMODE;
 
 
 @Mixin(EntityVillager.class)
-public abstract class EntityVillagerMixin extends EntityAgeable implements IMerchant, INpc, VillagerHunger {
+public abstract class EntityVillagerMixin extends EntityAgeable implements IMerchant, INpc, VillagerHunger, VillagerEntryQuest {
 
     @Unique private static final int VILLAGER_HUNGER_WATCHER_ID = 30;
     @Unique private static final int MAX_VILLAGER_HUNGER = 60;
@@ -114,6 +115,11 @@ public abstract class EntityVillagerMixin extends EntityAgeable implements IMerc
     @Unique private int nightmareMode$questDialogueStage;
     @Unique private boolean nightmareMode$questIssued;
     @Unique private boolean nightmareMode$questComplete;
+
+    @Override
+    public void nm$completeEntryQuest() {
+        this.nightmareMode$questComplete = true;
+    }
     @Unique private int nightmareMode$questAnswerItem = -1;
     @Unique private int nightmareMode$questAnswerMeta = -1;
     @Unique private int nightmareMode$questAnswerAmount = 1;

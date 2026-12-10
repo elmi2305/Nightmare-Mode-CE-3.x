@@ -11,8 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class SlotBrewingStandIngredientMixin {
     @Inject(method = "isItemValid", at = @At("HEAD"), cancellable = true)
     private void allowCustomIngredient(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (BrewingStandRecipeManager.instance.isIngredient(stack)) {
-            cir.setReturnValue(true);
-        }
+        cir.setReturnValue(BrewingStandRecipeManager.instance.isIngredient(stack));
     }
 }

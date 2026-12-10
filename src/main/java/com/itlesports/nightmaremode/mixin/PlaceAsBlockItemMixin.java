@@ -14,6 +14,7 @@ import net.minecraft.src.MathHelper;
 import net.minecraft.src.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -173,6 +174,7 @@ public abstract class PlaceAsBlockItemMixin {
             ++targetY;
         }
         if (!world.doesBlockHaveSolidTopSurface(targetX, targetY - 1, targetZ)
+                && !this.placePlankSubstrate(world, player, targetX, targetY - 1, targetZ)
                 && !this.placeSubstrate(world, player, targetX, targetY - 1, targetZ)) {
             return false;
         }
@@ -198,6 +200,28 @@ public abstract class PlaceAsBlockItemMixin {
     private boolean isReplaceable(World world, int x, int y, int z) {
         int blockId = world.getBlockId(x, y, z);
         return blockId == 0 || Block.blocksList[blockId].blockMaterial.isReplaceable();
+    }
+
+    @Unique
+    private boolean placePlankSubstrate(World world, EntityPlayer player, int x, int y, int z) {
+        int plankSlot = -1;
+        ItemStack[] inventory = player.inventory.mainInventory;
+        for (int slot = 0; slot < inventory.length; ++slot) {
+            ItemStack stack = inventory[slot];
+            if (stack == null || stack.itemID != Block.planks.blockID || stack.stackSize <= 0) continue;
+            if (plankSlot == -1) plankSlot = slot;
+            if (stack.getItemDamage() == 4) {
+                plankSlot = slot;
+                break;
+            }
+        }
+        if (plankSlot == -1) return false;
+        ItemStack planks = inventory[plankSlot];
+        if (!this.isReplaceable(world, x, y, z)
+                || !world.canPlaceEntityOnSide(planks.itemID, x, y, z, false, 1, player, planks)
+                || !world.setBlock(x, y, z, planks.itemID, planks.getItemDamage(), 3)) return false;
+        if (!player.capabilities.isCreativeMode) player.inventory.decrStackSize(plankSlot, 1);
+        return true;
     }
 
     private boolean placeSubstrate(World world, EntityPlayer player, int x, int y, int z) {

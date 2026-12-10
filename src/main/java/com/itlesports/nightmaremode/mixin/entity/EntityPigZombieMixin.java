@@ -132,10 +132,8 @@ public class EntityPigZombieMixin extends EntityZombie {
                 return;
             }
 
-            if(this.rand.nextInt(50) == 0){
-                this.dropItem(NMItems.hellGem.itemID, 1);
-                ci.cancel();
-                return;
+            if (bKilledByPlayer && this.rand.nextFloat() < 0.20F + 0.15F * iLootingModifier) {
+                this.dropItem(NMItems.hellGem.itemID, 1 + this.rand.nextInt(iLootingModifier + 1));
             }
         }
         if (bKilledByPlayer && this.isValidForEventLoot) {

@@ -1,6 +1,6 @@
 package com.itlesports.nightmaremode.mixin.component;
 
-import com.itlesports.nightmaremode.util.elements.NMDifficultyParam;
+import com.itlesports.nightmaremode.world.BalanceProfile;
 import com.itlesports.nightmaremode.util.KnowledgeBookLoot;
 import com.itlesports.nightmaremode.util.NMFields;
 import net.minecraft.src.*;
@@ -49,11 +49,7 @@ public abstract class ComponentScatteredFeatureDesertPyramidMixin extends Compon
                     target = "Lnet/minecraft/src/ComponentScatteredFeatureDesertPyramid;placeBlockAtCurrentPosition(Lnet/minecraft/src/World;IIIIILnet/minecraft/src/StructureBoundingBox;)V",
                     ordinal = 95))
     private void spawnAdditionalPressurePlates(World world, Random generatorRand, StructureBoundingBox boundingBox, CallbackInfoReturnable<Boolean> cir){
-        ComponentScatteredFeatureDesertPyramid pyramid = (ComponentScatteredFeatureDesertPyramid)(Object)this;
-        // par4 default is 10. increasing par4 moves forward in +z
-        // par6 default is 10. increasing par6 moves forward in +x
-        // pyramid.placeBlockAtCurrentPosition(world, Block.pressurePlatePlanks.blockID, 0, 10, -11, 10, boundingBox);
-        if (world.getDifficultyParameter(NMDifficultyParam.ShouldMobsBeBuffed.class)) {
+        if (!BalanceProfile.isCombatEasy()) {
             this.placeBlockAtCurrentPosition(world, Block.pressurePlatePlanks.blockID, 0, 11, -11, 10, boundingBox);
             this.placeBlockAtCurrentPosition(world, Block.pressurePlatePlanks.blockID, 0, 11, -11, 11, boundingBox);
             this.placeBlockAtCurrentPosition(world, Block.pressurePlatePlanks.blockID, 0, 11, -11, 9, boundingBox);

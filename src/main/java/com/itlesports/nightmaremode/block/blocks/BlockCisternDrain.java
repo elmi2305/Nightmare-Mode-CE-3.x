@@ -47,6 +47,15 @@ public class BlockCisternDrain extends BlockCustomHopperModel {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player,
                                     int side, float hitX, float hitY, float hitZ) {
+        if (player.isSneaking() && player.getCurrentEquippedItem() == null) {
+            if (!world.isRemote) {
+                CisternTileEntity above = this.resolveCistern(world, x, y + 1, z);
+                if (above != null && above.clearWaitingCompound()) {
+                    player.sendChatToPlayer(ChatMessageComponent.createFromText("Chemical batch discarded."));
+                }
+            }
+            return true;
+        }
         if (player.getCurrentEquippedItem() == null
                 || !(player.getCurrentEquippedItem().getItem() instanceof com.itlesports.nightmaremode.item.items.ItemMechanicalWrench)) return true;
         if (!world.isRemote) {

@@ -30,19 +30,32 @@ public final class IFHYGenLayerBiome extends GenLayer {
                 if (biome == 0 || biome == BiomeGenBase.mushroomIsland.biomeID) {
                     result[column + row * width] = biome;
                 } else if (biome == 1) {
-                    result[column + row * width] = this.allowedBiomes[this.nextInt(this.allowedBiomes.length)].biomeID;
+                    int original = this.allowedBiomes[this.nextInt(this.allowedBiomes.length)].biomeID;
+                    result[column + row * width] = this.chooseVariant(original);
                 } else {
                     int choice = this.nextInt(5);
-                    result[column + row * width] = switch (choice) {
+                    int original = switch (choice) {
                         case 0, 1 -> BiomeGenBase.icePlains.biomeID;
                         case 2 -> BiomeGenBase.taiga.biomeID;
                         case 3 -> BiomeGenBase.forest.biomeID;
                         default -> BiomeGenBase.plains.biomeID;
                     };
+                    result[column + row * width] = this.chooseVariant(original);
                 }
             }
         }
 
         return result;
+    }
+
+    private int chooseVariant(int id) {
+        if (this.nextInt(3) != 0) return id;
+        if (id == BiomeGenBase.plains.biomeID) return JourneyBiome.RIVER_MEADOW.replaceBiome(id);
+        if (id == BiomeGenBase.extremeHills.biomeID) return JourneyBiome.CHALK_HILLS.replaceBiome(id);
+        if (id == BiomeGenBase.swampland.biomeID) return JourneyBiome.BOG.replaceBiome(id);
+        if (id == BiomeGenBase.jungle.biomeID) return JourneyBiome.MISTY_JUNGLE.replaceBiome(id);
+        if (id == BiomeGenBase.icePlains.biomeID) return JourneyBiome.SNOWY_VALLEY.replaceBiome(id);
+        if (id == BiomeGenBase.desert.biomeID) return JourneyBiome.DRY_FLATS.replaceBiome(id);
+        return id;
     }
 }

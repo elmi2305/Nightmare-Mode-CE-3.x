@@ -178,6 +178,10 @@ public abstract class BTWPluginMixin {
 
     @Inject(method = "addInfoRecipes", at = @At("TAIL"),remap = false)
     private void addNightmareInfo(EmiRegistry registry, CallbackInfo ci){
+        this.info(registry, NMItems.rawPlatinum, 0, "nm.rawPlatinum.info");
+        this.info(registry, NMItems.verdantPickaxe, 0, "nm.verdantPickaxe.info");
+        this.info(registry, NMItems.verdantSword, 0, "nm.verdantSword.info");
+        this.info(registry, NMItems.hellGem, 0, "nm.hellGem.info");
         this.info(registry, NMItems.signalAnvilUpgrade, 0, "nm.signalAnvilUpgrade.info");
         this.info(registry, NMItems.bloodAnvilUpgrade, 0, "nm.bloodAnvilUpgrade.info");
         this.info(registry, NMItems.deadzoneAnvilUpgrade, 0, "nm.deadzoneAnvilUpgrade.info");
@@ -331,6 +335,21 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMBlocks.cisternInterface, 0, "nm.cisternInterface.info");
         this.info(registry, NMBlocks.cisternStirrer, 0, "nm.cisternStirrer.info");
         this.info(registry, NMBlocks.cisternDrain, 0, "nm.cisternDrain.info");
+        for (com.itlesports.nightmaremode.agriculture.JourneyFlower flower
+                : com.itlesports.nightmaremode.agriculture.JourneyFlower.values()) {
+            this.info(registry, flower.flower, 0, "nm.flower." + flower.name);
+            this.info(registry, flower.seeds, 0, "nm.flower." + flower.name);
+        }
+        this.info(registry, NMItems.woodenCup, 0, "nm.water.cup");
+        this.info(registry, NMItems.clayCup, 0, "nm.water.cup");
+        this.info(registry, NMItems.ironBottle, 0, "nm.water.cup");
+        this.info(registry, NMItems.diamondBottle, 0, "nm.water.diamond");
+        this.info(registry, NMItems.coresteelBottle, 0, "nm.water.cup");
+        this.info(registry, NMItems.steelBottle, 0, "nm.water.infusion");
+        this.info(registry, NMItems.phaseSteelBottle, 0, "nm.water.infusion");
+        this.info(registry, NMItems.brewPowder, 0, "nm.brewPowder.info");
+        this.info(registry, NMItems.hydrochloricAcid, 0, "nm.hydrochloricAcid.info");
+        this.info(registry, NMItems.bottledAmmonia, 0, "nm.bottledAmmonia.info");
         this.info(registry, NMBlocks.terrainExtractor, 0, "nm.potassiumExtractor.info");
         this.info(registry, NMBlocks.terrainExtractor, 1, "nm.nitrogenExtractor.info");
         this.info(registry, NMBlocks.terrainExtractor, 2, "nm.moistureExtractor.info");
@@ -340,6 +359,8 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.nitrogenCrystal, 0, "nm.nitrogenCrystal.info");
         this.info(registry, NMItems.acidCrystal, 0, "nm.acidCrystal.info");
         this.info(registry, NMItems.porosityAggregate, 0, "nm.porosityAggregate.info");
+        this.info(registry, NMBlocks.platinumOre, 0, "nm.platinumOre.info");
+        this.info(registry, NMItems.rawPlatinum, 0, "nm.platinumOre.info");
 
         // vanilla blocks
         this.info(registry, Block.obsidian, 0, "nm.obsidian.info");

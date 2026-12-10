@@ -20,6 +20,8 @@ public class BlockCisternInterface extends BlockContainer {
         this.setTextureName("nightmare:ifhyCisternInterface");
     }
 
+    protected int machineBlockId() { return NMBlocks.cistern.blockID; }
+
     @Override public TileEntity createNewTileEntity(World world) { return new CisternInterfaceTileEntity(); }
 
     @Override
@@ -27,7 +29,7 @@ public class BlockCisternInterface extends BlockContainer {
         int cisterns = 0;
         for (int[] offset : SIDES) {
             int id = world.getBlockId(x + offset[0], y, z + offset[2]);
-            if (id == NMBlocks.cistern.blockID) ++cisterns;
+            if (id == this.machineBlockId()) ++cisterns;
             if (id == this.blockID) return false;
         }
         return cisterns == 1 && super.canPlaceBlockAt(world, x, y, z);
@@ -49,7 +51,7 @@ public class BlockCisternInterface extends BlockContainer {
 
     private boolean updateAttachment(World world, int x, int y, int z) {
         for (int[] offset : SIDES) {
-            if (world.getBlockId(x + offset[0], y, z + offset[2]) == NMBlocks.cistern.blockID) {
+            if (world.getBlockId(x + offset[0], y, z + offset[2]) == this.machineBlockId()) {
                 world.setBlockMetadataWithNotify(x, y, z, offset[3], 2);
                 return true;
             }

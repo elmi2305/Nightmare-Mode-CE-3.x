@@ -1026,6 +1026,11 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
 
     @Inject(method = "onLivingUpdate", at = @At("TAIL"))
+    private void updateJourneyThirst(CallbackInfo ci) {
+        com.itlesports.nightmaremode.util.JourneyThirst.tick((EntityPlayer)(Object)this);
+    }
+
+    @Inject(method = "onLivingUpdate", at = @At("TAIL"))
     private void manageRunningFromPlayer(CallbackInfo ci){
         if (this.worldObj.getDifficultyParameter(NMDifficultyParam.ShouldMobsBeBuffed.class) && !this.worldObj.isRemote && this.ticksExisted % 10 == 0) {
             double range = NMUtils.getIsEclipse() ? 3 : 5;
@@ -1196,6 +1201,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Override
     protected float applyArmorCalculations(DamageSource damageSource, float damageAmount) {
+        damageAmount *= com.itlesports.nightmaremode.item.JourneyAlloys.damageMultiplier(this, damageSource);
         int azurePieces = ArmorSetHelper.getPieceCount(this, NMItems.azureHelmet, NMItems.azureChestplate,
                 NMItems.azureLeggings, NMItems.azureBoots);
         int prismaticPieces = ArmorSetHelper.getPieceCount(this, NMItems.prismaticHelmet, NMItems.prismaticChestplate,

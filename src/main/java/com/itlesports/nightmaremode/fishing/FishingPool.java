@@ -228,7 +228,8 @@ public final class FishingPool {
                 float speed = item == NMItems.swordfish ? 0.82F : item == NMItems.goldenCarp ? 0.62F : speeds[b][f];
                 FishingGame.Spec spec = new FishingGame.Spec(item.itemID, true, entry.rare,
                         sizes[b][f], speed, 0.20F + (b * 5 + f) * 0.009F)
-                        .depth(entry.rare ? new float[]{60,20,30,50,45,20}[b] : 0).pull(entry.rare ? 0.8F + b * 0.12F : 0).flippedFacing();
+                        .depth(entry.rare ? new float[]{60,20,30,50,45,20}[b] : 0).pull(entry.rare ? 0.8F + b * 0.12F : 0);
+                if (item != NMItems.trout) spec.flippedFacing();
                 if (item == NMItems.swordfish || item == NMItems.goldenCarp) spec.flee(1.25F);
                 return spec;
             }

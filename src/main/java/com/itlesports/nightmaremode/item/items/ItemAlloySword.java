@@ -3,6 +3,7 @@ package com.itlesports.nightmaremode.item.items;
 import api.item.items.SwordItem;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import net.minecraft.src.AttributeModifier;
 import net.minecraft.src.EnumToolMaterial;
 import net.minecraft.src.Item;
@@ -40,6 +41,7 @@ public class ItemAlloySword extends SwordItem {
 
     @Override
     public boolean getIsRepairable(ItemStack tool, ItemStack material) {
+        if (this.repairItemID.length == 0) return JourneyAlloys.canRepair(this, material);
         return material != null && Arrays.stream(this.repairItemID).anyMatch(a -> a == material.itemID);
     }
 }

@@ -1,5 +1,7 @@
 package com.itlesports.nightmaremode.item.items;
 
+import com.itlesports.nightmaremode.util.interfaces.VillagerEntryQuest;
+
 import com.itlesports.nightmaremode.util.NMUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -87,8 +89,9 @@ public class ItemVillagerOrb extends Item {
             villager.setTradeLevel(level);
             villager.setLocationAndAngles(spawnX, spawnY, spawnZ, player.rotationYaw + 180.0F, 0.0F);
             villager.onSpawnWithEgg((EntityLivingData)null);
+            ((VillagerEntryQuest)villager).nm$completeEntryQuest();
 
-            world.spawnEntityInWorld(villager);
+            if (!world.spawnEntityInWorld(villager)) return stack;
 
             // Play spawn sound
             world.playSoundAtEntity(villager, "mob.villager.default", 1.0F, 1.0F);

@@ -51,9 +51,10 @@ public class EntityShadowZombie extends EntityZombie {
         else if (!BalanceProfile.isCombatEasy() && par1DamageSource instanceof EntityDamageSourceIndirect && par1DamageSource.getSourceOfDamage() instanceof EntityArrow arrow && arrow.shootingEntity instanceof EntityPlayer target
                 && this.getDistanceSqToEntity(target) <= 64.0D){
             arrow.setDead();
-            this.teleportToTarget(target);
+            if (!this.worldObj.isRemote && target.worldObj == this.worldObj) this.teleportToTarget(target);
             return false;
-        } else if(NMUtils.getIsMobEclipsed(this) && par1DamageSource.getSourceOfDamage() instanceof EntityPlayer target){
+        } else if (!this.worldObj.isRemote && NMUtils.getIsMobEclipsed(this)
+                && par1DamageSource.getSourceOfDamage() instanceof EntityPlayer target && target.worldObj == this.worldObj) {
             this.teleportBehindTarget(target);
         }
         return super.attackEntityFrom(par1DamageSource, par2);

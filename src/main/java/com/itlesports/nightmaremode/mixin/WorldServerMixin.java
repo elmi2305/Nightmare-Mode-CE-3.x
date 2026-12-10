@@ -119,6 +119,9 @@ public abstract class WorldServerMixin extends World implements WorldServerExt, 
         if (time % 20 == 0) {
             ChunkLoaderManager.loadChargedChunks((WorldServer)(Object)this);
         }
+        if (this.provider.dimensionId == 0 && this.getTotalWorldTime() % 100 == 0) {
+            com.itlesports.nightmaremode.worldgen.JourneyFlowerGeneration.populateOuterPlants((WorldServer)(Object)this);
+        }
         if (this.provider.dimensionId == 0 && time % 200 == 0) {
             JourneyProfile profile = JourneyProfile.getOrCreate((World)(Object)this);
             profile.playTicks = Math.max(profile.playTicks, this.getTotalWorldTime());

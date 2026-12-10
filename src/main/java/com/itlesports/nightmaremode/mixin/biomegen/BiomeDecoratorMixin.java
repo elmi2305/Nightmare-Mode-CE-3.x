@@ -59,6 +59,7 @@ public class BiomeDecoratorMixin {
 
     @Inject(method = "decorate*", at = @At("TAIL"))
     private void generateDeepOceanAquamarine(World world, Random random, int chunkX, int chunkZ, CallbackInfo ci) {
+        com.itlesports.nightmaremode.worldgen.JourneyFlowerGeneration.overworld(world, chunkX, chunkZ);
         int x = chunkX + random.nextInt(16) + 8;
         int z = chunkZ + random.nextInt(16) + 8;
         if (!(world.getBiomeGenForCoords(x, z) instanceof BiomeGenOcean)) {

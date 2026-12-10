@@ -59,7 +59,7 @@ public class NightmareMode extends BTWAddon {
     public static volatile double MSPT = 0.0;
     public static boolean showBetaOverlay = true;
     public static String betaEnvironmentLine = "Testing Environment";
-    public static String betaBuildLine = "Beta Build 4030";
+    public static String betaBuildLine = "Beta Build 4031";
     public static String betaBuildLineDifficulty = BalanceProfile.journeyName(BalanceProfile.active());
     public static String betaDateLine = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, uuuu"));
     public static boolean allSkillsUnlocked = false;
@@ -297,6 +297,7 @@ public class NightmareMode extends BTWAddon {
         StorageColorNet.register(this);
         com.itlesports.nightmaremode.network.HammerAnvilNet.register(this);
         com.itlesports.nightmaremode.network.SkylightSync.register(this);
+        com.itlesports.nightmaremode.network.GlobalDataSync.register(this);
         com.itlesports.nightmaremode.network.ScaryEventNet.register(this);
         com.itlesports.nightmaremode.network.TesterSettingsNet.register(this);
         com.itlesports.nightmaremode.network.FishingNet.register(this);
@@ -857,7 +858,7 @@ public class NightmareMode extends BTWAddon {
             .global()
             .build();
 
-    /** Synced, root-level metadata for the Journey Mode recent-world title card. */
+    /** Save metadata for the Journey Mode recent-world title card and collection catalog. */
     public static final DataEntry.WorldDataEntry<JourneyProfile> JOURNEY_PROFILE =
             DataProvider.getBuilder(JourneyProfile.class)
                     .name(JourneyProfile.TAG)
@@ -902,6 +903,16 @@ public class NightmareMode extends BTWAddon {
                     .defaultSupplier(() -> 0D)
                     .readNBT(nbt -> nbt.getDouble("Sanity"))
                     .writeNBT((nbt, v) -> nbt.setDouble("Sanity", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> THIRST =
+            DataProvider.getBuilder(Integer.class)
+                    .name("nmThirst")
+                    .defaultSupplier(() -> 100)
+                    .readNBT(nbt -> nbt.hasKey("nmThirst") ? Math.max(0, Math.min(100, nbt.getInteger("nmThirst"))) : 100)
+                    .writeNBT((nbt, value) -> nbt.setInteger("nmThirst", value))
                     .player()
                     .syncPlayer()
                     .buildPlayer();
@@ -998,6 +1009,7 @@ public class NightmareMode extends BTWAddon {
         APPLE_COOLDOWN.register();
         SANITY.register();
         OUTER_COLD_EXPOSURE.register();
+        THIRST.register();
         FATIGUE.register();
         DEFEATED_BM.register();
         DEFEATED_BLOODWITHER.register();

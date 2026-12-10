@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.item.items;
 
 import api.item.items.PickaxeItem;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.util.NMBlockBreakingRules;
 import net.minecraft.src.Block;
 import net.minecraft.src.EnumToolMaterial;
@@ -56,6 +57,7 @@ public class ItemAlloyPickaxe extends PickaxeItem {
 
     @Override
     public boolean getIsRepairable(ItemStack tool, ItemStack material) {
+        if (this.repairItemID.length == 0) return JourneyAlloys.canRepair(this, material);
         return material != null && Arrays.stream(this.repairItemID).anyMatch(a -> a == material.itemID);
     }
 }

@@ -126,6 +126,7 @@ public class CisternBlock extends BlockCauldron implements ITileEntityProvider {
         }
 
         if (held.itemID == Item.bucketEmpty.itemID && cistern.getFluid() == CisternTileEntity.FLUID_WATER) {
+            if (cistern.isChemistryRunning()) return true;
             cistern.drainFluid();
             if (!player.capabilities.isCreativeMode) {
                 consumeOneAndGive(world, player, new ItemStack(Item.bucketWater));
@@ -232,6 +233,11 @@ public class CisternBlock extends BlockCauldron implements ITileEntityProvider {
         player.sendChatToPlayer(new ChatMessageComponent().addText("Cistern: " + CisternTileEntity.getFluidDisplayName(cistern.getFluid())
                 + " | Heat " + cistern.getHeatLevel()
                 + " | Stir " + cistern.getStirProgress()));
+        if (!cistern.getWaitingCompound().isEmpty()) {
+            player.sendChatToPlayer(ChatMessageComponent.createFromText(
+                    com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe.displayName(cistern.getWaitingCompound())
+                            + ": one batch ready for the Cistern Drain."));
+        }
 
         this.sendSlotRange(player, cistern, "Inputs", CisternTileEntity.FIRST_INPUT_SLOT, CisternTileEntity.LAST_INPUT_SLOT);
         this.sendSlotRange(player, cistern, "Outputs", CisternTileEntity.FIRST_OUTPUT_SLOT, CisternTileEntity.LAST_OUTPUT_SLOT);

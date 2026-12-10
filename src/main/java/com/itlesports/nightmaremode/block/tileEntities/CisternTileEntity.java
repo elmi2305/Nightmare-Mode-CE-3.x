@@ -8,6 +8,8 @@ import api.item.items.ToolItem;
 import api.item.util.ItemUtils;
 import com.itlesports.nightmaremode.crafting.manager.CisternRecipeManager;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternRecipe;
+import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
+import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.util.MachineSpeedBonuses;
 import com.itlesports.nightmaremode.util.interfaces.MachineSpeedAccess;
 import net.minecraft.src.*;
@@ -39,6 +41,8 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
     private long lastAutomaticStirTick = Long.MIN_VALUE;
 
     private CisternRecipe currentRecipe;
+    private String waitingCompound = "";
+    private String activeCompound = "";
 
     @Override
     public void updateEntity() {
@@ -52,6 +56,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
             this.stirProgress--;
         }
         this.heatLevel = this.calculateHeatLevel();
+        if (this.tickChemistry()) return;
         CisternRecipe recipe = CisternRecipeManager.instance.getMatchingRecipe(
                 this.contents,
                 this.fluid,
@@ -84,8 +89,52 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         }
     }
 
+    private boolean tickChemistry() {
+        if (this.currentRecipe != null
+                && !(this.currentRecipe instanceof CisternCompoundRecipe) && this.processingTime > 0) return false;
+        CisternCompoundRecipe recipe = CisternRecipeManager.instance.getMatchingCompound(
+                this.contents, this.fluid, this.worldObj, this.activeCompound, this.waitingCompound.isEmpty());
+        if (recipe == null) {
+            if (this.isChemistryRunning()) {
+                this.activeCompound = "";
+                this.currentRecipe = null;
+                this.processingTime = 0;
+            }
+            return false;
+        }
+        if (this.heatLevel < recipe.getRequiredHeat() || this.stirProgress < recipe.getRequiredStir()) {
+            return this.isChemistryRunning();
+        }
+        if (!this.isChemistryRunning()) {
+            if (!recipe.producesCompound() && !this.canAcceptOutputs(recipe)) return false;
+            this.processingTime = 0;
+        }
+        this.activeCompound = recipe.id();
+        this.currentRecipe = recipe;
+        int duration = recipe.getDuration();
+        if (this.processingTime < duration) ++this.processingTime;
+        if (this.processingTime >= duration && (recipe.producesCompound() || this.canAcceptOutputs(recipe))) {
+            this.activeCompound = "";
+            if (recipe.producesCompound()) this.waitingCompound = recipe.compound();
+            this.finishRecipe(recipe);
+        } else if (this.ticksExisted % 20 == 0) {
+            this.onInventoryChanged();
+        }
+        return true;
+    }
+
+    public String getWaitingCompound() { return this.waitingCompound; }
+    public boolean isChemistryRunning() { return !this.activeCompound.isEmpty(); }
+
+    public boolean clearWaitingCompound() {
+        if (this.waitingCompound.isEmpty()) return false;
+        this.waitingCompound = "";
+        this.onInventoryChanged();
+        return true;
+    }
+
     public boolean addFluid(int fluid) {
-        if (this.fluid != FLUID_EMPTY && this.fluid != fluid) {
+        if (this.isChemistryRunning() || this.fluid != FLUID_EMPTY && this.fluid != fluid) {
             return false;
         }
         this.fluid = fluid;
@@ -184,7 +233,10 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         }
 
         if (inserted > 0) {
-            this.processingTime = 0;
+            if (!this.isChemistryRunning() && stack.getItem() != NMItems.brewPowder
+                    && stack.getItem() != com.itlesports.nightmaremode.agriculture.JourneyFlower.WHITEBELL.flower) {
+                this.processingTime = 0;
+            }
             this.onInventoryChanged();
         }
         return inserted;
@@ -211,6 +263,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
 
     /** Drains the fluid and ejects every input and output through an attached drain. */
     public boolean drainAndEjectContents(int drainX, int drainY, int drainZ) {
+        if (this.isChemistryRunning()) return false;
         boolean changed = this.fluid != FLUID_EMPTY;
         this.fluid = FLUID_EMPTY;
         for (int slot = 0; slot < this.contents.length; ++slot) {
@@ -500,8 +553,10 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        if (this.fluid == FLUID_EMPTY || slot < FIRST_INPUT_SLOT || slot > LAST_INPUT_SLOT
+        if (slot < FIRST_INPUT_SLOT || slot > LAST_INPUT_SLOT
                 || stack == null || stack.stackSize <= 0) return false;
+        if (this.fluid == FLUID_EMPTY && stack.getItem() != NMItems.brewPowder
+                && stack.getItem() != com.itlesports.nightmaremode.agriculture.JourneyFlower.WHITEBELL.flower) return false;
         Item item = stack.getItem();
         return item != null && item.getCreativeTab() != CreativeTabs.tabTools
                 && !(item instanceof ToolItem || item instanceof ItemTool || item instanceof ItemHoe
@@ -525,6 +580,8 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         this.processingTime = tag.getInteger("Process");
         this.stirProgress = Math.min(255, Math.max(0, tag.getInteger("Stir")));
         this.currentRecipe = null;
+        this.waitingCompound = tag.getString("WaitingCompound");
+        this.activeCompound = tag.getString("ActiveCompound");
         for (int i = 0; i < this.contents.length; ++i) {
             this.contents[i] = null;
         }
@@ -550,6 +607,8 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         tag.setInteger("Process", this.processingTime);
         tag.setInteger("Stir", this.stirProgress);
         tag.setInteger("InventoryVersion", INVENTORY_VERSION);
+        tag.setString("WaitingCompound", this.waitingCompound);
+        tag.setString("ActiveCompound", this.activeCompound);
         NBTTagList list = new NBTTagList();
         for (int i = 0; i < this.contents.length; ++i) {
             if (this.contents[i] != null) {

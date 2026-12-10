@@ -20,10 +20,13 @@ public final class SkillRecipeBrowser {
     }
 
     private static boolean requiresSkill(EmiRecipe recipe, SkillNode skill) {
-        List<SkillNode> required = recipe instanceof SkillRecipeSource source
+        return requiredSkills(recipe).contains(skill);
+    }
+
+    static List<SkillNode> requiredSkills(EmiRecipe recipe) {
+        return recipe instanceof SkillRecipeSource source
                 ? source.nightmareMode$getRequiredSkills()
                 : SkillLockedCrafting.getRequiredSkills(recipe.getId());
-        return required.contains(skill);
     }
 
     public static boolean open(SkillNode skill) {

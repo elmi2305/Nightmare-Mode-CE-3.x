@@ -22,6 +22,7 @@ public class EntityAIShadowTeleport extends EntityAITarget {
 
     private boolean isTargetInRange() {
         return this.targetEntity != null && this.targetEntity.isEntityAlive()
+                && this.targetEntity.worldObj == this.taskOwner.worldObj
                 && this.taskOwner.getAttackTarget() == this.targetEntity
                 && this.taskOwner.getDistanceSqToEntity(this.targetEntity) <= this.getTeleportRangeSquared();
     }

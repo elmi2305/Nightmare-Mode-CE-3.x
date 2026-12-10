@@ -19,6 +19,49 @@ import com.itlesports.nightmaremode.util.NMFields;
 import net.minecraft.src.*;
 
 public class NMItems {
+    public static ItemWaterVessel woodenCup, clayCup, ironBottle, diamondBottle, coresteelBottle, steelBottle, phaseSteelBottle;
+    public static ItemWaterVessel waterleafTea;
+    public static Item rawClayCup, brewPowder, hydrochloricAcid, bottledAmmonia;
+    public static final Item platinumCatalyst = material(3590, "ifhyPlatinumCatalyst");
+    public static final Item platinumFlux = material(3589, "ifhyPlatinumFlux");
+    public static final Item carbonElectrode = material(3588, "ifhyCarbonElectrode");
+    public static final Item insulatedSeal = material(3587, "ifhyInsulatedSeal");
+    public static final Item sealingResin = material(3586, "ifhySealingResin");
+    public static final Item filterCartridge = material(3585, "ifhyFilterCartridge");
+    public static final Item platinumMesh = material(3584, "ifhyPlatinumMesh");
+    public static final Item carbonPlate = material(3583, "ifhyCarbonPlate");
+    public static final Item porousCeramic = material(3582, "ifhyPorousCeramic");
+    public static final Item etchedPlatinum = material(3581, "ifhyEtchedPlatinum");
+    public static final Item graphite = material(3580, "ifhyGraphite");
+    public static final Item rawPlatinum = material(3900, "ifhyRawPlatinum");
+    public static final Item platinumIngot = material(3901, "ifhyPlatinumIngot");
+
+    private static ItemWaterVessel waterVessel(int id, String name, int capacity, boolean fireproof, boolean infusable) {
+        ItemWaterVessel clean = new ItemWaterVessel(id, name, capacity, fireproof, infusable, false, 25);
+        clean.setPair(new ItemWaterVessel(id + 1, name + "Dirty", capacity, fireproof, infusable, true, 15));
+        return clean;
+    }
+
+    static {
+        woodenCup = waterVessel(3534, "ifhyWoodenCup", 1, false, false);
+        clayCup = waterVessel(3536, "ifhyClayCup", 4, false, false);
+        ironBottle = waterVessel(3538, "ifhyIronBottle", 8, false, false);
+        diamondBottle = waterVessel(3540, "ifhyDiamondBottle", 24, true, false);
+        coresteelBottle = waterVessel(3542, "ifhyCoresteelBottle", 32, true, false);
+        steelBottle = waterVessel(3544, "ifhySteelBottle", 48, true, true);
+        phaseSteelBottle = waterVessel(3546, "ifhyPhaseSteelBottle", 64, true, true);
+        rawClayCup = material(3548, "ifhyRawClayCup");
+        brewPowder = material(3549, "ifhyBrewPowder");
+        waterleafTea = new ItemWaterVessel(3550, "ifhyWaterleafTea", 1, false, false, false, 30);
+        hydrochloricAcid = material(3575, "ifhyHydrochloricAcid");
+        bottledAmmonia = material(3576, "ifhyBottledAmmonia");
+        for (com.itlesports.nightmaremode.agriculture.JourneyFlower flower
+                : com.itlesports.nightmaremode.agriculture.JourneyFlower.values()) {
+            int id = flower.flowerItemConstructorId();
+            flower.flower = new ItemJourneyFlower(id, flower, false);
+            flower.seeds = new ItemJourneyFlower(id + 1, flower, true);
+        }
+    }
     public static Item tungstenShears;
     public static Item tungstenFishingRod;
     public static Item tungstenFishingRodBaited;
@@ -1246,9 +1289,9 @@ public class NMItems {
 
         tungstenSword = new ItemAlloySword(3435, EnumToolMaterial.IRON, 3200, 4.5D, 14, tungstenIngot.itemID, tungstenPlate.itemID)
                 .setTextureName("nightmare:ifhyTungstenSword").setUnlocalizedName("ifhyTungstenSword").setCreativeTab(CreativeTabs.tabCombat);
-        verdantPickaxe = new ItemAlloyPickaxe(3436, EnumToolMaterial.IRON, 4000, 4, 1.0F, 30, verdantIngot.itemID, verdantPlate.itemID)
+        verdantPickaxe = new ItemAlloyPickaxe(3436, EnumToolMaterial.IRON, 4000, 4, 0.76F, 30, verdantIngot.itemID, verdantPlate.itemID)
                 .setTextureName("nightmare:ifhyVerdantPickaxe").setUnlocalizedName("ifhyVerdantPickaxe").setCreativeTab(CreativeTabs.tabTools);
-        verdantSword = new ItemAlloySword(3437, EnumToolMaterial.EMERALD, 4000, 5.5D, 30, verdantIngot.itemID, verdantPlate.itemID)
+        verdantSword = new ItemAlloySword(3437, EnumToolMaterial.EMERALD, 4000, 5.0D, 30, verdantIngot.itemID, verdantPlate.itemID)
                 .setTextureName("nightmare:ifhyVerdantSword").setUnlocalizedName("ifhyVerdantSword").setCreativeTab(CreativeTabs.tabCombat);
         blackglassSword = new ItemAlloySword(3438, EnumToolMaterial.EMERALD, 7000, 5.5D, 6, blackglassIngot.itemID, blackglassPlate.itemID)
                 .setTextureName("nightmare:ifhyBlackglassSword").setUnlocalizedName("ifhyBlackglassSword").setCreativeTab(CreativeTabs.tabCombat);
@@ -1523,7 +1566,9 @@ public class NMItems {
                 .setUnlocalizedName("nmEndstoneHorseArmor");
     }
 
-    public static void runItemInit(){}
+    public static void runItemInit(){
+        JourneyAlloys.registerEquipment();
+    }
 
 
 
@@ -1555,6 +1600,7 @@ public class NMItems {
         BTWTags.foods.add(lavafishMushroomSkewer);
         BTWTags.lowQualityAxes.addIgnoringMeta(flintAxe);
         BTWTags.highQualityAxes.addIgnoringMeta(bloodAxe, enderAxe, coresteelAxe, quicksilverAxe, tungstenAxe);
+        JourneyAlloys.addToTags();
     }
 
 }

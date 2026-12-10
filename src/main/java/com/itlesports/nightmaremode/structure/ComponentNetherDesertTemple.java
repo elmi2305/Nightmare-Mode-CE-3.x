@@ -91,7 +91,6 @@ public class ComponentNetherDesertTemple extends ComponentScatteredFeature {
         int stairBlockId = Block.stairsNetherBrick.blockID;
         int stoneSingleSlabID = 0;
         int obsidianID = Block.obsidian.blockID;
-        int pressurePlate = Block.pressurePlateStone.blockID;
         int tntBlockId = Block.tnt.blockID;
 
 
@@ -249,18 +248,6 @@ public class ComponentNetherDesertTemple extends ComponentScatteredFeature {
         this.fillWithMetadataBlocks(world, boundingBox, 8, -9, 8, 12, -9, 12, sandstoneBlockID, 2, sandstoneBlockID, 2, false);
         this.fillWithBlocks(world, boundingBox, 8, -8, 8, 12, -1, 12, sandstoneBlockID, sandstoneBlockID, false);
         this.fillWithBlocks(world, boundingBox, 9, -11, 9, 11, -1, 11, 0, 0, false);
-
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 10, -11, 10, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 11, -11, 10, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 11, -11, 11, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 11, -11, 9, boundingBox);
-
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 10, -11, 9, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 10, -11, 11, boundingBox);
-
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 9, -11, 9, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 9, -11, 10, boundingBox);
-        this.placeBlockAtCurrentPosition(world, pressurePlate, 0, 9, -11, 11, boundingBox);
 
         this.fillWithBlocks(world, boundingBox, 9, -13, 9, 11, -13, 11, tntBlockId, 0, false);
         this.placeBlockAtCurrentPosition(world, 0, 0, 8, -11, 10, boundingBox);

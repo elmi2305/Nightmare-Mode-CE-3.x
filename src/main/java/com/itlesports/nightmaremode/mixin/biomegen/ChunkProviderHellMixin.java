@@ -130,6 +130,7 @@ public class ChunkProviderHellMixin {
             }
         }
 
+        com.itlesports.nightmaremode.worldgen.JourneyFlowerGeneration.nether(this.worldObj, baseX, baseZ);
         worldGenShrubs.generate(this.worldObj, this.hellRNG,
                 baseX + this.hellRNG.nextInt(16) + 8,
                 this.hellRNG.nextInt(128),

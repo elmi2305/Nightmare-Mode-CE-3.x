@@ -54,7 +54,7 @@ public class ItemHandBellows extends NMItem {
         ItemStack tank = this.findTank(player);
         if (tank != null && this.hasFreshAir(player, world)) {
             if (!world.isRemote) {
-                DivingTankAttachment.fill(tank, 200);
+                DivingTankAttachment.fill(tank, 600);
                 player.inventory.onInventoryChanged();
                 world.playSoundAtEntity(player, "random.breath", 0.6F, 1.3F);
             }

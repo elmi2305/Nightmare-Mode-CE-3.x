@@ -7,6 +7,8 @@ import com.itlesports.nightmaremode.block.NMBlocks;
 import com.itlesports.nightmaremode.structure.MapGenOceanDesertTemple;
 import com.itlesports.nightmaremode.structure.MapGenSkyZiggurath;
 import com.itlesports.nightmaremode.worldgen.OverworldTierHelper;
+import com.itlesports.nightmaremode.worldgen.JourneyBiomeGeneration;
+import net.minecraft.src.BiomeGenBase;
 import net.minecraft.src.Block;
 import net.minecraft.src.Chunk;
 import net.minecraft.src.ChunkProviderGenerate;
@@ -63,6 +65,19 @@ public class ChunkProviderGenerateMixin {
     @Inject(method = "generateTerrain", at = @At("TAIL"))
     private void createOuterTerrain(int chunkX, int chunkZ, short[] blockIDs, byte[] metadata, CallbackInfo ci) {
         overwriteOuterTerrain(chunkX, chunkZ, blockIDs, metadata, false);
+    }
+
+    @Inject(method = "replaceBlocksForBiome", at = @At("TAIL"))
+    private void blendGardenBiomeSoil(int chunkX, int chunkZ, short[] blocks, byte[] metadata,
+                                     BiomeGenBase[] biomes, CallbackInfo ci) {
+        JourneyBiomeGeneration.blendSurface(chunkX, chunkZ, blocks, metadata, biomes);
+    }
+
+    @Inject(method = "populate", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/src/BiomeGenBase;decorate(Lnet/minecraft/src/World;Ljava/util/Random;II)V",
+            shift = At.Shift.AFTER))
+    private void decorateGardenBiomes(IChunkProvider provider, int chunkX, int chunkZ, CallbackInfo ci) {
+        JourneyBiomeGeneration.decorate(this.worldObj, chunkX, chunkZ);
     }
 
     @Inject(method = "provideChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/src/Chunk;<init>(Lnet/minecraft/src/World;[S[BII)V"),

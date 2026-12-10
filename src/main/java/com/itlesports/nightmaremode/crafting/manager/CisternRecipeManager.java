@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.crafting.manager;
 
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternRecipe;
+import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
 import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.World;
@@ -34,7 +35,7 @@ public class CisternRecipeManager {
     public CisternRecipe getMatchingRecipe(ItemStack[] inventory, int fluid, int heat, int stir, World world) {
         CisternRecipe bestMatch = null;
         for (CisternRecipe recipe : this.recipes) {
-            if (SkillLockedCrafting.isWorldLocked(world, recipe)) {
+            if (recipe instanceof CisternCompoundRecipe || SkillLockedCrafting.isWorldLocked(world, recipe)) {
                 continue;
             }
             if (!recipe.matches(inventory, fluid, heat, stir)) {
@@ -52,6 +53,20 @@ public class CisternRecipeManager {
 
     public ItemStack[] getRecipeResult(CisternRecipe recipe, Random random) {
         return recipe == null ? null : recipe.getOutputs(random);
+    }
+
+    public CisternCompoundRecipe getMatchingCompound(ItemStack[] inventory, int fluid, World world,
+                                                    String activeId, boolean compoundOutputFree) {
+        for (CisternRecipe recipe : this.recipes) {
+            if (recipe instanceof CisternCompoundRecipe compound
+                    && (activeId.isEmpty() || compound.id().equals(activeId))
+                    && (compoundOutputFree || !compound.producesCompound())
+                    && !SkillLockedCrafting.isWorldLocked(world, compound)
+                    && compound.matches(inventory, fluid, Integer.MAX_VALUE, Integer.MAX_VALUE)) {
+                return compound;
+            }
+        }
+        return null;
     }
 
     public List<CisternRecipe> getRecipes() {

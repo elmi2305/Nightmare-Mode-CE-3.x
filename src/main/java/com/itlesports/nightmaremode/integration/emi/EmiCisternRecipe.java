@@ -115,7 +115,8 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
                 widgets.addSlot(100 + i % 2 * 18, 9 + i / 2 * 18);
             }
         }
-        this.addRequirementIcons(widgets);
+        addRequirementIcons(widgets, 58, this.requiredFluid, this.resultingFluid, this.consumesFluid,
+                this.requiredHeat, this.requiredStir, this.duration);
         EmiIconHelper.addSkillRequirements(
                 widgets,
                 SKILL_ROW_Y,
@@ -141,22 +142,22 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         return merged.toArray(new ItemStack[merged.size()]);
     }
 
-    private void addRequirementIcons(WidgetHolder widgets) {
+    static void addRequirementIcons(WidgetHolder widgets, int y, int requiredFluid, int resultingFluid,
+                                    boolean consumesFluid, int requiredHeat, int requiredStir, int duration) {
         int x = 0;
-        int y = 58;
 
         EmiIconHelper.addIcon(
                 widgets,
                 x,
                 y,
-                () -> this.getFluidIcon(this.requiredFluid),
-                CisternTileEntity.getFluidDisplayName(this.requiredFluid));
+                () -> getFluidIcon(requiredFluid),
+                CisternTileEntity.getFluidDisplayName(requiredFluid));
         x += 18;
 
-        if (this.consumesFluid || this.resultingFluid >= 0 && this.resultingFluid != this.requiredFluid) {
+        if (consumesFluid || resultingFluid >= 0 && resultingFluid != requiredFluid) {
             widgets.addTexture(EmiTexture.EMPTY_ARROW, x, y);
             x += 26;
-            if (this.consumesFluid) {
+            if (consumesFluid) {
                 widgets.addTexture(BTWPlugin.X_ICON, x, y);
                 EmiIconHelper.addTooltip(widgets, x, y, 15, 15, "Fluid is consumed");
                 x += 17;
@@ -165,36 +166,36 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
                         widgets,
                         x,
                         y,
-                        () -> this.getFluidIcon(this.resultingFluid),
-                        "Converts to " + CisternTileEntity.getFluidDisplayName(this.resultingFluid));
+                        () -> getFluidIcon(resultingFluid),
+                        "Converts to " + CisternTileEntity.getFluidDisplayName(resultingFluid));
                 x += 18;
             }
         }
 
-        if (this.requiredHeat > 0) {
+        if (requiredHeat > 0) {
             EmiIconHelper.addIcon(
                     widgets,
                     x,
                     y,
-                    this::getHeatIcon,
-                    "Requires heat level " + this.requiredHeat);
+                    () -> getHeatIcon(requiredHeat),
+                    "Requires heat level " + requiredHeat);
             x += 18;
         }
 
-        if (this.requiredStir > 0) {
+        if (requiredStir > 0) {
             EmiIconHelper.addIcon(
                     widgets,
                     x,
                     y,
                     () -> NMFields.ICON_STIRRING,
-                    "Stir x" + this.requiredStir);
+                    "Stir x" + requiredStir);
             x += 18;
         }
 
-        widgets.addText(EmiPort.literal(this.formatTime()), x, y + 4, 0x404040, false);
+        widgets.addText(EmiPort.literal(formatTime(duration)), x, y + 4, 0x404040, false);
     }
 
-    private Icon getFluidIcon(int fluid) {
+    private static Icon getFluidIcon(int fluid) {
         return switch (fluid) {
             case CisternTileEntity.FLUID_BRINE -> NMFields.ICON_BRINE;
             case CisternTileEntity.FLUID_SLURRY -> NMFields.ICON_SLURRY;
@@ -204,18 +205,18 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         };
     }
 
-    private Icon getHeatIcon() {
-        return switch (this.requiredHeat) {
+    private static Icon getHeatIcon(int requiredHeat) {
+        return switch (requiredHeat) {
             case 1 -> NMFields.ICON_HEAT_1;
             case 2 -> NMFields.ICON_HEAT_2;
             default -> NMFields.ICON_HEAT_3;
         };
     }
 
-    private String formatTime() {
-        if (this.duration % 20 == 0) {
-            return this.duration / 20 + "s";
+    private static String formatTime(int duration) {
+        if (duration % 20 == 0) {
+            return duration / 20 + "s";
         }
-        return String.format("%.1fs", this.duration / 20.0F);
+        return String.format("%.1fs", duration / 20.0F);
     }
 }

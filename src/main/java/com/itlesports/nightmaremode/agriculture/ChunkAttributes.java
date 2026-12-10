@@ -24,6 +24,7 @@ public final class ChunkAttributes {
     private int maxFish;
     private boolean fishInitialized;
     private float pollution;
+    private int outerPlantGeneration;
     private byte pollutionVisualBand = -1;
     private float lastClientSyncedPollution = Float.NaN;
 
@@ -62,6 +63,7 @@ public final class ChunkAttributes {
         this.initializeFish(fishCapacity);
         // Pollution is deliberately never rolled from terrain generation.
         this.pollution = 0.0F;
+        this.outerPlantGeneration = 0;
         this.initialized = true;
     }
 
@@ -77,6 +79,10 @@ public final class ChunkAttributes {
     public void consume(ChunkAttribute attribute, float amount) {
         this.add(attribute, -amount);
     }
+
+    public int getOuterPlantGeneration() { return this.outerPlantGeneration; }
+
+    public void setOuterPlantGeneration(int generation) { this.outerPlantGeneration = generation; }
 
     public float getPollution() {
         return this.pollution;
@@ -171,6 +177,7 @@ public final class ChunkAttributes {
         tag.setInteger("Fish", this.fish);
         tag.setInteger("MaxFish", this.maxFish);
         tag.setFloat("Pollution", this.pollution);
+        tag.setInteger("OuterPlantGeneration", this.outerPlantGeneration);
 
         NBTTagList fertilizers = new NBTTagList("FarmlandFertilizers");
         for (Map.Entry<Integer, FertilizerData> entry : this.farmlandFertilizers.entrySet()) {
@@ -213,6 +220,8 @@ public final class ChunkAttributes {
         this.ownerDimension = dimension;
         this.rollSeed = tag.getLong("RollSeed");
         this.pollution = Math.max(0.0F, Math.min(10000.0F, tag.getFloat("Pollution")));
+        this.outerPlantGeneration = tag.hasKey("OuterPlantGeneration") ? tag.getInteger("OuterPlantGeneration")
+                : tag.getBoolean("OuterPlantsPlaced") ? 1 : 0;
         if (tag.hasKey("MaxFish")) {
             this.maxFish = Math.max(0, tag.getInteger("MaxFish"));
             this.fish = Math.max(0, Math.min(this.maxFish, tag.getInteger("Fish")));

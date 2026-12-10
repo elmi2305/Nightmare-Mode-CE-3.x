@@ -9,6 +9,7 @@ import net.minecraft.src.Item;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.Block;
 import net.minecraft.src.Facing;
+import net.minecraft.src.Material;
 import net.minecraft.src.NBTTagCompound;
 import net.minecraft.src.NBTTagList;
 import net.minecraft.src.TileEntity;
@@ -32,16 +33,22 @@ public class MinerDrillTileEntity extends TileEntity implements IInventory {
             return;
         }
 
-        int[] target = this.findNodeTarget();
-        if (target == null) {
+        int facing = this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord) & 7;
+        int targetX = this.xCoord + Facing.offsetsXForSide[facing];
+        int targetY = this.yCoord + Facing.offsetsYForSide[facing];
+        int targetZ = this.zCoord + Facing.offsetsZForSide[facing];
+        Block target = Block.blocksList[this.worldObj.getBlockId(targetX, targetY, targetZ)];
+        BlockOreNode node = target instanceof BlockOreNode ore ? ore : null;
+        if (node == null && (target == null || target.blockMaterial != Material.rock
+                || target.getBlockHardness(this.worldObj, targetX, targetY, targetZ) < 0.0F
+                || this.worldObj.getBlockTileEntity(targetX, targetY, targetZ) != null)) {
             this.processingTicks = 0;
             this.blockedByMaterial = false;
             this.setActive(false);
             return;
         }
 
-        BlockOreNode node = (BlockOreNode)net.minecraft.src.Block.blocksList[this.worldObj.getBlockId(target[0], target[1], target[2])];
-        if (node.getRequiredDrillTier() > this.machineTier) {
+        if (node != null && node.getRequiredDrillTier() > this.machineTier) {
             this.processingTicks = 0;
             this.setActive(false);
             if (!this.blockedByMaterial) {
@@ -66,11 +73,14 @@ public class MinerDrillTileEntity extends TileEntity implements IInventory {
         }
 
         this.processingTicks = 0;
-        ItemStack output = node.mineNodeByMachine(this.worldObj, target[0], target[1], target[2]);
+        if (node == null) {
+            this.worldObj.destroyBlock(targetX, targetY, targetZ, true);
+            return;
+        }
+        ItemStack output = node.mineNodeByMachine(this.worldObj, targetX, targetY, targetZ);
         if (output != null) {
             if (node == NMBlocks.mercuryOreNode) output.stackSize = 1;
             else if (this.machineTier >= 4) output.stackSize *= 3;
-            int facing = this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord) & 7;
             ItemUtils.ejectStackFromBlockTowardsFacing(this.worldObj, this.xCoord, this.yCoord, this.zCoord,
                     output, Block.getOppositeFacing(facing));
         }
@@ -123,18 +133,6 @@ public class MinerDrillTileEntity extends TileEntity implements IInventory {
         ChunkPollutionManager.pollute(this.worldObj, this.xCoord, this.yCoord, this.zCoord, pollution);
         this.onInventoryChanged();
         return true;
-    }
-
-    private int[] findNodeTarget() {
-        int facing = this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord) & 7;
-        int targetX = this.xCoord + Facing.offsetsXForSide[facing];
-        int targetY = this.yCoord + Facing.offsetsYForSide[facing];
-        int targetZ = this.zCoord + Facing.offsetsZForSide[facing];
-        if (this.worldObj.getBlockId(targetX, targetY, targetZ) > 0
-                && net.minecraft.src.Block.blocksList[this.worldObj.getBlockId(targetX, targetY, targetZ)] instanceof BlockOreNode) {
-            return new int[]{targetX, targetY, targetZ};
-        }
-        return null;
     }
 
     private void setActive(boolean active) {

@@ -57,6 +57,11 @@ public abstract class HammerRecipeList {
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(Item.dyePowder, 4, 4), new ItemStack(NMItems.brittleAzureCake)).setHitsRequired(3);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.pressedGlueCake), new ItemStack(NMItems.glueSlurry)).setHitsRequired(4);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.hammeredStoneBrick), new ItemStack(NMItems.roughStoneBrick)).setHitsRequired(4);
+        for (int metadata = 2; metadata <= 4; ++metadata) {
+            int lowerMetadata = metadata == 2 ? 0 : metadata - 1;
+            HammerCraftingManager.instance.addItemRecipe(new ItemStack(Block.netherrack, 9, lowerMetadata),
+                    new ItemStack(Block.netherrack, 1, metadata));
+        }
         for (int woodType = 0; woodType < 5; ++woodType) {
             HammerCraftingManager.instance.addItemRecipe(
                     new ItemStack(Block.planks, 1, woodType),

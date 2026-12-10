@@ -20,6 +20,9 @@ public final class NMFireproofItems {
 
     public static boolean isFireproof(ItemStack stack) {
         if (stack == null || stack.getItem() == Item.pickaxeDiamond) return false;
+        if (stack.getItem() instanceof com.itlesports.nightmaremode.item.items.ItemWaterVessel vessel) {
+            return vessel.isFireproof();
+        }
         return isIndestructible(stack) || stack != null
                 && (stack.itemID == BTWItems.creeperOysters.itemID || stack.itemID == Item.magmaCream.itemID
                     || stack.itemID == Block.netherrack.blockID || stack.getItem() == BTWItems.netherSludge

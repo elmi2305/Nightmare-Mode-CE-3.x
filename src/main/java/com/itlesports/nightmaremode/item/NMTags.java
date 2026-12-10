@@ -5,6 +5,7 @@ import btw.block.BTWBlocks;
 import btw.item.BTWItems;
 import btw.item.BTWTags;
 import com.itlesports.nightmaremode.block.NMBlocks;
+import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import net.minecraft.src.Block;
 import net.minecraft.src.Item;
 import net.minecraft.src.ItemStack;
@@ -135,5 +136,9 @@ public class NMTags {
     public static void initTags(){
         BTWTags.shears.addIgnoringMeta(NMItems.tungstenShears);
         BTWTags.fishingRods.addIgnoringMeta(NMItems.tungstenFishingRod, NMItems.tungstenFishingRodBaited);
+        for (JourneyBiome biome : JourneyBiome.values()) {
+            Block log = biome.logBlock();
+            if (!BTWTags.logs.test(new ItemStack(log))) BTWTags.logs.add(log);
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.item.items;
 
 import api.item.items.AxeItem;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import net.minecraft.src.Block;
 import net.minecraft.src.EnumToolMaterial;
 import net.minecraft.src.ItemStack;
@@ -14,7 +15,12 @@ public class ItemAlloyAxe extends AxeItem {
     private final int[] repairItemID;
 
     public ItemAlloyAxe(int id, int durability, int damage, float speedMultiplier, int enchantability, int ... repairItemID) {
-        super(id, EnumToolMaterial.EMERALD);
+        this(id, EnumToolMaterial.EMERALD, durability, damage, speedMultiplier, enchantability, repairItemID);
+    }
+
+    public ItemAlloyAxe(int id, EnumToolMaterial material, int durability, int damage, float speedMultiplier,
+                        int enchantability, int ... repairItemID) {
+        super(id, material);
         this.setMaxDamage(durability);
         this.setDamageVsEntity(damage);
         this.speedMultiplier = speedMultiplier;
@@ -34,6 +40,7 @@ public class ItemAlloyAxe extends AxeItem {
 
     @Override
     public boolean getIsRepairable(ItemStack tool, ItemStack material) {
+        if (this.repairItemID.length == 0) return JourneyAlloys.canRepair(this, material);
         return material != null && Arrays.stream(this.repairItemID).anyMatch(a -> a == material.itemID);
     }
 }

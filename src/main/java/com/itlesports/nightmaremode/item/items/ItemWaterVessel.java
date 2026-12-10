@@ -1,0 +1,194 @@
+package com.itlesports.nightmaremode.item.items;
+
+import api.util.MiscUtils;
+import com.itlesports.nightmaremode.item.items.template.NMItem;
+import com.itlesports.nightmaremode.util.JourneyThirst;
+import com.itlesports.nightmaremode.util.NMUtils;
+import com.itlesports.nightmaremode.world.BalanceProfile;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.src.*;
+
+import java.util.List;
+
+public final class ItemWaterVessel extends NMItem {
+    private static final String DRINKS = "WaterDrinks";
+    private static final String INFUSION = "WaterInfusion";
+    private final boolean dirty;
+    private final int capacity;
+    private final boolean fireproof;
+    private final boolean infusable;
+    private final int hydration;
+    private ItemWaterVessel clean;
+    private ItemWaterVessel unclean;
+    @Environment(EnvType.CLIENT) private Icon filledIcon;
+
+    public ItemWaterVessel(int id, String name, int capacity, boolean fireproof, boolean infusable,
+                           boolean dirty, int hydration) {
+        super(id);
+        this.capacity = capacity;
+        this.fireproof = fireproof;
+        this.infusable = infusable;
+        this.dirty = dirty;
+        this.hydration = hydration;
+        this.setHasSubtypes(true);
+        this.setMaxStackSize(1);
+        this.setUnlocalizedName(name);
+        this.setTextureName("nightmare:" + name);
+        this.setCreativeTab(CreativeTabs.tabFood);
+    }
+
+    public void setPair(ItemWaterVessel dirtyVessel) {
+        this.clean = this;
+        this.unclean = dirtyVessel;
+        dirtyVessel.clean = this;
+        dirtyVessel.unclean = dirtyVessel;
+    }
+
+    public boolean isFireproof() { return this.fireproof; }
+    public boolean canInfuse(ItemStack stack) { return this.infusable && isPlainEmpty(stack); }
+    public boolean isDirty() { return this.dirty; }
+    public ItemWaterVessel dirtyVariant() { return this.unclean; }
+
+    public static boolean isPlainEmpty(ItemStack stack) {
+        return stack != null && stack.getItem() instanceof ItemWaterVessel vessel && !vessel.dirty
+                && vessel.drinks(stack) == 0 && !isInfused(stack);
+    }
+
+    public static boolean isInfused(ItemStack stack) {
+        return stack.hasTagCompound() && stack.getTagCompound().hasKey(INFUSION);
+    }
+
+    public int drinks(ItemStack stack) {
+        if (stack.hasTagCompound() && stack.getTagCompound().hasKey(DRINKS)) {
+            return Math.max(0, Math.min(this.capacity, stack.getTagCompound().getInteger(DRINKS)));
+        }
+        return this.dirty || stack.getItemDamage() == 1 ? this.capacity : 0;
+    }
+
+    public ItemStack filled() { return this.withWater(new ItemStack(this), this.capacity); }
+
+    public int cleanRoom(ItemStack stack) {
+        return this.dirty || this.clean == null ? 0 : this.capacity - this.drinks(stack);
+    }
+
+    public ItemStack fillClean(ItemStack stack, int amount) {
+        return this.withWater(stack, this.drinks(stack) + Math.min(amount, this.cleanRoom(stack)));
+    }
+
+    public ItemStack purify(ItemStack stack) {
+        return this.clean.withWater(stack, this.drinks(stack));
+    }
+
+    private ItemStack withWater(ItemStack previous, int remaining) {
+        ItemStack result = new ItemStack(this, 1, remaining > 0 ? 1 : isInfused(previous) ? 2 : 0);
+        NBTTagCompound tag = previous.hasTagCompound() ? (NBTTagCompound)previous.getTagCompound().copy()
+                : new NBTTagCompound();
+        if (remaining > 0 && remaining < this.capacity) {
+            tag.setInteger(DRINKS, remaining);
+        } else {
+            tag.removeTag(DRINKS);
+        }
+        if (!tag.hasNoTags()) result.setTagCompound(tag);
+        return result;
+    }
+
+    public ItemStack infuse(ItemStack bottle, List<?> sourceEffects) {
+        ItemStack result = this.withWater(bottle, 0);
+        NBTTagList infusion = new NBTTagList();
+        for (Object effect : sourceEffects) {
+            PotionEffect original = (PotionEffect)effect;
+            int id = original.getPotionID();
+            int duration = Math.max(1, Math.min(1200, original.getDuration() / 2));
+            if (id == Potion.heal.id) {
+                id = Potion.regeneration.id;
+                duration = 100;
+            } else if (id == Potion.harm.id) {
+                id = Potion.wither.id;
+                duration = 80;
+            }
+            infusion.appendTag(new PotionEffect(id, duration, 0).writeCustomPotionEffectToNBT(new NBTTagCompound()));
+        }
+        if (!result.hasTagCompound()) result.setTagCompound(new NBTTagCompound());
+        result.getTagCompound().setTag(INFUSION, infusion);
+        result.setItemDamage(2);
+        return result;
+    }
+
+    @Override public int getMaxItemUseDuration(ItemStack stack) { return 24; }
+    @Override public String getUnlocalizedName(ItemStack stack) {
+        return super.getUnlocalizedName(stack) + (!this.dirty && this.clean != null && this.drinks(stack) > 0 ? ".filled" : "");
+    }
+    @Override public EnumAction getItemUseAction(ItemStack stack) { return EnumAction.drink; }
+
+    @Override
+    public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
+        MovingObjectPosition hit = MiscUtils.getMovingObjectPositionFromPlayerHitWaterAndLava(world, player, true);
+        if (hit != null && hit.typeOfHit == EnumMovingObjectType.TILE
+                && world.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) == Material.water) {
+            if (this.unclean != null && this.drinks(stack) == 0
+                    && world.getBlockMetadata(hit.blockX, hit.blockY, hit.blockZ) == 0
+                    && MiscUtils.doesWaterHaveValidSource(world, hit.blockX, hit.blockY, hit.blockZ, 128)) {
+                return this.unclean.withWater(stack, this.capacity);
+            }
+            return stack;
+        }
+        if (this.drinks(stack) > 0 && (JourneyThirst.level(player) < 100 || isInfused(stack))) {
+            player.setItemInUse(stack, this.getMaxItemUseDuration(stack));
+        }
+        return stack;
+    }
+
+    @Override
+    public ItemStack onEaten(ItemStack stack, World world, EntityPlayer player) {
+        int remaining = this.drinks(stack);
+        if (remaining == 0) return stack;
+        if (!world.isRemote) {
+            JourneyThirst.restore(player, this.hydration);
+            if (this.dirty && world.rand.nextDouble() < (BalanceProfile.isCombatEasy() ? 0.08D : 0.20D)
+                    * Math.max(0.0D, NMUtils.getFirstFiveDaysMultiplier(world))) {
+                player.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 0));
+            }
+            if (isInfused(stack)) {
+                NBTTagList effects = stack.getTagCompound().getTagList(INFUSION);
+                for (int i = 0; i < effects.tagCount(); i++) {
+                    PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT((NBTTagCompound)effects.tagAt(i));
+                    if (effect != null) player.addPotionEffect(effect);
+                }
+            }
+        }
+        if (player.capabilities.isCreativeMode) return stack;
+        if (remaining > 1) return this.withWater(stack, remaining - 1);
+        return this.hydration == 30 ? com.itlesports.nightmaremode.item.NMItems.woodenCup.withWater(stack, 0)
+                : this.clean.withWater(stack, 0);
+    }
+
+    @Override @Environment(EnvType.CLIENT)
+    public void getSubItems(int id, CreativeTabs tab, List stacks) {
+        if (!this.dirty && this.clean == this) stacks.add(new ItemStack(this));
+        stacks.add(this.filled());
+    }
+
+    @Override @Environment(EnvType.CLIENT)
+    public void registerIcons(IconRegister register) {
+        super.registerIcons(register);
+        this.filledIcon = register.registerIcon(this.getIconString() + "_filled");
+    }
+
+    @Override @Environment(EnvType.CLIENT)
+    public Icon getIconFromDamage(int metadata) {
+        return metadata == 1 ? this.filledIcon : this.itemIcon;
+    }
+
+    @Override @Environment(EnvType.CLIENT)
+    public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced) {
+        lines.add((this.dirty ? "Dirty water" : "Drinks") + ": " + this.drinks(stack) + "/" + this.capacity);
+        if (isInfused(stack)) {
+            NBTTagList effects = stack.getTagCompound().getTagList(INFUSION);
+            for (int i = 0; i < effects.tagCount(); i++) {
+                PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT((NBTTagCompound)effects.tagAt(i));
+                if (effect != null) lines.add(StatCollector.translateToLocal(effect.getEffectName()) + " I");
+            }
+        }
+    }
+}

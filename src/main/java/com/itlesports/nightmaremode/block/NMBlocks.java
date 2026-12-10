@@ -9,6 +9,7 @@ import com.itlesports.nightmaremode.block.blocks.templates.BlockCustomLog;
 import com.itlesports.nightmaremode.block.blocks.templates.BlockMetaMultiTextured;
 import com.itlesports.nightmaremode.block.blocks.templates.NMBlock;
 import com.itlesports.nightmaremode.block.blocks.templates.NMBlockGroundLayer;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.itemblock.NMNetherItemBlock;
 import com.itlesports.nightmaremode.item.itemblock.NMNetherItemBlockMeta;
@@ -24,6 +25,8 @@ import com.itlesports.nightmaremode.util.NMFields;
 import net.minecraft.src.*;
 
 public class NMBlocks {
+    public static BlockRainBarrel woodenRainBarrel, stoneRainBarrel, ironRainBarrel;
+    public static Block platinumBlock;
     public static Block placedNetherBrick;
     public static Block steelOre;
     public static Block bloodBones;
@@ -151,6 +154,8 @@ public class NMBlocks {
     public static Block minerDrillTier2;
     public static Block minerDrillTier3;
     public static Block cisternInterface;
+    public static Block brewingInterface;
+    public static Block graphiteBlock;
     public static BlockMetaMultiTextured netherProgressionGems;
     public static Block fertileNetherrack;
     public static Block netherFarmland;
@@ -188,6 +193,7 @@ public class NMBlocks {
     public static Block cryoliteNode;
     public static Block voidExtractor;
     public static Block ziggurathBrick;
+    public static Block platinumOre;
 
 
 
@@ -198,6 +204,35 @@ public class NMBlocks {
     // -------------------------------------------------------------------------
 
     public static void initNightmareBlocks(){
+        for (JourneyAlloys alloy : JourneyAlloys.values()) {
+            if (alloy.storageId < 0) continue;
+            if (Block.blocksList[alloy.storageId] != null || Item.itemsList[alloy.storageId] != null) {
+                throw new IllegalStateException("occupied storage block id " + alloy.storageId + " for " + alloy);
+            }
+            Block storage = new NMBlock(alloy.storageId, Material.iron)
+                    .setHardness(5.0F).setResistance(10.0F).setStepSound(BTWBlocks.oreStepSound)
+                    .setPicksEffectiveOn().setCreativeTab(CreativeTabs.tabBlock)
+                    .setUnlocalizedName(alloy.storageName()).setTextureName("nightmare:" + alloy.storageName());
+            Item.itemsList[storage.blockID] = new NMItemBlock(storage.blockID - 256);
+            alloy.bindStorage(storage);
+            if (alloy == JourneyAlloys.PLATINUM) platinumBlock = storage;
+        }
+        woodenRainBarrel = new BlockRainBarrel(2472, "ifhyWoodenRainBarrel", 64, Material.wood);
+        stoneRainBarrel = new BlockRainBarrel(2473, "ifhyStoneRainBarrel", 4, Material.rock);
+        ironRainBarrel = new BlockRainBarrel(2474, "ifhyIronRainBarrel", 512, Material.iron);
+        for (Block barrel : new Block[]{woodenRainBarrel, stoneRainBarrel, ironRainBarrel}) {
+            Item.itemsList[barrel.blockID] = new NMItemBlock(barrel.blockID - 256);
+        }
+        for (com.itlesports.nightmaremode.agriculture.JourneyFlower flower
+                : com.itlesports.nightmaremode.agriculture.JourneyFlower.values()) {
+            flower.block = new BlockJourneyFlower(flower.cropBlockId(), flower);
+            Item.itemsList[flower.block.blockID] = new NMItemBlock(flower.block.blockID - 256) {
+                @Override public int getMetadata(int damage) { return BlockJourneyFlower.WILD; }
+            };
+        }
+        platinumOre = new BlockPlatinumOre(2500);
+        Item.itemsList[platinumOre.blockID] = new NMItemBlock(platinumOre.blockID - 256);
+        com.itlesports.nightmaremode.worldgen.JourneyBiome.registerBlocks();
 
 
         blockCrushedIronLayer = new NMCrushedIronLayer(2400, Material.grass).setDriesOut(false).setDropItemID(NMFields.ITEM_STOMPED_CRUSHED_IRON + 256).setHardness(6f).setCreativeTab(CreativeTabs.tabBlock).setResistance(2f).setStepSound(BTWBlocks.stoneStepSound).setUnlocalizedName("ifhyCrushedIron").setTextureName("ifhyCrushedIron");
@@ -315,6 +350,12 @@ public class NMBlocks {
         minerDrillTier3 = new BlockMinerDrill(2429, 3, "ifhyMinerDrillTier3", "nightmare:ifhyMinerDrillTier3");
         Item.itemsList[minerDrillTier3.blockID] = new NMNetherItemBlock(minerDrillTier3.blockID - 256);
 
+        graphiteBlock = new NMBlock(2488, Material.rock).setHardness(4.0F).setPicksEffectiveOn()
+                .setStepSound(Block.soundStoneFootstep).setCreativeTab(CreativeTabs.tabBlock)
+                .setUnlocalizedName("ifhyGraphiteBlock").setTextureName("nightmare:ifhyGraphiteBlock");
+        Item.itemsList[graphiteBlock.blockID] = new NMItemBlock(graphiteBlock.blockID - 256);
+        brewingInterface = new BlockBrewingInterface(2487);
+        Item.itemsList[brewingInterface.blockID] = new NMNetherItemBlock(brewingInterface.blockID - 256);
         cisternInterface = new BlockCisternInterface(2430);
         Item.itemsList[cisternInterface.blockID] = new NMNetherItemBlock(cisternInterface.blockID - 256);
 

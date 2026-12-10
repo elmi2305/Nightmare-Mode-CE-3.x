@@ -1,12 +1,15 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
 import com.itlesports.nightmaremode.agriculture.ChunkPollutionManager;
+import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
 import net.minecraft.src.Block;
+import net.minecraft.src.NBTTagCompound;
 import net.minecraft.src.TileEntity;
 
 /** Executes the drain's downward ejection and upward flowing-fluid intake. */
 public class CisternDrainTileEntity extends TileEntity {
     private int ticksExisted;
+    private boolean discardedCompound;
 
     @Override
     public void updateEntity() {
@@ -15,7 +18,29 @@ public class CisternDrainTileEntity extends TileEntity {
         }
 
         CisternTileEntity cisternAbove = this.resolveCisternAt(this.yCoord + 1);
-        if (cisternAbove != null && this.worldObj.isBlockGettingPowered(this.xCoord, this.yCoord, this.zCoord)) {
+        boolean powered = this.worldObj.isBlockGettingPowered(this.xCoord, this.yCoord, this.zCoord);
+        if (!powered && this.discardedCompound) {
+            this.discardedCompound = false;
+            this.onInventoryChanged();
+        }
+        if (cisternAbove != null && powered) {
+            TileEntity lowerTile = this.worldObj.getBlockTileEntity(this.xCoord, this.yCoord - 1, this.zCoord);
+            if (lowerTile instanceof BrewingInterfaceTileEntity brewingInterface) {
+                lowerTile = brewingInterface.getStand();
+                if (lowerTile == null) return;
+            }
+            String compound = cisternAbove.getWaitingCompound();
+            if (lowerTile instanceof CompoundBrewingAccess stand) {
+                if (!compound.isEmpty() && stand.nm$acceptCompoundBatch(compound)) cisternAbove.clearWaitingCompound();
+                return;
+            }
+            if (!compound.isEmpty()) {
+                cisternAbove.clearWaitingCompound();
+                this.discardedCompound = true;
+                this.onInventoryChanged();
+                return;
+            }
+            if (this.discardedCompound) return;
             int drainedFluid = cisternAbove.getFluid();
             if (cisternAbove.drainAndEjectContents(this.xCoord, this.yCoord, this.zCoord)) {
                 ChunkPollutionManager.pollute(this.worldObj, this.xCoord, this.yCoord, this.zCoord,
@@ -39,6 +64,16 @@ public class CisternDrainTileEntity extends TileEntity {
             this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.75D, this.zCoord + 0.5D,
                     fluid == CisternTileEntity.FLUID_LAVA ? "liquid.lavapop" : "random.splash", 0.35F, 1.0F);
         }
+    }
+
+    @Override public void readFromNBT(NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        this.discardedCompound = tag.getBoolean("DiscardedCompound");
+    }
+
+    @Override public void writeToNBT(NBTTagCompound tag) {
+        super.writeToNBT(tag);
+        tag.setBoolean("DiscardedCompound", this.discardedCompound);
     }
 
     private CisternTileEntity resolveCisternAt(int y) {

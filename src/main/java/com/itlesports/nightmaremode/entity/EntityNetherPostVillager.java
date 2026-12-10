@@ -82,8 +82,8 @@ public abstract class EntityNetherPostVillager extends EntityVillager {
                 MerchantRecipe recipe = (MerchantRecipe)entry;
                 ItemStack payment = recipe.getItemToBuy();
                 ItemStack second = recipe.getSecondItemToBuy();
-                if (payment != null && payment.getItem() == Item.bone) payment.stackSize = Math.min(16, payment.stackSize);
-                if (second != null && second.getItem() == Item.bone) second.stackSize = Math.min(16, second.stackSize);
+                clampTradePayment(payment);
+                clampTradePayment(second);
                 if (!this.tradesUpdated4030 && payment != null && payment.getItem() == Item.emerald
                         && com.itlesports.nightmaremode.util.NMInitializer.isNetherInfrastructureTrade(recipe.getItemToSell().itemID)) {
                     payment.stackSize = (payment.stackSize + 1) / 2;
@@ -101,6 +101,12 @@ public abstract class EntityNetherPostVillager extends EntityVillager {
         this.motionX = 0.0D;
         this.motionY = 0.0D;
         this.motionZ = 0.0D;
+    }
+
+    private static void clampTradePayment(ItemStack payment) {
+        if (payment != null && (payment.getItem() == Item.bone || payment.getItem() == Item.netherStalkSeeds)) {
+            payment.stackSize = Math.min(16, payment.stackSize);
+        }
     }
 
     public void addGuaranteedTrades() {

@@ -1,8 +1,11 @@
 package com.itlesports.nightmaremode.mixin;
 
 import api.world.WorldUtils;
+import btw.BTWMod;
 import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.items.ItemAlloyPickaxe;
 import net.minecraft.src.EntityLivingBase;
+import net.minecraft.src.Enchantment;
 import net.minecraft.src.EnchantmentHelper;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.MathHelper;
@@ -39,11 +42,20 @@ public class EnchantmentHelperMixin {
         }
     }
 
-    @Inject(method = "getFortuneModifier", at = @At("RETURN"), cancellable = true)
-    private static void applyVerdantFortune(EntityLivingBase entity, CallbackInfoReturnable<Integer> cir) {
-        ItemStack held = entity.getHeldItem();
-        if (held != null && held.getItem() == NMItems.verdantPickaxe) {
+    @Inject(method = "getEnchantmentLevel", at = @At("RETURN"), cancellable = true)
+    private static void applyVerdantFortune(int enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        if (stack != null && stack.getItem() instanceof ItemAlloyPickaxe && stack.getItem() == NMItems.verdantPickaxe
+                && enchantment == Enchantment.fortune.effectId) {
             cir.setReturnValue(cir.getReturnValue() + 1);
+        }
+    }
+
+    @Inject(method = "getFortuneModifier", at = @At("RETURN"), cancellable = true)
+    private static void applyVerdantFortuneToPotion(EntityLivingBase entity, CallbackInfoReturnable<Integer> cir) {
+        ItemStack held = entity.getHeldItem();
+        if (held != null && held.getItem() == NMItems.verdantPickaxe && entity.isPotionActive(BTWMod.potionFortune)) {
+            int boostedPotion = entity.getActivePotionEffect(BTWMod.potionFortune).getAmplifier() + 2;
+            if (boostedPotion > cir.getReturnValue()) cir.setReturnValue(boostedPotion);
         }
     }
 

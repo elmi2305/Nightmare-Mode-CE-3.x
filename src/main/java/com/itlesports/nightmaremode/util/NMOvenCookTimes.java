@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.util;
 
 import btw.item.BTWItems;
 import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.items.ItemWaterVessel;
 import net.minecraft.src.FurnaceRecipes;
 import net.minecraft.src.Item;
 import net.minecraft.src.ItemFood;
@@ -23,6 +24,7 @@ public final class NMOvenCookTimes {
     public static int getCookTime(ItemStack stack) {
         if (!NMItemStackUtils.isValid(stack)) return 1600;
         Item item = stack.getItem();
+        if (item instanceof ItemWaterVessel vessel && vessel.isDirty()) return 400;
         if (item == BTWItems.unfiredCrudeBrick) return 24000;
         if (item == BTWItems.unfiredNetherBrick) return 2400;
         if (item == NMItems.unbakedChocolateCake) return 2400;

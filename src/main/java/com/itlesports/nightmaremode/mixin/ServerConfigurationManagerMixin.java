@@ -7,6 +7,7 @@ import btw.util.hardcorespawn.HardcoreSpawnUtils;
 import com.itlesports.nightmaremode.util.NetherRecall;
 import com.itlesports.nightmaremode.util.NetherPostProgress;
 import com.itlesports.nightmaremode.util.interfaces.PhaseTransitEntity;
+import com.itlesports.nightmaremode.util.interfaces.NetherPortalRespawnPlayer;
 import net.minecraft.src.NBTTagCompound;
 import com.itlesports.nightmaremode.util.NetherItemHelper;
 import com.itlesports.nightmaremode.item.NMItems;
@@ -42,8 +43,35 @@ public class ServerConfigurationManagerMixin {
     @Unique private final java.util.Map<EntityPlayerMP, ItemStack> pendingRecalls = new java.util.IdentityHashMap<>();
     @Unique private long deathWorldTime;
 
+    @Unique
+    private static NBTTagCompound getNetherDeathPortal(EntityPlayerMP player) {
+        return player.worldObj.provider.dimensionId == -1
+                ? ((NetherPortalRespawnPlayer)player).nm$getLastOverworldPortal() : null;
+    }
+
+    @Redirect(method = "respawnPlayer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/src/EntityPlayerMP;hasRespawnCoordinates()Z"))
+    private boolean preferOverworldPortalAfterNetherDeath(EntityPlayerMP player, EntityPlayerMP oldPlayer,
+                                                          int defaultDimension, boolean leavingEnd) {
+        return (leavingEnd || defaultDimension != 0 || getNetherDeathPortal(player) == null)
+                && player.hasRespawnCoordinates();
+    }
+
     @Redirect(method = "respawnPlayer", at = @At(value = "INVOKE", target = "Lbtw/util/hardcorespawn/HardcoreSpawnUtils;handleHardcoreSpawn(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/src/EntityPlayerMP;Lnet/minecraft/src/EntityPlayerMP;)V"))
     private void respawnAroundDeathLocation(MinecraftServer server, EntityPlayerMP oldPlayer, EntityPlayerMP newPlayer) {
+        NBTTagCompound portal = getNetherDeathPortal(oldPlayer);
+        if (portal != null && newPlayer.worldObj.provider.dimensionId == 0) {
+            newPlayer.setLocationAndAngles(portal.getDouble("X"), portal.getDouble("Y"), portal.getDouble("Z"),
+                    portal.getFloat("Yaw"), 0.0F);
+            newPlayer.timeUntilPortal = newPlayer.getPortalCooldown();
+            newPlayer.setSpawnChunk(oldPlayer.getBedLocation(), oldPlayer.isSpawnForced(), oldPlayer.spawnDimension);
+            ++newPlayer.deathCount;
+            newPlayer.lastDeathDimension = -1;
+            newPlayer.lastDeathLocationX = MathHelper.floor_double(oldPlayer.posX);
+            newPlayer.lastDeathLocationY = MathHelper.floor_double(oldPlayer.boundingBox.minY);
+            newPlayer.lastDeathLocationZ = MathHelper.floor_double(oldPlayer.posZ);
+            return;
+        }
         if (NMRespawn.returnsToSpawn(oldPlayer)) {
             HardcoreSpawnUtils.handleHardcoreSpawn(server, oldPlayer, newPlayer);
             return;

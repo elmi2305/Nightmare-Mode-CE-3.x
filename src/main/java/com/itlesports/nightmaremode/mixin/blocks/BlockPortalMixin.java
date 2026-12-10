@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.mixin.blocks;
 
 import btw.community.nightmaremode.NightmareMode;
 import btw.world.BTWWorldData;
+import com.itlesports.nightmaremode.entity.variants.EntityShadowZombie;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NMUtils;
 import com.itlesports.nightmaremode.util.interfaces.EntityPlayerExt;
@@ -45,8 +46,8 @@ public class BlockPortalMixin{
     }
 
     @Inject(method = "onEntityCollidedWithBlock", at = @At("HEAD"), cancellable = true)
-    private void preventItemPortalTravel(World world, int x, int y, int z, Entity entity, CallbackInfo ci) {
-        if (entity instanceof EntityItem) {
+    private void preventPortalTravel(World world, int x, int y, int z, Entity entity, CallbackInfo ci) {
+        if (entity instanceof EntityItem || entity instanceof EntityShadowZombie) {
             ci.cancel();
         }
     }

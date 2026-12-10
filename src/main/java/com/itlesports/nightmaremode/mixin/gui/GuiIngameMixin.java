@@ -58,6 +58,7 @@ public abstract class GuiIngameMixin extends Gui {
 
     @Unique private final static ResourceLocation vignette = new ResourceLocation("nightmare:textures/effects/nmVignette.png");
     @Unique private final static ResourceLocation crack = new ResourceLocation("nightmare:textures/effects/stare.png");
+    @Unique private static final ResourceLocation thirstIcons = new ResourceLocation("nightmare:textures/gui/thirst.png");
     @Unique private int amountRendered = 0;
 
     @Inject(method = {"renderGameOverlay", "renderGameOverlayWithGuiDisabled"}, at = @At(value = "INVOKE",
@@ -103,6 +104,20 @@ public abstract class GuiIngameMixin extends Gui {
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderCarcassHarvestProgress(float partialTicks, boolean hasScreen, int mouseX, int mouseY, CallbackInfo ci) {
         CarcassHarvestClient.renderProgress(this.mc);
+        if (this.mc.thePlayer != null && !this.mc.thePlayer.capabilities.disableDamage) {
+            ScaledResolution resolution = new ScaledResolution(this.mc.gameSettings, this.mc.displayWidth, this.mc.displayHeight);
+            int thirst = com.itlesports.nightmaremode.util.JourneyThirst.level(this.mc.thePlayer);
+            int right = resolution.getScaledWidth() / 2 + 91;
+            int y = resolution.getScaledHeight() - 51;
+            this.mc.getTextureManager().bindTexture(thirstIcons);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            for (int droplet = 0; droplet < 10; ++droplet) {
+                int remaining = thirst - droplet * 10;
+                int icon = remaining >= 10 ? 18 : remaining > 0 ? 9 : 0;
+                this.drawTexturedModalRect(right - 9 - droplet * 8, y, icon, 0, 9, 9);
+            }
+            this.mc.getTextureManager().bindTexture(Gui.icons);
+        }
         com.itlesports.nightmaremode.client.ScaryRenderer.overlay();
     }
 
@@ -474,6 +489,7 @@ public abstract class GuiIngameMixin extends Gui {
         }
 
 
+        amountRendered++;
 
         String period = this.mc.theWorld.isDaytime() ? I18n.getString("gui.nmTimer.day") : I18n.getString("gui.nmTimer.night");
         if (this.mc.thePlayer.dimension == -1) {

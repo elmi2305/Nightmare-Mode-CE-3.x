@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import com.itlesports.nightmaremode.skill.SkillNode;
 import com.itlesports.nightmaremode.util.NMOvenCookTimes;
 import emi.dev.emi.emi.recipe.EmiCookingRecipe;
@@ -228,13 +227,11 @@ public final class RecipeIndexExporter {
             value.add("details", details(recipe));
 
             JsonArray skills = new JsonArray();
-            if (recipeId != null) {
-                for (SkillNode skill : SkillLockedCrafting.getRequiredSkills(recipeId)) {
-                    JsonObject required = new JsonObject();
-                    required.addProperty("id", skill.id.toString());
-                    required.addProperty("name", skill.name);
-                    skills.add(required);
-                }
+            for (SkillNode skill : SkillRecipeBrowser.requiredSkills(recipe)) {
+                JsonObject required = new JsonObject();
+                required.addProperty("id", skill.id.toString());
+                required.addProperty("name", skill.name);
+                skills.add(required);
             }
             value.add("skills", skills);
             serializedRecipes.add(value);

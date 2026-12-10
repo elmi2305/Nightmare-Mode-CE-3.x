@@ -187,7 +187,8 @@ public class InventoryPlayerMixin {
                     || block instanceof com.itlesports.nightmaremode.block.blocks.BlockOreNode
                     || block instanceof com.itlesports.nightmaremode.block.blocks.CrystalPocketBlock
                     || block instanceof com.itlesports.nightmaremode.block.blocks.BlockTungstenOre)) adjustedBlockBreakSpeed *= 1.5F;
-            cir.setReturnValue(adjustedBlockBreakSpeed);
+            cir.setReturnValue(adjustedBlockBreakSpeed
+                    * com.itlesports.nightmaremode.item.JourneyAlloys.miningMultiplier(this.player));
         }
     }
 

@@ -14,6 +14,7 @@ import com.itlesports.nightmaremode.util.NetherRecall;
 import com.itlesports.nightmaremode.util.NMInventoryLocks;
 import com.itlesports.nightmaremode.util.NMUtils;
 import com.itlesports.nightmaremode.util.interfaces.PhaseTransitEntity;
+import com.itlesports.nightmaremode.util.interfaces.NetherPortalRespawnPlayer;
 import com.itlesports.nightmaremode.world.JourneyProfile;
 import com.itlesports.nightmaremode.util.interfaces.IPlayerDirectionTracker;
 import com.itlesports.nightmaremode.world.PhasePortalManager;
@@ -29,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import static com.itlesports.nightmaremode.util.NMFields.PREHARDMODE;
 
 @Mixin(EntityPlayerMP.class)
-public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlayerDirectionTracker {
+public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlayerDirectionTracker, NetherPortalRespawnPlayer {
     @Inject(method = "onItemPickup", at = @At("TAIL"))
     private void syncPickupIntoProgressiveRefillSlot(Entity item, int amount, CallbackInfo ci) {
         com.itlesports.nightmaremode.util.ProgressiveCraftingInventory.syncRefilledSlots((EntityPlayerMP)(Object)this);
@@ -42,6 +43,36 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
 
     @Unique private Boolean lastScaryEventsState;
     @Unique private int lastTesterSettings = -1;
+    @Unique private NBTTagCompound lastOverworldPortal;
+
+    @Override
+    public NBTTagCompound nm$getLastOverworldPortal() {
+        return this.lastOverworldPortal;
+    }
+
+    @Inject(method = "travelToDimension", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/src/ServerConfigurationManager;transferPlayerToDimension(Lnet/minecraft/src/EntityPlayerMP;I)V"))
+    private void rememberOverworldPortal(int destination, CallbackInfo ci) {
+        if (!this.inPortal || this.dimension != 0 || destination != -1
+                || PhasePortalManager.getTransferTarget() != null) return;
+
+        NBTTagCompound portal = new NBTTagCompound();
+        portal.setDouble("X", this.posX);
+        portal.setDouble("Y", this.boundingBox.minY);
+        portal.setDouble("Z", this.posZ);
+        portal.setFloat("Yaw", this.rotationYaw);
+        this.lastOverworldPortal = portal;
+    }
+
+    @Inject(method = "writeEntityToNBT", at = @At("TAIL"))
+    private void saveOverworldPortal(NBTTagCompound tag, CallbackInfo ci) {
+        if (this.lastOverworldPortal != null) tag.setCompoundTag("NmLastOverworldPortal", this.lastOverworldPortal);
+    }
+
+    @Inject(method = "readEntityFromNBT", at = @At("TAIL"))
+    private void loadOverworldPortal(NBTTagCompound tag, CallbackInfo ci) {
+        this.lastOverworldPortal = tag.hasKey("NmLastOverworldPortal") ? tag.getCompoundTag("NmLastOverworldPortal") : null;
+    }
 
     @Inject(method = "onUpdate", at = @At("TAIL"))
     private void syncScaryEventsState(CallbackInfo ci) {
@@ -87,6 +118,7 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
     }
     @Inject(method = "clonePlayer", at = @At("TAIL"))
     private void retainPreHardmodeIfhyDeathInventory(EntityPlayer oldPlayer, boolean playerLeavingTheEnd, CallbackInfo ci) {
+        this.lastOverworldPortal = ((NetherPortalRespawnPlayer)oldPlayer).nm$getLastOverworldPortal();
         SkillTreeData progress = SkillHandler.getPlayerData(this);
         progress.netherPostCompletedTiers |= com.itlesports.nightmaremode.util.NetherPostProgress.completedTiers(oldPlayer);
         this.setData(NightmareMode.SKILL_TREE, progress);

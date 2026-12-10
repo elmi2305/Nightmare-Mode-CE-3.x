@@ -97,6 +97,7 @@ public class NMEntityMapper {
         TileEntity.addMapping(TileEntityBloodBone.class, "TileEntityBloodBone");
         TileEntity.addMapping(TileEntityPortalCore.class, "TileEntityPortalCore");
         TileEntity.addMapping(CisternTileEntity.class, "NmCistern");
+        TileEntity.addMapping(RainBarrelTileEntity.class, "NmRainBarrel");
         TileEntity.addMapping(TileEntityHammerAnvil.class, "NmHammerAnvil");
         TileEntity.addMapping(TileEntityStoneAnvil.class, "NmStoneAnvil");
         TileEntity.addMapping(TileEntityIronAnvil.class, "NmIronAnvil");
@@ -111,6 +112,7 @@ public class NMEntityMapper {
         TileEntity.addMapping(OreNodeTileEntity.class, "NmOreNode");
         TileEntity.addMapping(MinerDrillTileEntity.class, "NmMinerDrill");
         TileEntity.addMapping(CisternInterfaceTileEntity.class, "NmCisternInterface");
+        TileEntity.addMapping(BrewingInterfaceTileEntity.class, "NmBrewingInterface");
         TileEntity.addMapping(CisternStirrerTileEntity.class, "NmCisternStirrer");
         TileEntity.addMapping(CisternDrainTileEntity.class, "NmCisternDrain");
         TileEntity.addMapping(TerrainExtractorTileEntity.class, "NmTerrainExtractor");

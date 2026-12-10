@@ -4,6 +4,9 @@ import com.itlesports.nightmaremode.agriculture.ChunkAttribute;
 import com.itlesports.nightmaremode.agriculture.ChunkAttributeManager;
 import com.itlesports.nightmaremode.agriculture.ChunkAttributes;
 import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.skill.NMSkillNodes;
+import com.itlesports.nightmaremode.skill.SkillHandler;
+import com.itlesports.nightmaremode.skill.SkillNode;
 import net.minecraft.src.*;
 
 public class TerrainExtractorTileEntity extends TileEntity implements IInventory {
@@ -19,6 +22,8 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
     public void updateEntity() {
         if (this.worldObj == null || this.worldObj.isRemote) return;
         ChunkAttribute attribute = this.getAttribute();
+        SkillNode progression = requiredSkill(this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord) % 5);
+        if (progression != null && !SkillHandler.isWorldUnlocked(this.worldObj, progression)) return;
         ChunkAttributes fields = ChunkAttributeManager.get(this.worldObj, this.xCoord, this.zCoord);
         this.fieldMilli = Math.round(fields.get(attribute) * 1000.0F);
         if (!this.hasValidSubstrate() || fields.get(attribute) < ATTRIBUTE_DRAIN_PER_SECOND || !this.canOutput(attribute)) {
@@ -40,6 +45,10 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
             this.processTicks = 0;
             this.produce(attribute);
         }
+    }
+
+    public static SkillNode requiredSkill(int type) {
+        return type == 1 ? NMSkillNodes.BRING_NITROGEN_CRYSTAL_16 : null;
     }
 
     private boolean hasValidSubstrate() {

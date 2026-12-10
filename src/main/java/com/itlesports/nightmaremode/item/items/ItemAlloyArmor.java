@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.item.items;
 
 import api.item.items.ArmorItemMod;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.util.NMUtils;
 import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.EnumArmorMaterial;
@@ -54,6 +55,7 @@ public class ItemAlloyArmor extends ArmorItemMod {
 
     @Override
     public boolean getIsRepairable(ItemStack armor, ItemStack material) {
+        if (this.repairItemID == -1) return JourneyAlloys.canRepair(this, material);
         return material != null && material.itemID == this.repairItemID;
     }
 

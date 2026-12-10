@@ -14,6 +14,8 @@ import com.itlesports.nightmaremode.crafting.manager.WashingRecipeManager;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.EnderAssemblerRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.BrewingStandRecipe;
+import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
+import com.itlesports.nightmaremode.crafting.recipe.types.CompoundBrewingRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.HammerRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.MiscRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.WashingRecipe;
@@ -41,6 +43,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class NightmareEmiRegistry {
+    public static final EmiRecipeCategory CISTERN_CHEMISTRY = new EmiRecipeCategory(
+            new ResourceLocation("nightmare", "cistern_chemistry"), new EmiCompoundStack(CisternCompoundRecipe.POTION_BASE, 1));
+    public static final EmiRecipeCategory COMPOUND_BREWING = new EmiRecipeCategory(
+            new ResourceLocation("nightmare", "compound_brewing"), EmiStack.of(Item.brewingStand));
     public static final EmiRecipeCategory HAMMERING = new EmiRecipeCategory(
             new ResourceLocation("nightmare", "hammering"), EmiStack.of(NMItems.ironHammer));
     public static final EmiRecipeCategory CISTERN = new EmiRecipeCategory(
@@ -68,6 +74,11 @@ public final class NightmareEmiRegistry {
 
         registry.addCategory(HAMMERING);
         registry.addCategory(CISTERN);
+        registry.addCategory(CISTERN_CHEMISTRY);
+        registry.addCategory(COMPOUND_BREWING);
+        registry.addWorkstation(CISTERN_CHEMISTRY, EmiStack.of(Item.cauldron));
+        registry.addWorkstation(CISTERN_CHEMISTRY, EmiStack.of(NMBlocks.cisternDrain));
+        registry.addWorkstation(COMPOUND_BREWING, EmiStack.of(Item.brewingStand));
         registry.addCategory(ENDER_ASSEMBLER);
         registry.addCategory(WASHING);
         registry.addCategory(MISC);
@@ -104,7 +115,8 @@ public final class NightmareEmiRegistry {
 
             index = 0;
             for (CisternRecipe recipe : CisternRecipeManager.instance.getRecipes()) {
-                addRecipe.accept(new EmiCisternRecipe(recipe, index++));
+                if (recipe instanceof CisternCompoundRecipe compound) addRecipe.accept(new EmiCompoundRecipe(compound));
+                else addRecipe.accept(new EmiCisternRecipe(recipe, index++));
             }
 
             index = 0;
@@ -124,6 +136,10 @@ public final class NightmareEmiRegistry {
 
             index = 0;
             for (BrewingStandRecipe recipe : BrewingStandRecipeManager.instance.getRecipes()) {
+                if (recipe instanceof CompoundBrewingRecipe compound) {
+                    addRecipe.accept(new EmiCompoundRecipe(compound));
+                    continue;
+                }
                 addRecipe.accept(new EmiBrewingRecipe(
                         EmiStack.of(recipe.getBottleInput()),
                         createBrewingIngredient(recipe.getIngredient()),
