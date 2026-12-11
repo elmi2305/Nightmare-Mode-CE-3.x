@@ -1,8 +1,14 @@
 package com.itlesports.nightmaremode.mixin;
 
-import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
-import net.minecraft.src.*;
+import com.itlesports.nightmaremode.nmgui.SlotBrewingStandChemical;
+import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
+import net.minecraft.src.Container;
+import net.minecraft.src.ContainerBrewingStand;
+import net.minecraft.src.EntityPlayer;
+import net.minecraft.src.ICrafting;
+import net.minecraft.src.InventoryPlayer;
+import net.minecraft.src.TileEntityBrewingStand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,16 +26,9 @@ public abstract class ContainerBrewingStandMixin extends Container {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void addChemistryControls(InventoryPlayer inventory, TileEntityBrewingStand stand, CallbackInfo ci) {
-        this.addSlotToContainer(this.chemistrySlot(stand, 4, 19, 29));
-        this.addSlotToContainer(this.chemistrySlot(stand, 5, 139, 24));
-        this.addSlotToContainer(this.chemistrySlot(stand, 6, 139, 44));
-    }
-
-    @Unique
-    private Slot chemistrySlot(TileEntityBrewingStand stand, int slot, int x, int y) {
-        return new Slot(stand, slot, x, y) {
-            @Override public boolean isItemValid(ItemStack stack) { return stand.isItemValidForSlot(slot, stack); }
-        };
+        this.addSlotToContainer(new SlotBrewingStandChemical(stand, 4, 19, 29));
+        this.addSlotToContainer(new SlotBrewingStandChemical(stand, 5, 139, 24));
+        this.addSlotToContainer(new SlotBrewingStandChemical(stand, 6, 139, 44));
     }
 
     @Inject(method = "onCraftGuiOpened", at = @At("TAIL"))
