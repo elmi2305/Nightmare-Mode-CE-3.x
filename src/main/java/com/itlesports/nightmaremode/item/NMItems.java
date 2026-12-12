@@ -19,7 +19,7 @@ import com.itlesports.nightmaremode.util.NMFields;
 import net.minecraft.src.*;
 
 public class NMItems {
-    public static ItemWaterVessel woodenCup, clayCup, ironBottle, diamondBottle, coresteelBottle, steelBottle, phaseSteelBottle;
+    public static ItemWaterVessel dirtyWoodCup, clayCup, ironBottle, diamondBottle, coresteelBottle, steelBottle, phaseSteelBottle;
     public static ItemWaterVessel waterleafTea;
     public static Item rawClayCup, brewPowder, hydrochloricAcid, bottledAmmonia;
     public static final Item platinumCatalyst = material(3590, "ifhyPlatinumCatalyst");
@@ -43,7 +43,7 @@ public class NMItems {
     }
 
     static {
-        woodenCup = waterVessel(3534, "ifhyWoodenCup", 1, false, false);
+        dirtyWoodCup = new ItemWaterVessel(3535, "ifhyWoodCupDirty", 1, false, false, true, 15);
         clayCup = waterVessel(3536, "ifhyClayCup", 4, false, false);
         ironBottle = waterVessel(3538, "ifhyIronBottle", 8, false, false);
         diamondBottle = waterVessel(3540, "ifhyDiamondBottle", 24, true, false);
@@ -672,7 +672,7 @@ public class NMItems {
 
         ironBloom = new NMPlaceAsBlockItem(2616, NMFields.BLOCK_IRON_BLOOM).setUnlocalizedName("ifhyIronBloom").setTextureName("nightmare:ifhyIronBloom").setCreativeTab(CreativeTabs.tabMaterials);
         scrapedBark = new NMItem(2617).setUnlocalizedName("ifhyScrapedBark").setTextureName("nightmare:ifhyScrapedBark").setCreativeTab(CreativeTabs.tabMaterials);
-        woodCup = new ItemWoodCup(2618, NMFields.BLOCK_WOOD_CUP).setMaxStackSize(4).setUnlocalizedName("ifhyWoodCup").setTextureName("nightmare:ifhyWoodCup").setCreativeTab(CreativeTabs.tabMaterials);
+        woodCup = new ItemDrinkingCup(2618, NMFields.BLOCK_WOOD_CUP).setMaxStackSize(4).setUnlocalizedName("ifhyWoodCup").setTextureName("nightmare:ifhyWoodCup").setCreativeTab(CreativeTabs.tabMaterials);
         cupOfSap = new ItemWoodCup(2619, NMFields.BLOCK_CUP_OF_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyCupOfSap").setTextureName("nightmare:ifhyCupOfSap").setCreativeTab(CreativeTabs.tabMaterials);
         thickenedSap = new ItemWoodCup(2620, NMFields.BLOCK_THICKENED_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyThickenedSap").setTextureName("nightmare:ifhyThickenedSap").setCreativeTab(CreativeTabs.tabMaterials);
         scrapedBark.setfurnaceburntime(25);

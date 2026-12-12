@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.block.blocks;
 
 import com.itlesports.nightmaremode.block.tileEntities.RainBarrelTileEntity;
 import com.itlesports.nightmaremode.item.items.ItemWaterVessel;
+import com.itlesports.nightmaremode.item.items.ItemDrinkingCup;
 import com.itlesports.nightmaremode.util.NMFields;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,11 +35,18 @@ public final class BlockRainBarrel extends BlockContainer {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player,
                                     int side, float hitX, float hitY, float hitZ) {
         ItemStack held = player.getCurrentEquippedItem();
-        if (held != null && !(held.getItem() instanceof ItemWaterVessel)) return false;
+        if (held != null && !(held.getItem() instanceof ItemWaterVessel)
+                && !(held.getItem() instanceof ItemDrinkingCup)) return false;
         if (world.isRemote) return true;
         if (!(world.getBlockTileEntity(x, y, z) instanceof RainBarrelTileEntity barrel)) return false;
         if (held == null) {
             player.sendChatToPlayer(new ChatMessageComponent().addText(barrel.amount() + "/" + this.capacity + " water"));
+        } else if (held.getItem() instanceof ItemDrinkingCup && held.getItemDamage() == 0) {
+            if (barrel.take(1) == 1) {
+                player.inventory.setInventorySlotContents(player.inventory.currentItem,
+                        ItemDrinkingCup.exchangeOne(player, held, new ItemStack(held.getItem(), 1, 1)));
+                world.playSoundAtEntity(player, "random.splash", 0.4F, 1.2F);
+            }
         } else if (held.getItem() instanceof ItemWaterVessel vessel) {
             int count = barrel.take(vessel.cleanRoom(held));
             if (count > 0) {

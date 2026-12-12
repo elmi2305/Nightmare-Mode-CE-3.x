@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.item.items;
 
 import api.util.MiscUtils;
+import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.items.template.NMItem;
 import com.itlesports.nightmaremode.util.JourneyThirst;
 import com.itlesports.nightmaremode.util.NMUtils;
@@ -77,6 +78,7 @@ public final class ItemWaterVessel extends NMItem {
     }
 
     public ItemStack purify(ItemStack stack) {
+        if (this == NMItems.dirtyWoodCup) return new ItemStack(NMItems.woodCup, 1, 1);
         return this.clean.withWater(stack, this.drinks(stack));
     }
 
@@ -159,8 +161,8 @@ public final class ItemWaterVessel extends NMItem {
         }
         if (player.capabilities.isCreativeMode) return stack;
         if (remaining > 1) return this.withWater(stack, remaining - 1);
-        return this.hydration == 30 ? com.itlesports.nightmaremode.item.NMItems.woodenCup.withWater(stack, 0)
-                : this.clean.withWater(stack, 0);
+        if (this == NMItems.waterleafTea || this == NMItems.dirtyWoodCup) return new ItemStack(NMItems.woodCup);
+        return this.clean.withWater(stack, 0);
     }
 
     @Override @Environment(EnvType.CLIENT)

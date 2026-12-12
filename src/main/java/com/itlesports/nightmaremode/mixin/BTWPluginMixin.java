@@ -340,7 +340,7 @@ public abstract class BTWPluginMixin {
             this.info(registry, flower.flower, 0, "nm.flower." + flower.name);
             this.info(registry, flower.seeds, 0, "nm.flower." + flower.name);
         }
-        this.info(registry, NMItems.woodenCup, 0, "nm.water.cup");
+        this.info(registry, NMItems.woodCup, 0, "nm.water.cup");
         this.info(registry, NMItems.clayCup, 0, "nm.water.cup");
         this.info(registry, NMItems.ironBottle, 0, "nm.water.cup");
         this.info(registry, NMItems.diamondBottle, 0, "nm.water.diamond");

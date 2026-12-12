@@ -97,7 +97,8 @@ public class BlockSapTap extends Block {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int facing, float clickX, float clickY, float clickZ) {
         ItemStack heldStack = player.getHeldItem();
-        if (heldStack == null || heldStack.itemID != NMItems.woodCup.itemID || player.isUsingSpecialKey()) {
+        if (heldStack == null || heldStack.itemID != NMItems.woodCup.itemID
+                || heldStack.getItemDamage() != 0 || player.isUsingSpecialKey()) {
             return false;
         }
 

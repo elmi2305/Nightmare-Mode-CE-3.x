@@ -3194,7 +3194,7 @@ public abstract class NMInitializer implements AchievementExt {
                     new ItemStack(BTWItems.bark, 1, barkType),
                     new ItemStack(BTWItems.bark, 1, barkType), NMTags.toolStringsWithCrude});
         }
-        RecipeManager.addShapelessRecipe(new ItemStack(NMItems.cupOfSap), new Object[]{NMItems.rawSap, NMItems.woodCup});
+        RecipeManager.addShapelessRecipe(new ItemStack(NMItems.cupOfSap), new Object[]{NMItems.rawSap, new ItemStack(NMItems.woodCup, 1, 0)});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.crudeStringCrafting, 1, NMItems.crudeStringCrafting.getMaxDamage() - 1), new Object[]{NMItems.driedPlantFiber,NMItems.driedPlantFiber,NMItems.driedPlantFiber, BTWTags.flowers});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.primitiveGlue), new Object[]{NMItems.thickenedSap, BTWItems.coalDust});
         IRecipe mashRecipe = RecipeManager.addShapelessRecipe(new ItemStack(NMItems.mash), new Object[]{BTWItems.redMushroom, NMItems.grassSeeds, NMItems.grassSeeds});

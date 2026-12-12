@@ -24,7 +24,6 @@ public final class JourneyRecipes {
     private JourneyRecipes() {}
 
     public static void register() {
-        RecipeManager.addShapelessRecipe(new ItemStack(NMItems.woodenCup), new Object[]{NMItems.woodCup});
         RecipeManager.addRecipe(new ItemStack(NMItems.rawClayCup),
                 new Object[]{"C C", " C ", 'C', Item.clay});
         FurnaceRecipes.smelting().addSmelting(NMItems.rawClayCup.itemID, new ItemStack(NMItems.clayCup), 0.0F);
@@ -45,10 +44,12 @@ public final class JourneyRecipes {
         SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(new ItemStack(NMItems.phaseSteelBottle),
                 new Object[]{new ItemStack(NMItems.steelBottle), NMItems.phaseSteelIngot}), NMSkillNodes.BRING_STEEL_BOTTLE_1);
         SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(NMItems.waterleafTea.filled(),
-                new Object[]{new ItemStack(NMItems.woodenCup, 1, 1), JourneyFlower.WATERLEAF.flower}),
+                new Object[]{new ItemStack(NMItems.woodCup, 1, 1), JourneyFlower.WATERLEAF.flower}),
                 NMSkillNodes.BRING_WATERLEAF_8);
 
-        for (ItemWaterVessel vessel : new ItemWaterVessel[]{NMItems.woodenCup, NMItems.clayCup, NMItems.ironBottle,
+        RecipeManager.addCampfireRecipe(NMItems.dirtyWoodCup.itemID, new ItemStack(NMItems.woodCup, 1, 1));
+        FurnaceRecipes.smelting().addSmelting(NMItems.dirtyWoodCup.itemID, new ItemStack(NMItems.woodCup, 1, 1), 0.0F);
+        for (ItemWaterVessel vessel : new ItemWaterVessel[]{NMItems.clayCup, NMItems.ironBottle,
                 NMItems.diamondBottle, NMItems.coresteelBottle, NMItems.steelBottle, NMItems.phaseSteelBottle}) {
             RecipeManager.addCampfireRecipe(vessel.dirtyVariant().itemID, vessel.filled());
             FurnaceRecipes.smelting().addSmelting(vessel.dirtyVariant().itemID, vessel.filled(), 0.0F);

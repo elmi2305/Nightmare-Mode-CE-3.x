@@ -1713,9 +1713,8 @@ fishing.kraken.surge=Surging
 fishing.kraken.recovery=Recovering
 fishing.upgrade.wide_hook=Attach to any fishing rod in a crafting grid. Its broad hook increases the area that can overlap a fish while catching it.
 
-item.ifhyWoodenCup.name=Wooden Cup
-item.ifhyWoodenCup.filled.name=Wooden Cup of Clean Water
-item.ifhyWoodenCupDirty.name=Wooden Cup of Dirty Water
+item.ifhyWoodCup.filled.name=Wood Cup of Clean Water
+item.ifhyWoodCupDirty.name=Wood Cup of Dirty Water
 item.ifhyClayCup.name=Clay Cup
 item.ifhyClayCup.filled.name=Clay Cup of Clean Water
 item.ifhyClayCupDirty.name=Clay Cup of Dirty Water
