@@ -107,7 +107,7 @@ public class BrewingStandRecipeManager {
         }
         for (BrewingStandRecipe recipe : this.recipes) {
             if (recipe instanceof CompoundBrewingRecipe compound) {
-                if (!fluid.isEmpty() && !fluid.equals(compound.compound())) continue;
+                if (!fluid.isEmpty() && !compound.acceptsBath(fluid)) continue;
                 if (bottom && !compound.matchesBottleInput(stack)) continue;
                 ItemStack ingredient = slot == 3 ? stack : stand.getStackInSlot(3);
                 ItemStack modifier = slot == 5 ? stack : stand.getStackInSlot(5);

@@ -1,5 +1,7 @@
 # Journey Mode Progression and Systems Reference
 
+**Testing tools.** With `NightmareMode.showBetaOverlay` enabled, G opens the chunk map in a private integrated world. It shows loaded, queued and saved chunks in the current dimension. Confirming regeneration replaces selected chunks, including their builds, inventories and non-player entities, using the dimension generator. See `nmgui/GuiChunkMap.java`, `world/TestChunkMap.java` and `world/ChunkRegeneration.java`.
+
 > **Living library contract (for all agents):** This file is the canonical, evolving reference for how Journey Mode (`ifhy`) progression and gameplay systems actually work in code.
 > - **Before** designing, balancing, or placing a material, biome, machine, mob, or recipe, check this file alongside `JOURNEY_DESIGN_GUIDE.md` and EMI (`tools/recipe.cmd`).
 > - **Whenever** you add, change, or discover undocumented behavior in code (systems, recipes, skill gates, tiers, worldgen, entities), add or update the relevant section here with the exact source file(s).
@@ -23,7 +25,7 @@
 
 ### Thirst and Water Vessels
 - **Sources:** `util/JourneyThirst.java`, `item/items/ItemDrinkingCup.java`, `item/items/ItemWaterVessel.java`, `item/items/ItemJourneyFlower.java`, `mixin/entity/EntityPlayerMixin.java`, `mixin/gui/GuiIngameMixin.java`.
-- **Current behavior:** Thirst ranges `0..100`, drains `1` every 300 ticks plus `1` every 100 ticks while sprinting. At `0`, sprinting is currently disabled *(planned update: lethal like hunger)*.
+- **Current behavior:** Thirst ranges `0..100`, drains `1` every 375 ticks plus `1` every 125 ticks while sprinting, before bonuses. At zero, sprinting stops and dehydration deals 1 damage every 120 ticks. Crouch empty-handed and look at valid source water within 2.5 blocks for 40 ticks to drink 5 points. This repeats without consuming the source (`JourneyThirst.drinkFromSource`).
 - **Vessels & hydration:** Wood cup scoops dirty water (`dirtyWoodCup`, restores 25 when purified/filled); higher `ItemWaterVessel` tiers (`clayCup`, `ironBottle`, `diamondBottle`, `coresteelBottle`, `steelBottle`, `phaseSteelBottle`) track multi-drink capacity, dirty/clean pairing, `fireproof`, and `infusable` (steel & phase steel bottles can be infused with potions). Selected Journey flowers also restore hydration.
 - **Purification routes:** Dirty wood cups and all 6 dirty water vessels can be purified on a campfire, in a Brick Oven/Furnace, or **in bulk inside a Cauldron** (`JourneyRecipes.java`, leveraging parallel cauldron cooking).
 - **Navigation rule (BTW baseline):** F3 coordinates are deliberately disabled in BTW/Journey Mode; navigation relies on landmarks, compasses, roads, and railroads rather than coordinate readouts.
@@ -131,7 +133,8 @@
 - EMI recipe trees (`integration/emi/EmiCisternRecipe.java`, `EmiCompoundRecipe.java`, `mixin/EmiBoMMixin.java`) count unchanged baths once, show converted fluids as outputs, and link brewing costs to four-unit compound batches. Absent an existing default, EMI selects the first registered fluid preparation and unambiguous guaranteed item routes.
 - **Sources:** `util/JourneyRecipes.java`.
 - All explicit chemistry compounds and compound brewing require world skill `BRING_BREW_POWDER_8` (plus flower-specific world skills for flower potion routes).
-- **Potion bases:** `POTION_BASE`, `NIGHT_BASE`, `FIRE_BASE`, `BITTER_BASE` power standard, extended, stronger, splash, and Journey-flower alternate potion routes (plus `ASH_FERN` + `quartzDust` in `FIRE_BASE` → 2 Glowstone Dust).
+- **Potion bases:** `POTION_BASE`, `NIGHT_BASE`, `FIRE_BASE`, `BITTER_BASE` power standard, extended, stronger and Journey-flower alternate potion routes (plus `ASH_FERN` + `quartzDust` in `FIRE_BASE` → 2 Glowstone Dust). Level II uses Soul Flux. Splash conversion uses gunpowder, a matching potion and normal fuel at either brewing station. It runs with an empty tank or leaves any loaded bath untouched (`CompoundBrewingRecipe`, `TileEntityBrewingStandMixin`, `AlchemicalColumnTileEntity`).
+- **Fluid handling:** `EmiCompoundStack` shows water as a cistern fluid. `CisternDrainTileEntity` accepts weak or strong redstone power.
 - **Industrial media & components (`registerIndustrialChemistry()`):**
   - Supporting materials: `graphite` (Slurry, coal blocks + quartz dust), `porous_ceramic` (Water, clay + sand piles + ash), `sealing_resin` (Water, slimeballs + hemp).
   - `ETCHING_BATH` (Brine + hydrochloric acid + quartz dust): produces `etched_platinum`, `platinum_mesh`, `carbon_electrode`, `platinum_flux`, and `platinum_catalyst`.
@@ -142,6 +145,13 @@
 ---
 
 ## 6. Platinum, Alloys & Equipment Tiers
+
+### Nether and End processing
+- `util/NMInitializer.java` and `util/OldNMInitializer.java` retain one Looting scroll trade (level 3 Blacksmith, paper and Blood Orbs).
+- `NMInitializer` registers 1 Flint + 1 Soul Sand block → 1 Soul Flint in a stoked crucible, alongside the Soul Knapping four-chip recipe. A Soul Sand hopper filter strips the soul from Soul Flint, including worn tools, returning 1 Flint.
+- `mixin/blocks/CookingVesselTileEntityMixin.java` excludes Hellfire Dust from the stoked vessel explosion check. The stoked crucible Soul Urn recipe takes 1 Urn, 16 Hellfire Dust, 4 Soul Sand piles, 4 Bone Meal, 2 Nickel Plates and 1 Ghast Tear.
+- `item/JourneyAlloys.java` uses four-wide or four-tall patterns for Soulforge-tier equipment. Deadzone and Phase Steel Hammers also span four rows (`NMInitializer`).
+- `NMInitializer` registers the Beyond the Dragon crafting-table recipe for Ender Ceramic Blank (3 Clay, 2 Ender Shell Powder, 2 Mercury Powder, 1 Ender Slag). Turn the blank into an Unfired Crucible Liner on the turntable and fire it in the kiln for Phase Steel production.
 
 ### Platinum and Mandatory Late Progression
 - **Sources:** `worldgen/JourneyBiome.java`, `item/JourneyAlloys.java`, `util/NMInitializer.java`, `skill/NMSkillNodes.java`.

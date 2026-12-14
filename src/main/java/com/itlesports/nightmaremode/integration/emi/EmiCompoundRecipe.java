@@ -75,7 +75,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         this.requiredStir = null;
         this.consumesFluid = null;
         this.consumedBath = null;
-        this.inputs.add(new EmiCompoundStack(recipe.compound(), recipe.cost()));
+        if (recipe.cost() > 0) this.inputs.add(new EmiCompoundStack(recipe.compound(), recipe.cost()));
         this.inputs.add(EmiStack.of(recipe.getIngredient()));
         if (recipe.modifier() != null) this.inputs.add(EmiStack.of(recipe.modifier()));
         if (recipe.reagent() != null) this.inputs.add(EmiStack.of(recipe.reagent()));
@@ -124,6 +124,17 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
     private void addBrewingWidgets(WidgetHolder widgets) {
         widgets.addSlot(EmiStack.of(Item.blazeRod), 2, 11).catalyst(true);
         widgets.addTexture(EmiTexture.FULL_FLAME, 4, 30);
+        if (this.brewing.cost() > 0) this.addBathWidget(widgets);
+        widgets.addSlot(EmiStack.of(this.brewing.getIngredient()), 70, 2);
+        widgets.addSlot(EmiStack.of(this.brewing.getBottleInput()), 52, 38);
+        widgets.addSlot(this.outputs.get(0), 87, 38).recipeContext(this);
+        widgets.addTexture(BREWING_TEXTURE, 92, 4, 9, 28, 97, 16);
+        widgets.addAnimatedTexture(BREWING_TEXTURE, 92, 4, 9, 28, 176, 0, 1600, false, false, false);
+        if (this.brewing.modifier() != null) widgets.addSlot(EmiStack.of(this.brewing.modifier()), 125, 2);
+        if (this.brewing.reagent() != null) widgets.addSlot(EmiStack.of(this.brewing.reagent()), 125, 22);
+    }
+
+    private void addBathWidget(WidgetHolder widgets) {
         EmiIngredient fluid = this.inputs.get(0);
         int tint = 0xff000000 | CisternCompoundRecipe.tint(this.brewing.compound());
         widgets.addDrawable(25, 8, 22, 41, (draw, mx, my, delta) -> {
@@ -144,12 +155,5 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
                 return super.mouseClicked(mouseX, mouseY, button);
             }
         }.drawBack(false).drawStack(false));
-        widgets.addSlot(EmiStack.of(this.brewing.getIngredient()), 70, 2);
-        widgets.addSlot(EmiStack.of(this.brewing.getBottleInput()), 52, 38);
-        widgets.addSlot(this.outputs.get(0), 87, 38).recipeContext(this);
-        widgets.addTexture(BREWING_TEXTURE, 92, 4, 9, 28, 97, 16);
-        widgets.addAnimatedTexture(BREWING_TEXTURE, 92, 4, 9, 28, 176, 0, 1600, false, false, false);
-        if (this.brewing.modifier() != null) widgets.addSlot(EmiStack.of(this.brewing.modifier()), 125, 2);
-        if (this.brewing.reagent() != null) widgets.addSlot(EmiStack.of(this.brewing.reagent()), 125, 22);
     }
 }

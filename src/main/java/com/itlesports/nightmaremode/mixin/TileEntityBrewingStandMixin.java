@@ -98,7 +98,6 @@ public class TileEntityBrewingStandMixin implements CompoundBrewingAccess {
 
     @Unique
     private CompoundBrewingRecipe findCompoundRecipe(World world) {
-        if (this.chemicalUnits == 0) return null;
         for (int slot = 0; slot < 3; ++slot) {
             CompoundBrewingRecipe recipe = BrewingStandRecipeManager.instance.getCompoundRecipe(this.chemical,
                     this.brewingItemStacks[3], this.brewingItemStacks[5], this.brewingItemStacks[6], this.brewingItemStacks[slot]);

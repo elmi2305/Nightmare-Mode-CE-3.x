@@ -1,5 +1,9 @@
 package com.itlesports.nightmaremode.mixin.blocks;
 
+import api.inventory.InventoryUtils;
+import btw.item.BTWItems;
+import net.minecraft.src.IInventory;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import btw.block.tileentity.CookingVesselTileEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -13,6 +17,12 @@ import net.minecraft.src.ItemStack;
 
 @Mixin(CookingVesselTileEntity.class)
 public class CookingVesselTileEntityMixin {
+    @Redirect(method = "doesContainExplosives", remap = false, at = @At(value = "INVOKE",
+            target = "Lapi/inventory/InventoryUtils;getFirstOccupiedStackOfItem(Lnet/minecraft/src/IInventory;I)I"))
+    private int allowHellfireDust(IInventory vessel, int itemId) {
+        return itemId == BTWItems.hellfireDust.itemID ? -1 : InventoryUtils.getFirstOccupiedStackOfItem(vessel, itemId);
+    }
+
     @Shadow(remap = false) protected ItemStack[] contents;
 
     @Inject(method = "<init>", at = @At("TAIL"))
@@ -24,6 +34,7 @@ public class CookingVesselTileEntityMixin {
     private void useAllVesselSlots(CallbackInfoReturnable<Integer> cir) {
         cir.setReturnValue(27);
     }
+
     @Shadow(remap = false) protected int stokedCooldownCounter;
 
     @org.spongepowered.asm.mixin.Unique

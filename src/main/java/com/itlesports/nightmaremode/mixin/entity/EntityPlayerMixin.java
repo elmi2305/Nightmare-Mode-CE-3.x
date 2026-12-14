@@ -84,6 +84,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
     @Shadow
     public abstract EntityItem dropPlayerItemWithRandomChoice(ItemStack par1ItemStack, boolean par2);
 
+    @Unique private int sourceDrinkTicks;
     @Unique private int ticksInWater;
     @Unique private boolean finishedProgressiveCraft;
 
@@ -1040,7 +1041,9 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
     private void updateJourneyThirst(CallbackInfo ci) {
         com.itlesports.nightmaremode.expansion.CobaltField.tick((EntityPlayer)(Object)this);
         com.itlesports.nightmaremode.expansion.ExpeditionInfusions.tick((EntityPlayer)(Object)this);
-        com.itlesports.nightmaremode.util.JourneyThirst.tick((EntityPlayer)(Object)this);
+        EntityPlayer player = (EntityPlayer)(Object)this;
+        this.sourceDrinkTicks = com.itlesports.nightmaremode.util.JourneyThirst.drinkFromSource(player, this.sourceDrinkTicks);
+        com.itlesports.nightmaremode.util.JourneyThirst.tick(player);
         com.itlesports.nightmaremode.util.JourneyTemperature.tick((EntityPlayer)(Object)this);
     }
 

@@ -309,12 +309,16 @@ public enum JourneyAlloys {
         SkillNode required = this.gate.get();
         for (Map.Entry<Tool, Item> entry : this.tools.entrySet()) {
             Tool tool = entry.getKey();
-            Object[] pattern = {tool.row1, tool.row2, tool.row3, 'M', head, 'H', this.tier.handle.get()};
+            Object[] pattern = this.tier == ToolTier.SOULFORGE
+                    ? new Object[]{tool.forgeRows(), 'M', head, 'H', this.tier.handle.get()}
+                    : new Object[]{tool.row1, tool.row2, tool.row3, 'M', head, 'H', this.tier.handle.get()};
             this.addEquipmentRecipe(entry.getValue(), pattern, required);
         }
         for (int i = 0; i < this.newArmorPieces; i++) {
             ArmorPiece piece = ArmorPiece.values()[i];
-            Object[] pattern = {piece.row1, piece.row2, piece.row3, 'M', this.armorMaterial()};
+            Object[] pattern = this.tier == ToolTier.SOULFORGE
+                    ? new Object[]{piece.forgeRows(), 'M', this.armorMaterial()}
+                    : new Object[]{piece.row1, piece.row2, piece.row3, 'M', this.armorMaterial()};
             this.addEquipmentRecipe(this.armor[i], pattern, required);
         }
     }
@@ -365,6 +369,17 @@ public enum JourneyAlloys {
         final String row3;
         final int flag = 1 << this.ordinal();
 
+        String[] forgeRows() {
+            return switch (this) {
+                case PICKAXE -> new String[]{"MMMM", " H  ", " H  ", " H  "};
+                case AXE -> new String[]{"MMM ", " MH ", "  H ", "  H "};
+                case SHOVEL -> new String[]{"  M ", "  H ", "  H ", "  H "};
+                case HOE -> new String[]{"MMM ", "  H ", "  H ", "  H "};
+                case SWORD -> new String[]{"   M", "  M ", " M  ", "H   "};
+                case SCYTHE -> new String[]{" MMM", "M H ", "  H ", "  H "};
+            };
+        }
+
         Tool(String suffix, CreativeTabs tab, String row1, String row2, String row3) {
             this.suffix = suffix;
             this.tab = tab;
@@ -379,6 +394,15 @@ public enum JourneyAlloys {
         CHESTPLATE("Chestplate", "M M", "MMM", "MMM"),
         LEGGINGS("Leggings", "MMM", "M M", "M M"),
         BOOTS("Boots", "M M", "M M", "   ");
+
+        String[] forgeRows() {
+            return switch (this) {
+                case HELMET -> new String[]{"MMMM", "M  M", "    ", "    "};
+                case CHESTPLATE -> new String[]{"M  M", "MMMM", "M  M", "MMMM"};
+                case LEGGINGS -> new String[]{"MMMM", "M  M", "M  M", "M  M"};
+                case BOOTS -> new String[]{"M  M", "MMMM", "    ", "    "};
+            };
+        }
 
         final String suffix;
         final String row1;

@@ -31,6 +31,7 @@ public abstract class MinecraftMixin {
     private void tickScaryEvents(CallbackInfo ci) {
         com.itlesports.nightmaremode.client.ScaryEvents.tick();
         com.itlesports.nightmaremode.client.FishingClient.tick();
+        com.itlesports.nightmaremode.nmgui.GuiChunkMap.tickKey((Minecraft)(Object)this);
     }
 
     @Inject(method = "displayGuiScreen", at = @At("HEAD"), cancellable = true)

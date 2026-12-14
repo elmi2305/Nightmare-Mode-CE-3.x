@@ -20,6 +20,11 @@ import java.io.File;
 public abstract class IntegratedServerMixin extends MinecraftServer {
     @Shadow @Final private WorldSettings theWorldSettings;
 
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void processChunkMap(CallbackInfo ci) {
+        com.itlesports.nightmaremode.world.TestChunkMap.tick((IntegratedServer)(Object)this);
+    }
+
     public IntegratedServerMixin(File par1File) {
         super(par1File);
     }

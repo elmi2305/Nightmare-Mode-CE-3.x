@@ -5,7 +5,6 @@ import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
 import com.itlesports.nightmaremode.item.NMItems;
 import net.minecraft.src.Gui;
 import net.minecraft.src.Icon;
-import net.minecraft.src.Item;
 import net.minecraft.src.Minecraft;
 import net.minecraft.src.TextureMap;
 import emi.dev.emi.emi.EmiPort;
@@ -43,7 +42,7 @@ public final class EmiCompoundStack extends EmiStack {
 
     static EmiStack basicFluid(int fluid) {
         return switch (fluid) {
-            case CisternTileEntity.FLUID_WATER -> EmiStack.of(Item.bucketWater);
+            case CisternTileEntity.FLUID_WATER -> new EmiCompoundStack(fluid, "water");
             case CisternTileEntity.FLUID_LAVA -> EmiStack.of(NMItems.tungstenLavaBucket);
             case CisternTileEntity.FLUID_BRINE -> new EmiCompoundStack(fluid, "brine");
             case CisternTileEntity.FLUID_SLURRY -> new EmiCompoundStack(fluid, "slurry");

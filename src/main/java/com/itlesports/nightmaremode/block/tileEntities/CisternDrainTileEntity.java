@@ -18,7 +18,7 @@ public class CisternDrainTileEntity extends TileEntity {
         }
 
         CisternTileEntity cisternAbove = this.resolveCisternAt(this.yCoord + 1);
-        boolean powered = this.worldObj.isBlockGettingPowered(this.xCoord, this.yCoord, this.zCoord);
+        boolean powered = this.worldObj.isBlockIndirectlyGettingPowered(this.xCoord, this.yCoord, this.zCoord);
         if (!powered && this.discardedCompound) {
             this.discardedCompound = false;
             this.onInventoryChanged();

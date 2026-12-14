@@ -35,7 +35,7 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
         if (doses==0 && m.isBottleInput(s) &&
                 (m.isCompoundIngredient(s) || m.isCompoundModifier(s) || m.isCompoundReagent(s))) return false;
         for (BrewingStandRecipe entry:m.getRecipes()) {
-            if (!(entry instanceof CompoundBrewingRecipe r) || doses>0 && !compound.equals(r.compound())) continue;
+            if (!(entry instanceof CompoundBrewingRecipe r) || doses>0 && !r.acceptsBath(compound)) continue;
             ItemStack a=slot==6?s:inventory[6], b=slot==7?s:inventory[7], c=slot==8?s:inventory[8];
             if (a!=null && !r.matchesIngredient(a) || b!=null && !r.matchesModifier(b)
                     || c!=null && !r.matchesReagent(c) || slot<6 && !r.matchesBottleInput(s)) continue;
@@ -53,12 +53,12 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
     }
 
     private CompoundBrewingRecipe current() {
-        if (doses==0 || inventory[6]==null || charges==0 && !hasFuel()) return null;
+        if (inventory[6]==null || charges==0 && !hasFuel()) return null;
         for (int i=6;i<=8;i++) if (inventory[i]!=null && inventory[i].stackSize<=0) return null;
         for (int i:OUTPUTS) if (!nm$isFinishedOutput(i) && inventory[i]!=null) {
             CompoundBrewingRecipe r=BrewingStandRecipeManager.instance.getCompoundRecipe(compound,
                     inventory[6],inventory[7],inventory[8],inventory[i]);
-            if (r!=null && !SkillLockedCrafting.isWorldLocked(worldObj,r)) return r;
+            if (r!=null && doses>=r.cost() && !SkillLockedCrafting.isWorldLocked(worldObj,r)) return r;
         }
         return null;
     }
@@ -99,7 +99,7 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
         if (r.modifier()!=null) groups=Math.min(groups,inventory[7].stackSize);
         if (r.reagent()!=null) groups=Math.min(groups,inventory[8].stackSize);
         if (!hasFuel()) groups=Math.min(groups,charges);
-        int count=0, potions=0, limit=Math.min(doses,3*groups);
+        int count=0, potions=0, limit=r.cost()==0 ? 3*groups : Math.min(doses,3*groups);
         for (int i:OUTPUTS) {
             if (count>=limit || nm$isFinishedOutput(i) || inventory[i]==null || inventory[i].stackSize!=1
                     || !r.matchesBottleInput(inventory[i])) continue;
@@ -115,7 +115,7 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
         decrStackSize(6,used);
         if (r.modifier()!=null) decrStackSize(7,used);
         if (r.reagent()!=null) decrStackSize(8,used);
-        doses-=count;
+        doses-=count*r.cost();
         if (doses==0) compound="";
         if (potions!=0) SkillHandler.incrementPotionsBrewed(worldObj.getClosestPlayer(
                 xCoord+.5,yCoord+.5,zCoord+.5,8),potions);

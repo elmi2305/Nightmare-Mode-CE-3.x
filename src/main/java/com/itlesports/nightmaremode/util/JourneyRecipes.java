@@ -306,7 +306,7 @@ public final class JourneyRecipes {
         ItemStack pinkbellSpeed = makePotion(8194, Potion.moveSpeed.id, 7200);
         brew("long_speed", POTION_BASE, JourneyFlower.WATERLEAF.flower, JourneyFlower.PINKBELL.flower,
                 bottle, pinkbellSpeed, NMSkillNodes.BRING_PINKBELL_4);
-        splash("long_speed_flower", POTION_BASE, pinkbellSpeed);
+        splash("long_speed_flower", pinkbellSpeed);
 
         potionFamily("strength_blaze", POTION_BASE, Item.blazePowder, bottle, 8201, true, true);
         brew("strength", POTION_BASE, JourneyFlower.EMBER_FLOWER.flower, null, bottle, potion(8201),
@@ -341,9 +341,9 @@ public final class JourneyRecipes {
     private static void potionFamily(String id, String compound, Item ingredient, ItemStack input, int metadata,
                                      boolean extended, boolean stronger) {
         alternatePotionFamily(id, compound, ingredient, input, metadata, extended, stronger);
-        splash(id, compound, potion(metadata));
-        if (extended) splash(id + "_extended", compound, potion(metadata | 64));
-        if (stronger) splash(id + "_strong", compound, potion(metadata | 32));
+        splash(id, potion(metadata));
+        if (extended) splash(id + "_extended", potion(metadata | 64));
+        if (stronger) splash(id + "_strong", potion(metadata | 32));
     }
 
     private static void alternatePotionFamily(String id, String compound, Item ingredient, ItemStack input, int metadata,
@@ -353,14 +353,14 @@ public final class JourneyRecipes {
             brew(id + "_extended", compound, ingredient, BTWItems.witchWart, input, potion(metadata | 64));
         }
         if (stronger) {
-            brew(id + "_strong", compound, ingredient, Item.glowstone, input, potion(metadata | 32));
+            brew(id + "_strong", compound, ingredient, BTWItems.soulFlux, input, potion(metadata | 32));
         }
     }
 
-    private static void splash(String id, String compound, ItemStack input) {
+    private static void splash(String id, ItemStack input) {
         ItemStack output = input.copy();
         output.setItemDamage(PotionHelper.applyIngredient(input.getItemDamage(), PotionHelper.gunpowderEffect));
-        brew("splash_" + id, compound, Item.gunpowder, null, input, output);
+        brew("splash_" + id, "", Item.gunpowder, null, input, output);
     }
 
     private static void brew(String id, String compound, Item ingredient, Item modifier, ItemStack input,

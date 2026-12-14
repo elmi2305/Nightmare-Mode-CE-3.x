@@ -497,7 +497,6 @@ public abstract class NMInitializer implements AchievementExt {
         tweakInput(9, 15, "btw:buy_pumpkins", "btw:buy_stump_remover");
         tweakInput(42, 56, "btw:buy_soap", "btw:buy_light_block", "btw:buy_stake_and_string");
         tweakInput(18, 28, "btw:buy_planters");
-        tweakInput(40, 58, "btw:sell_looting_scroll");
 
         // Librarian
         tweakInput(34, 48, "btw:buy_paper", "btw:buy_ink");
@@ -719,8 +718,6 @@ public abstract class NMInitializer implements AchievementExt {
 
         buy("btw:buy_brown_mushrooms", 0, 2, BTWItems.brownMushroom.itemID, 0, 22, 34);
         buy("ifhy:farmer_millstone_level_up", 0, 2, BTWBlocks.millstone.blockID, 0, 10, 16, 1.0F, true, 0, 0);
-        TradeProvider.getBuilder().name("btw:sell_looting_scroll").profession(0).level(5)
-                .arcaneScroll().scrollEnchant(Enchantment.looting).secondaryEmeraldCost(42, 58).mandatory().addToTradeList();
 
         // Plant products and their slow IFHY processing chain.
         buy("ifhy:farmer_hemp", 0, 1, BTWItems.hemp.itemID, 0, 34, 48);
@@ -3228,6 +3225,12 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addRecipe(new ItemStack(BTWItems.wickerWeaving, 1, 299), new Object[]{"###", "###", "###", Character.valueOf('#'), NMItems.washedSugarCane});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.pileOfSticks), new Object[]{Item.stick, Item.stick, Item.stick, Item.stick});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.plantFiber), new Object[]{NMItems.leaf, NMItems.leaf, NMItems.leaf, NMItems.leaf});
+        RecipeManager.addRecipe(new ItemStack(NMBlocks.enderCeramic), new Object[]{
+                "CCC", "SES", "M M", 'C', Item.clay, 'S', NMItems.enderShellPowder,
+                'E', BTWItems.enderSlag, 'M', NMItems.mercuryPowder});
+        RecipeManager.addHopperSoulRecipe(new ItemStack(Item.flint), new ItemStack(NMItems.soulFlint, 1, Short.MAX_VALUE));
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.soulFlint), new ItemStack[]{
+                new ItemStack(Item.flint), new ItemStack(Block.slowSand)});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.soulFlint), new Object[]{NMItems.soulChip, NMItems.soulChip, NMItems.soulChip, NMItems.soulChip});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.soulChip, 4), new Object[]{new ItemStack(NMItems.soulFlint, 1, 0)});
         RecipeManager.addShapelessRecipe(
@@ -3468,11 +3471,11 @@ public abstract class NMInitializer implements AchievementExt {
                 'S', NMItems.netherStick}),
                 NMSkillNodes.BRING_TEMPERSTEEL_INGOT_4, NMSkillNodes.BRING_NETHER_STICK_16);
         RecipeManager.addSoulforgeRecipe(new ItemStack(NMItems.deadzoneHammer), new Object[]{
-                "DDD", "DSD", "BSB", 'D', NMItems.deadzoneAlloyPlate, 'B', NMItems.bloodIngot,
+                "BDDB", " DDD", "  S ", "  S ", 'D', NMItems.deadzoneAlloyPlate, 'B', NMItems.bloodIngot,
                 'S', NMItems.diamondStick});
         SkillRecipeGates.soulforge(NMItems.deadzoneHammer.itemID, NMSkillNodes.BRING_DEADZONE_ALLOY_PLATE_8);
         RecipeManager.addSoulforgeRecipe(new ItemStack(NMItems.phaseSteelHammer), new Object[]{
-                "PPP", "PSP", "ESE", 'P', NMItems.phaseSteelPlate, 'E', NMItems.enderMechanism,
+                "EPPE", " PPP", "  S ", "  S ", 'P', NMItems.phaseSteelPlate, 'E', NMItems.enderMechanism,
                 'S', NMItems.diamondStick});
         SkillRecipeGates.soulforge(NMItems.phaseSteelHammer.itemID, NMSkillNodes.BRING_PHASE_STEEL_PLATE_8);
 
@@ -5615,13 +5618,6 @@ public abstract class NMInitializer implements AchievementExt {
 
         RecipeManager.addPistonPackingRecipe(NMBlocks.blockAsphalt, new ItemStack(NMBlocks.blockRoad, 9));
         RecipeManager.addPistonPackingRecipe(NMBlocks.prismarine, new ItemStack(NMItems.aquamarine, 9));
-        RecipeManager.addPistonPackingRecipe(NMBlocks.enderCeramic, new TagOrStack[]{
-                new ItemStack(Item.clay, 3),
-                new ItemStack(NMItems.enderShellPowder, 2),
-                new ItemStack(NMItems.mercuryPowder, 2),
-                new ItemStack(BTWItems.enderSlag)
-        });
-
         RecipeManager.addPistonPackingRecipe(Block.netherrack, 2, new ItemStack(Block.netherrack, 9, 0));
         RecipeManager.addPistonPackingRecipe(Block.netherrack, 3, new ItemStack(Block.netherrack, 9, 2));
         RecipeManager.addPistonPackingRecipe(Block.netherrack, 4, new ItemStack(Block.netherrack, 9, 3));
