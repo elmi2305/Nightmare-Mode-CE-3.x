@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.util;
 
+import btw.block.BTWBlocks;
 import btw.crafting.recipe.RecipeManager;
 import btw.item.BTWItems;
 import btw.item.BTWTags;
@@ -24,6 +25,7 @@ public final class JourneyRecipes {
     private JourneyRecipes() {}
 
     public static void register() {
+        com.itlesports.nightmaremode.expansion.IndustryRecipes.register();
         RecipeManager.addRecipe(new ItemStack(NMItems.rawClayCup),
                 new Object[]{"C C", " C ", 'C', Item.clay});
         FurnaceRecipes.smelting().addSmelting(NMItems.rawClayCup.itemID, new ItemStack(NMItems.clayCup), 0.0F);
@@ -49,17 +51,71 @@ public final class JourneyRecipes {
 
         RecipeManager.addCampfireRecipe(NMItems.dirtyWoodCup.itemID, new ItemStack(NMItems.woodCup, 1, 1));
         FurnaceRecipes.smelting().addSmelting(NMItems.dirtyWoodCup.itemID, new ItemStack(NMItems.woodCup, 1, 1), 0.0F);
+        RecipeManager.addCauldronRecipe(new ItemStack(NMItems.woodCup, 1, 1),
+                new ItemStack[]{new ItemStack(NMItems.dirtyWoodCup, 1, Short.MAX_VALUE)});
         for (ItemWaterVessel vessel : new ItemWaterVessel[]{NMItems.clayCup, NMItems.ironBottle,
                 NMItems.diamondBottle, NMItems.coresteelBottle, NMItems.steelBottle, NMItems.phaseSteelBottle}) {
             RecipeManager.addCampfireRecipe(vessel.dirtyVariant().itemID, vessel.filled());
             FurnaceRecipes.smelting().addSmelting(vessel.dirtyVariant().itemID, vessel.filled(), 0.0F);
+            RecipeManager.addCauldronRecipe(vessel.filled(),
+                    new ItemStack[]{new ItemStack(vessel.dirtyVariant(), 1, Short.MAX_VALUE)});
         }
+
+        // salvaged & refined journey stations
+        RecipeManager.addRecipe(new ItemStack(NMItems.armorStand), new Object[]{
+                " S ", "SCS", "LLL",
+                'S', Item.stick, 'C', BTWBlocks.chest, 'L', BTWTags.looseCobblestones});
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMBlocks.expeditionAirPump), new Object[]{
+                "NPN", "SBS", "NGN",
+                'N', NMItems.nickelPlate, 'P', NMItems.porousCeramic, 'S', NMItems.insulatedSeal,
+                'B', NMItems.handBellows, 'G', BTWBlocks.gearBox}),
+                NMSkillNodes.BRING_BREW_POWDER_8);
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMBlocks.solarCabinet), new Object[]{
+                "PPP", "NGN", "ICI",
+                'P', Block.thinGlass, 'N', NMItems.nickelPlate, 'G', BTWBlocks.gearBox,
+                'I', Item.ingotIron, 'C', NMItems.porousCeramic}),
+                NMSkillNodes.BRING_BREW_POWDER_8);
         CraftingManager.getInstance().getRecipeList().add(
                 new WaterVesselInfusionRecipe(NMItems.steelBottle, "infuse_steel_bottle").hideFromEMI());
         CraftingManager.getInstance().getRecipeList().add(
                 new WaterVesselInfusionRecipe(NMItems.phaseSteelBottle, "infuse_phase_steel_bottle").hideFromEMI());
         registerChemistry();
         registerIndustrialChemistry();
+        registerCatchChemistry();
+
+        // industrial hopper filter inserts
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMItems.slagGrate),
+                new Object[]{" I ", "NWN", " I ", 'I', Item.ingotIron, 'W', BTWItems.wickerPane,
+                        'N', BTWItems.ironNugget}), NMSkillNodes.BRING_IRON_INGOT_8);
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMItems.oreMesh),
+                new Object[]{" N ", "NMN", " N ", 'N', NMItems.nickelIngot, 'M', NMItems.platinumMesh}),
+                NMSkillNodes.BRING_PLATINUM_INGOT_4);
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMItems.botanicalSieve),
+                new Object[]{" F ", "FWF", " F ", 'F', NMItems.driedPlantFiber, 'W', BTWItems.wickerPane}),
+                NMSkillNodes.BRING_DRIED_PLANT_FIBER_16);
+
+        // nether native crops: renewable brimstone, glowstone, obsidian shards, and potion bases
+        RecipeManager.addMillStoneRecipe(new ItemStack(BTWItems.brimstone), new ItemStack(NMItems.cinderGrain));
+        alchemy("cinder_glowstone", FLUID_ACIDIC_WASH, 2, 16, 1800,
+                new ItemStack[]{new ItemStack(Item.glowstone, 4)},
+                new ItemStack(NMItems.cinderGrain, 4), new ItemStack(NMItems.quartzDust, 2));
+        alchemy("cinder_obsidian", FLUID_LAVA, 3, 24, 3600,
+                new ItemStack[]{new ItemStack(NMItems.obsidianShard, 2)},
+                new ItemStack(NMItems.cinderGrain, 4), new ItemStack(NMItems.ash, 4));
+        alchemy("soul_petal_glowstone", FLUID_LAVA, 3, 16, 1800,
+                new ItemStack[]{new ItemStack(Item.glowstone, 4)},
+                new ItemStack(NMItems.soulPetals, 4), new ItemStack(BTWItems.brimstone, 2));
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(CisternCompoundRecipe.alternative(
+                "soul_petal_fire", FIRE_BASE, withBrewPowder(new ItemStack[]{new ItemStack(NMItems.soulPetals, 2)}),
+                FLUID_LAVA, 3, 12, 1100)), NMSkillNodes.BRING_BREW_POWDER_8);
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(CisternCompoundRecipe.alternative(
+                "soul_petal_night", NIGHT_BASE, withBrewPowder(new ItemStack[]{new ItemStack(NMItems.soulPetals, 2),
+                        new ItemStack(NMItems.quartzDust)}), FLUID_WATER, 1, 8, 900)), NMSkillNodes.BRING_BREW_POWDER_8);
+
+        // tempersteel flux thermal laminate shortcut
+        alchemy("flux_laminate", FLUID_SLURRY, 3, 18, 1800,
+                new ItemStack[]{new ItemStack(NMItems.thermalLaminate, 4)}, new ItemStack(NMItems.tempersteelFlux),
+                new ItemStack(NMItems.nickelHeatComponent), new ItemStack(NMItems.refractoryCloth, 2));
     }
 
     private static void registerChemistry() {
@@ -70,6 +126,10 @@ public final class JourneyRecipes {
         compound(POTION_BASE, FLUID_WATER, 1, 4, 600, new ItemStack(JourneyFlower.WHITEBELL.flower, 2));
         compound(NIGHT_BASE, FLUID_WATER, 1, 8, 900,
                 new ItemStack(NMItems.witchLocator), new ItemStack(Item.dyePowder, 2, 0));
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(CisternCompoundRecipe.alternative(
+                "magma_spirit", FIRE_BASE, withBrewPowder(new ItemStack[]{
+                        new ItemStack(NMItems.quartzDust, 2), new ItemStack(JourneyFlower.MAGMA_BLOSSOM.flower, 2)}),
+                FLUID_LAVA, 3, 15, 1200)), NMSkillNodes.BRING_BREW_POWDER_8);
         compound(FIRE_BASE, FLUID_LAVA, 3, 15, 1200,
                 new ItemStack(NMItems.quartzDust, 2), new ItemStack(BTWItems.brimstone, 2));
         compound(BITTER_BASE, FLUID_BRINE, 2, 12, 1000,
@@ -98,16 +158,86 @@ public final class JourneyRecipes {
                 new ItemStack[]{new ItemStack(NMItems.brewPowder, 8), new ItemStack(Block.coalBlock, 48)},
                 FLUID_SLURRY, 3, 120, 144000, new ItemStack[]{new ItemStack(Item.diamond)})),
                 NMSkillNodes.BRING_BREW_POWDER_8, NMSkillNodes.KILL_WITHER);
+        // post-wither hydrothermal emerald sink
+        SkillLockedCrafting.requireWorldSkills(cistern.addRecipe(new CisternCompoundRecipe("hydrothermal_emerald",
+                new ItemStack[]{new ItemStack(Block.blockNetherQuartz, 32), new ItemStack(NMItems.ash, 16),
+                        new ItemStack(Item.dyePowder, 8, 2), new ItemStack(NMItems.brewPowder, 8)},
+                FLUID_SLURRY, 3, 96, 96000, new ItemStack[]{new ItemStack(Item.emerald)})),
+                NMSkillNodes.BRING_BREW_POWDER_8, NMSkillNodes.KILL_WITHER);
         registerCompoundBrewing();
+        com.itlesports.nightmaremode.expansion.ExpeditionInfusions.register();
+    }
+
+    // focused rare-fish chemistry: three prized catches (pufferfish, anglerfish, oarfish) yield generous brew powder or direct bases.
+    private static void registerCatchChemistry() {
+        CisternRecipeManager cistern = CisternRecipeManager.instance;
+        cistern.addRecipe(new ItemStack[]{new ItemStack(NMItems.pufferfish), new ItemStack(JourneyFlower.WHITEBELL.flower, 2)},
+                FLUID_BRINE, 2, 8, 700, new ItemStack[]{new ItemStack(NMItems.brewPowder, 12)});
+        cistern.addRecipe(new ItemStack[]{new ItemStack(NMItems.anglerfish), new ItemStack(JourneyFlower.GLOW_FLOWER.flower, 2)},
+                FLUID_WATER, 1, 8, 700, new ItemStack[]{new ItemStack(NMItems.brewPowder, 12)});
+        cistern.addRecipe(new ItemStack[]{new ItemStack(NMItems.oarfish), new ItemStack(JourneyFlower.WATERLEAF.flower, 2)},
+                FLUID_WATER, 1, 10, 800, new ItemStack[]{new ItemStack(NMItems.brewPowder, 16)});
+        catchBase("anglerfish", NIGHT_BASE, FLUID_WATER, 1, 6, 600, NMItems.anglerfish);
+        catchBase("oarfish", NIGHT_BASE, FLUID_WATER, 1, 8, 800, NMItems.oarfish);
+        catchBase("pufferfish", BITTER_BASE, FLUID_BRINE, 2, 8, 800, NMItems.pufferfish);
+    }
+
+    private static void catchBase(String species, String compound, int bath, int heat, int stirs, int ticks, Item fish) {
+        CisternCompoundRecipe recipe = CisternCompoundRecipe.alternative("catch_" + species, compound,
+                withBrewPowder(new ItemStack[]{new ItemStack(fish)}), bath, heat, stirs, ticks);
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(recipe),
+                NMSkillNodes.BRING_BREW_POWDER_8);
     }
 
     private static void registerIndustrialChemistry() {
+        // chemistry-only cobalt synthesis with recoverable failure
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(
+                new CisternCompoundRecipe("cobalt_slurry", withBrewPowder(new ItemStack[]{
+                        new ItemStack(NMItems.nickelWashedConcentrate, 4), new ItemStack(NMItems.hydrochloricAcid, 2),
+                        new ItemStack(NMItems.ash, 4)}), FLUID_BRINE, 2, 24, 3600,
+                        new ItemStack[]{new ItemStack(NMItems.impureCobaltSlurry, 2)})
+                        .addFailureOutput(new ItemStack(NMItems.failedCobaltPrecipitation), 0.10F)
+                        .addRandomOutput(new ItemStack(NMItems.refinementWaste), 0.20F)),
+                NMSkillNodes.BRING_BREW_POWDER_8);
+        alchemy("recover_cobalt", FLUID_WATER, 2, 16, 2400,
+                new ItemStack[]{new ItemStack(NMItems.impureCobaltSlurry)},
+                new ItemStack(NMItems.failedCobaltPrecipitation), new ItemStack(NMItems.lithiumStabilizer),
+                new ItemStack(NMItems.quartzDust));
+        industrialBrew("cobalt_precipitate", ETCHING_BATH, NMItems.sealingResin, null, null,
+                NMItems.impureCobaltSlurry, NMItems.cobaltPrecipitate, 1, 6.0F);
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.cobaltIngot), new ItemStack[]{
+                new ItemStack(NMItems.cobaltPrecipitate), new ItemStack(BTWItems.coalDust), new ItemStack(BTWItems.soulFlux)});
+        for (var recipe : btw.crafting.manager.CrucibleStokedCraftingManager.getInstance().getRecipeList()) {
+            if (recipe.getCraftingOutputList().stream().anyMatch(s -> s.getItem() == NMItems.cobaltIngot)) {
+                SkillLockedCrafting.requireWorldSkills(recipe, NMSkillNodes.BRING_BREW_POWDER_8);
+            }
+        }
+
         alchemy("graphite", FLUID_SLURRY, 3, 36, 7200, new ItemStack[]{new ItemStack(NMItems.graphite, 4)},
                 new ItemStack(Block.coalBlock, 2), new ItemStack(NMItems.quartzDust, 4));
         alchemy("porous_ceramic", FLUID_WATER, 2, 20, 2400, new ItemStack[]{new ItemStack(NMItems.porousCeramic, 4)},
                 new ItemStack(Item.clay, 4), new ItemStack(BTWItems.sandPile, 8), new ItemStack(NMItems.ash, 4));
         alchemy("sealing_resin", FLUID_WATER, 1, 16, 1800, new ItemStack[]{new ItemStack(NMItems.sealingResin, 4)},
                 new ItemStack(Item.slimeBall, 2), new ItemStack(BTWItems.hemp, 4));
+        // six-biome sap tapping products (complement sealing resin rather than obsoleting it)
+        alchemy("pale_sap_glue", FLUID_WATER, 1, 12, 1200, new ItemStack[]{new ItemStack(BTWItems.glue, 2)},
+                new ItemStack(NMItems.paleSap, 2), new ItemStack(NMItems.ash, 2));
+        alchemy("pale_sap_seal", FLUID_WATER, 1, 14, 1500, new ItemStack[]{new ItemStack(NMItems.insulatedSeal, 3)},
+                new ItemStack(NMItems.paleSap, 2), new ItemStack(NMItems.sealingResin), new ItemStack(NMItems.porousCeramic));
+        alchemy("waterproofing_wax", FLUID_WATER, 1, 8, 900, new ItemStack[]{new ItemStack(NMItems.waterproofingWax, 3)},
+                new ItemStack(NMItems.amberResin, 2), new ItemStack(NMItems.driedPlantFiber));
+        alchemy("thermal_balm", FLUID_WATER, 1, 8, 900, new ItemStack[]{new ItemStack(NMItems.thermalBalm, 3)},
+                new ItemStack(NMItems.frostGum, 2), new ItemStack(NMItems.sealingResin));
+        SkillLockedCrafting.requireWorldSkills(CisternRecipeManager.instance.addRecipe(CisternCompoundRecipe.alternative(
+                "stabilized_carbon", CARBON_SUSPENSION, withBrewPowder(new ItemStack[]{
+                        new ItemStack(NMItems.graphite), new ItemStack(NMItems.thermalBalm),
+                        new ItemStack(NMItems.bottledAmmonia)}), FLUID_SLURRY, 2, 14, 1800)), NMSkillNodes.BRING_BREW_POWDER_8);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMBlocks.ironRainBarrel),
+                new Object[]{"IWI", "WBW", " I ", 'I', Item.ingotIron, 'W', NMItems.waterproofingWax, 'B', NMBlocks.woodenRainBarrel}),
+                NMSkillNodes.BRING_IRON_INGOT_8, NMSkillNodes.BRING_BREW_POWDER_8);
+        SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(new ItemStack(NMItems.pitchBriquette),
+                new Object[]{new ItemStack(Item.coal, 1, 1), NMItems.woodClump, NMItems.woodClump, NMItems.waterproofingWax}),
+                NMSkillNodes.BRING_BREW_POWDER_8);
         compound(ETCHING_BATH, FLUID_BRINE, 2, 20, 2400, new ItemStack(NMItems.hydrochloricAcid, 2),
                 new ItemStack(NMItems.quartzDust, 4));
         compound(CARBON_SUSPENSION, FLUID_SLURRY, 2, 20, 2400, new ItemStack(NMItems.graphite, 2),
@@ -136,6 +266,11 @@ public final class JourneyRecipes {
         SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMBlocks.graphiteBlock),
                 new Object[]{"GGG", "GGG", "GGG", 'G', NMItems.graphite}), NMSkillNodes.BRING_BREW_POWDER_8);
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.graphite, 9), new Object[]{NMBlocks.graphiteBlock});
+        SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(new ItemStack(NMItems.graphiteFiber, 3),
+                new Object[]{NMItems.carbonPlate, NMItems.sealingResin, NMItems.graphite}), NMSkillNodes.BRING_BREW_POWDER_8);
+        SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMBlocks.refractoryGraphiteBricks, 4),
+                new Object[]{"GC", "CG", 'G', NMItems.graphite, 'C', NMItems.porousCeramic}),
+                NMSkillNodes.BRING_BREW_POWDER_8);
     }
 
     private static void industrialBrew(String id, String compound, Item ingredient, Item modifier, Item reagent,

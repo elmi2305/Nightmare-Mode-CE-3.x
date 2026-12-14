@@ -18,7 +18,7 @@ public class GuiTerrainExtractor extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        this.fontRenderer.drawString(I18n.getString("container.ifhyTerrainExtractor"), 8, 6, 0x404040);
+        this.fontRenderer.drawString(I18n.getString(this.extractor.deep() ? "container.ifhyDeepCoreExtractor" : "container.ifhyTerrainExtractor"), 8, 6, 0x404040);
         this.fontRenderer.drawString(this.extractor.getFieldName() + " "
                 + String.format(Locale.ROOT, "%.3f", this.extractor.getFieldMilli() / 1000.0F), 8, 62, 0x404040);
         this.fontRenderer.drawString(I18n.getString("container.inventory"), 8, 72, 0x404040);

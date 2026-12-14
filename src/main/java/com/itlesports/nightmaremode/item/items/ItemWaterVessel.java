@@ -51,6 +51,12 @@ public final class ItemWaterVessel extends NMItem {
     public boolean isDirty() { return this.dirty; }
     public ItemWaterVessel dirtyVariant() { return this.unclean; }
 
+    public ItemStack fillEmptyWithDirty(ItemStack previous, int amount) {
+        if (previous == null || previous.getItem() != this || previous.stackSize != 1
+                || this.unclean == null || !isPlainEmpty(previous) || amount <= 0) return null;
+        return this.unclean.withWater(previous, Math.min(this.capacity, amount));
+    }
+
     public static boolean isPlainEmpty(ItemStack stack) {
         return stack != null && stack.getItem() instanceof ItemWaterVessel vessel && !vessel.dirty
                 && vessel.drinks(stack) == 0 && !isInfused(stack);
@@ -152,6 +158,7 @@ public final class ItemWaterVessel extends NMItem {
                 player.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 0));
             }
             if (isInfused(stack)) {
+                com.itlesports.nightmaremode.expansion.ExpeditionInfusions.sip(stack, player);
                 NBTTagList effects = stack.getTagCompound().getTagList(INFUSION);
                 for (int i = 0; i < effects.tagCount(); i++) {
                     PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT((NBTTagCompound)effects.tagAt(i));
@@ -186,6 +193,8 @@ public final class ItemWaterVessel extends NMItem {
     public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced) {
         lines.add((this.dirty ? "Dirty water" : "Drinks") + ": " + this.drinks(stack) + "/" + this.capacity);
         if (isInfused(stack)) {
+            String expedition = com.itlesports.nightmaremode.expansion.ExpeditionInfusions.label(stack);
+            if (expedition != null) lines.add(expedition + " (90s per sip)");
             NBTTagList effects = stack.getTagCompound().getTagList(INFUSION);
             for (int i = 0; i < effects.tagCount(); i++) {
                 PotionEffect effect = PotionEffect.readCustomPotionEffectFromNBT((NBTTagCompound)effects.tagAt(i));

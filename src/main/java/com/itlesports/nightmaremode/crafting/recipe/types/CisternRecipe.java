@@ -70,12 +70,20 @@ public class CisternRecipe {
     }
 
     public ItemStack[] getOutputs(Random random) {
+        return this.getOutputs(random, 0.0F);
+    }
+
+    public ItemStack[] getOutputs(Random random, float failureReduction) {
         List<ItemStack> results = new ArrayList<>();
         for (ItemStack output : this.outputs) {
             results.add(output.copy());
         }
         for (RandomOutput output : this.randomOutputs) {
-            if (random.nextFloat() < output.chance) {
+            float chance = output.chance;
+            if (failureReduction > 0.0F && output.refinementFailure) {
+                chance = Math.max(0.0F, chance - failureReduction);
+            }
+            if (random.nextFloat() < chance) {
                 results.add(output.stack.copy());
             }
         }
@@ -139,8 +147,13 @@ public class CisternRecipe {
         return this.resultingFluid;
     }
 
+    public CisternRecipe addFailureOutput(ItemStack stack, float chance) {
+        this.randomOutputs.add(new RandomOutput(stack, chance, true));
+        return this;
+    }
+
     public CisternRecipe addRandomOutput(ItemStack stack, float chance) {
-        this.randomOutputs.add(new RandomOutput(stack, chance));
+        this.randomOutputs.add(new RandomOutput(stack, chance, false));
         return this;
     }
 
@@ -169,10 +182,12 @@ public class CisternRecipe {
     public static class RandomOutput {
         private final ItemStack stack;
         private final float chance;
+        private final boolean refinementFailure;
 
-        private RandomOutput(ItemStack stack, float chance) {
+        private RandomOutput(ItemStack stack, float chance, boolean refinementFailure) {
             this.stack = stack.copy();
             this.chance = chance;
+            this.refinementFailure = refinementFailure;
         }
 
         public ItemStack getStack() {

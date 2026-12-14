@@ -25,13 +25,16 @@ public class CisternDrainTileEntity extends TileEntity {
         }
         if (cisternAbove != null && powered) {
             TileEntity lowerTile = this.worldObj.getBlockTileEntity(this.xCoord, this.yCoord - 1, this.zCoord);
+            CompoundBrewingAccess brewingTarget = null;
             if (lowerTile instanceof BrewingInterfaceTileEntity brewingInterface) {
-                lowerTile = brewingInterface.getStand();
-                if (lowerTile == null) return;
+                brewingTarget = brewingInterface.getCompoundStand();
+                if (brewingTarget == null) return;
+            } else if (lowerTile instanceof CompoundBrewingAccess stand) {
+                brewingTarget = stand;
             }
             String compound = cisternAbove.getWaitingCompound();
-            if (lowerTile instanceof CompoundBrewingAccess stand) {
-                if (!compound.isEmpty() && stand.nm$acceptCompoundBatch(compound)) cisternAbove.clearWaitingCompound();
+            if (brewingTarget != null) {
+                if (!compound.isEmpty() && brewingTarget.nm$acceptCompoundBatch(compound)) cisternAbove.clearWaitingCompound();
                 return;
             }
             if (!compound.isEmpty()) {
@@ -44,7 +47,7 @@ public class CisternDrainTileEntity extends TileEntity {
             int drainedFluid = cisternAbove.getFluid();
             if (cisternAbove.drainAndEjectContents(this.xCoord, this.yCoord, this.zCoord)) {
                 ChunkPollutionManager.pollute(this.worldObj, this.xCoord, this.yCoord, this.zCoord,
-                        this.pollutionForFluid(drainedFluid));
+                        this.pollutionForFluid(drainedFluid) * cisternAbove.getDrainPollutionFactor());
                 this.worldObj.playSoundEffect(this.xCoord + 0.5D, this.yCoord + 0.25D, this.zCoord + 0.5D,
                         "random.pop", 0.4F, 0.7F);
             }

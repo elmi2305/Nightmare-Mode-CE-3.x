@@ -117,7 +117,13 @@ public class NMTags {
             NMItems.goldHammer,
             NMItems.steelHammer,
             NMItems.netherrackHammer,
-            NMItems.tungstenHammer
+            NMItems.tungstenHammer,
+            NMItems.cobaltHammer,
+            NMItems.platinumHammer,
+            NMItems.coresteelHammer,
+            NMItems.deadzoneHammer,
+            NMItems.phaseSteelHammer,
+            NMItems.tempersteelHammer
     );
     public static final Tag anvils = Tag.of(loc("anvils"),
             net.minecraft.src.Block.anvil,
@@ -125,7 +131,9 @@ public class NMTags {
             NMBlocks.lithiumAnvil,
             NMBlocks.ironAnvil,
             NMBlocks.diamondAnvil,
-            NMBlocks.netherrackAnvil
+            NMBlocks.netherrackAnvil,
+            NMBlocks.coresteelAnvil,
+            NMBlocks.platinumAnvil
     );
 
     private static ResourceLocation loc(String name) {

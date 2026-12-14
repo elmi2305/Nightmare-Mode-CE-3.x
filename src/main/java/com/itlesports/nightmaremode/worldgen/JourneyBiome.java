@@ -22,7 +22,11 @@ public enum JourneyBiome {
     SNOWY_VALLEY(38, 2520, "Snowy Valley", "FrostSoil", "SnowPine", JourneyFlower.SNOW_FLOWER,
             0.03F, 0.48F, 0.05F, 0.75F, 0xBBD0D7, 3, 6, new int[]{3, 2, 2, 1, 1, 0}),
     DRY_FLATS(39, 2524, "Dry Flats", "PackedSand", "DryPalm", JourneyFlower.DRY_LEAF,
-            0.07F, 0.12F, 1.6F, 0.0F, 0xC69D68, 1, 5, new int[]{0, 3, 2, 1});
+            0.07F, 0.12F, 1.6F, 0.0F, 0xC69D68, 1, 5, new int[]{0, 3, 2, 1}),
+    VOLCANIC_CALDERA(40, 2626, "Volcanic Caldera", "CalderaBasalt", "Ashthorn", JourneyFlower.MAGMA_BLOSSOM,
+            0.23F, 0.55F, 2.0F, 0.0F, 0x743B2B, 1, 4, new int[]{1, 2, 1}),
+    GLACIAL_FROSTPEAK(41, 2630, "Glacial Frostpeak", "Froststone", "RimeFir", JourneyFlower.RIME_BELL,
+            0.85F, 1.35F, 0.0F, 0.8F, 0x90C2D5, 2, 7, new int[]{3, 2, 2, 1, 1, 0});
 
     private final int biomeId;
     private final int terrainId;
@@ -65,7 +69,9 @@ public enum JourneyBiome {
     }
 
     private void register() {
-        boolean rock = this == CHALK_HILLS;
+        boolean rock = this == CHALK_HILLS || this.isExtreme();
+        if (this.isExtreme() && BiomeGenBase.biomeList[this.biomeId] != null)
+            throw new IllegalStateException("occupied expedition biome id " + this.biomeId);
         this.terrain = new NMBlock(this.terrainId, rock ? Material.rock : Material.ground);
         this.terrain.setHardness(rock ? 1.3F : 0.6F);
         this.terrain.setStepSound(rock ? Block.soundStoneFootstep : Block.soundGravelFootstep);
@@ -98,6 +104,10 @@ public enum JourneyBiome {
         return this.biome == null ? originalId : this.biomeId;
     }
 
+    boolean isExtreme() {
+        return this == VOLCANIC_CALDERA || this == GLACIAL_FROSTPEAK;
+    }
+
     public boolean supportsTree(int blockId) {
         return blockId == this.terrain.blockID || blockId == Block.grass.blockID || blockId == Block.dirt.blockID
                 || this == DRY_FLATS && blockId == Block.sand.blockID;
@@ -109,7 +119,7 @@ public enum JourneyBiome {
 
     public int baseWood() {
         return switch (this) {
-            case SNOWY_VALLEY -> 1;
+            case SNOWY_VALLEY, GLACIAL_FROSTPEAK -> 1;
             case MISTY_JUNGLE, DRY_FLATS -> 3;
             default -> 0;
         };
@@ -124,18 +134,31 @@ public enum JourneyBiome {
             this.setBiomeName(type.biomeName);
             this.setColor(type.mapColor);
             this.topBlock = (short)type.terrain.blockID;
-            this.fillerBlock = (short)(type == CHALK_HILLS || type == DRY_FLATS ? type.terrain.blockID : Block.dirt.blockID);
+            this.fillerBlock = (short)(type == CHALK_HILLS || type == DRY_FLATS || type.isExtreme() ? type.terrain.blockID : Block.dirt.blockID);
 
             BiomeGenBaseAccessor climate = (BiomeGenBaseAccessor)(BiomeGenBase)this;
             climate.invokeSetMinMaxHeight(type.minHeight, type.maxHeight);
             climate.invokeSetTemperatureRainfall(type.temperature, type.rainfall);
-            if (type == SNOWY_VALLEY) this.setEnableSnow();
+            if (type == SNOWY_VALLEY || type == GLACIAL_FROSTPEAK) this.setEnableSnow();
+            if (type == VOLCANIC_CALDERA) {
+                climate.invokeSetDisableRain();
+                this.spawnableMonsterList.add(new SpawnListEntry(
+                        com.itlesports.nightmaremode.entity.outer.EntityCinderSkeleton.class, 30, 1, 2));
+            } else if (type == GLACIAL_FROSTPEAK) {
+                this.spawnableMonsterList.add(new SpawnListEntry(
+                        com.itlesports.nightmaremode.entity.outer.EntityFrostWalkerZombie.class, 30, 1, 2));
+            }
             if (type == DRY_FLATS) climate.invokeSetDisableRain();
             if (type == BOG) this.waterColorMultiplier = 0x777450;
             if (type == RIVER_MEADOW) this.waterColorMultiplier = 0x8BC9B5;
 
             BiomeDecoratorAccess decorator = (BiomeDecoratorAccess)this.theBiomeDecorator;
             decorator.setTreesPerChunk(-999);
+            if (type.isExtreme()) {
+                decorator.setGrassPerChunk(0);
+                this.theBiomeDecorator.generateLakes = false;
+                return;
+            }
             decorator.setGrassPerChunk(type == RIVER_MEADOW || type == MISTY_JUNGLE ? 10 : 3);
             if (type == DRY_FLATS) {
                 decorator.setDeadBushPerChunk(3);

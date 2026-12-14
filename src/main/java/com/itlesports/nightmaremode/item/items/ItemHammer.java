@@ -12,6 +12,11 @@ public class ItemHammer extends ToolItem {
         this.setCreativeTab(CreativeTabs.tabTools);
     }
 
+    public ItemHammer durable(int durability) {
+        this.setMaxDamage(durability);
+        return this;
+    }
+
     @Override
     public float getStrVsBlock(ItemStack stack, World world, Block block, int i, int j, int k) {
         return this.canUseHammerRecipe(stack, world, block, i, j, k) ? this.efficiencyOnProperMaterial : 0.0F;

@@ -98,12 +98,14 @@ public final class BlockRainBarrel extends BlockContainer {
     public void renderBlockAsItem(RenderBlocks renderer, int metadata, float brightness) {
         for (int i = 0; i < PARTS.length; ++i) {
             float[] part = PARTS[i];
-            this.setBlockBounds(part[0], part[1], part[2], part[3], part[4], part[5]);
-            if (i == 0) renderer.setOverrideBlockTexture(this.blockIcon);
-            renderer.renderBlockAsItemVanilla(this, metadata, brightness);
-            if (i == 0) renderer.clearOverrideBlockTexture();
+            renderer.setRenderBounds(part[0], part[1], part[2], part[3], part[4], part[5]);
+            if (i == 0) {
+                btw.client.render.util.RenderUtils.renderInvBlockWithTexture(renderer, this, -0.5F, -0.5F, -0.5F, blockIcon);
+            } else {
+                btw.client.render.util.RenderUtils.renderInvBlockWithMetadata(renderer, this, -0.5F, -0.5F, -0.5F, metadata);
+            }
         }
-        this.setBlockBounds(0, 0, 0, 1, 1, 1);
+        renderer.setRenderBounds(0, 0, 0, 1, 1, 1);
     }
 
     @Environment(EnvType.CLIENT)

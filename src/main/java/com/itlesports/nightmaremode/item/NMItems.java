@@ -22,18 +22,40 @@ public class NMItems {
     public static ItemWaterVessel dirtyWoodCup, clayCup, ironBottle, diamondBottle, coresteelBottle, steelBottle, phaseSteelBottle;
     public static ItemWaterVessel waterleafTea;
     public static Item rawClayCup, brewPowder, hydrochloricAcid, bottledAmmonia;
+    public static final Item impureCobaltSlurry = material(3601, "ifhyImpureCobaltSlurry");
+    public static final Item failedCobaltPrecipitation = material(3602, "ifhyFailedCobaltPrecipitation");
+    public static final Item cobaltPrecipitate = material(3603, "ifhyCobaltPrecipitate");
+    public static final Item cobaltIngot = material(3604, "ifhyCobaltIngot");
+    public static final Item cobaltPlate = material(3605, "ifhyCobaltPlate");
     public static final Item platinumCatalyst = material(3590, "ifhyPlatinumCatalyst");
     public static final Item platinumFlux = material(3589, "ifhyPlatinumFlux");
     public static final Item carbonElectrode = material(3588, "ifhyCarbonElectrode");
     public static final Item insulatedSeal = material(3587, "ifhyInsulatedSeal");
     public static final Item sealingResin = material(3586, "ifhySealingResin");
+    public static final Item armorStand = new ItemKitStand(2545 - 256);
+    public static final Item paleSap = material(3671, "ifhyPaleSap");
+    public static final Item amberResin = material(3672, "ifhyAmberResin");
+    public static final Item frostGum = material(3673, "ifhyFrostGum");
+    public static final Item waterproofingWax = material(3674, "ifhyWaterproofingWax");
+    public static final Item thermalBalm = material(3675, "ifhyThermalBalm");
+    public static final Item pitchBriquette = material(3667, "ifhyPitchBriquette").setfurnaceburntime(2400);
     public static final Item filterCartridge = material(3585, "ifhyFilterCartridge");
     public static final Item platinumMesh = material(3584, "ifhyPlatinumMesh");
     public static final Item carbonPlate = material(3583, "ifhyCarbonPlate");
     public static final Item porousCeramic = material(3582, "ifhyPorousCeramic");
     public static final Item etchedPlatinum = material(3581, "ifhyEtchedPlatinum");
     public static final Item graphite = material(3580, "ifhyGraphite");
+    public static final Item botanicalSieve = new WorkshopFilter(3698, "ifhyBotanicalSieve", WorkshopFilter.Kind.BOTANY);
+    public static final Item oreMesh = new WorkshopFilter(3697, "ifhyOreMesh", WorkshopFilter.Kind.ORE);
+    public static final Item slagGrate = new WorkshopFilter(3696, "ifhySlagGrate", WorkshopFilter.Kind.SLAG);
+    public static final Item tempersteelFlux = netherMaterial(3690, "ifhyTempersteelFlux");
+    public static final Item graphiteFiber = material(3625, "ifhyGraphiteFiber");
     public static final Item rawPlatinum = material(3900, "ifhyRawPlatinum");
+    public static final Item rawVulcanite = material(3654, "ifhyRawVulcanite");
+    public static final Item rawBorealite = material(3655, "ifhyRawBorealite");
+    public static final Item tempersteelIngot = material(3656, "ifhyTempersteelIngot");
+    public static final Item vulcaniteIngot = material(3684, "ifhyVulcaniteIngot");
+    public static final Item borealiteIngot = material(3685, "ifhyBorealiteIngot");
     public static final Item platinumIngot = material(3901, "ifhyPlatinumIngot");
 
     private static ItemWaterVessel waterVessel(int id, String name, int capacity, boolean fireproof, boolean infusable) {
@@ -306,6 +328,10 @@ public class NMItems {
     public static Item tungstenShovel;
     public static Item tungstenAxe;
     public static Item tungstenHoe;
+    public static ItemAlloyArmor linedHelmet;
+    public static ItemAlloyArmor linedChestplate;
+    public static ItemAlloyArmor linedLeggings;
+    public static ItemAlloyArmor linedBoots;
     public static ItemAlloyArmor anglerHelmet;
     public static ItemAlloyArmor anglerChestplate;
     public static ItemAlloyArmor anglerLeggings;
@@ -322,6 +348,7 @@ public class NMItems {
     public static Item lavafish;
     public static Item netherrackHammer;
     public static Item tungstenHammer;
+    public static Item cobaltHammer, platinumHammer, coresteelHammer, deadzoneHammer, phaseSteelHammer, tempersteelHammer;
     public static Item tungstenChunk;
     public static Item crushedTungsten;
     public static Item tungstenConcentrate;
@@ -382,6 +409,7 @@ public class NMItems {
     public static FoodItem jellyfish, babySquid, blobfish, anglerfish, oarfish, electricEel;
     public static FoodItem pufferfish, sunfish, stonefish, lionfish, giantSquidMantle;
     public static Item pearl, twinHookUpgrade, depthWinchUpgrade, wideHookUpgrade;
+    public static Item fishingSkimmerUpgrade;
     private static Item[] rawFish;
 
 
@@ -455,6 +483,7 @@ public class NMItems {
     public static Item enderShellPowder;
     public static Item paleRoot;
     public static Item paleRootSeeds;
+    public static Item cinderStalkSeeds, cinderGrain, soulBulbSeeds, soulPetals;
     public static Item paleRootPulp;
     public static Item paleRootResin;
     public static Item firedCrucibleLiner;
@@ -791,6 +820,7 @@ public class NMItems {
         twinHookUpgrade = material(3530, "ifhyTwinHookUpgrade");
         depthWinchUpgrade = material(3531, "ifhyDepthWinchUpgrade");
         wideHookUpgrade = material(3532, "ifhyWideHookUpgrade");
+        fishingSkimmerUpgrade = material(3630, "ifhyFishingSkimmerUpgrade");
         rawFish = new Item[]{jellyfish,babySquid,blobfish,anglerfish,oarfish,electricEel,pufferfish,sunfish,stonefish,lionfish,giantSquidMantle, mackerel, cod, tuna, swordfish, bass, trout, carp, goldenCarp, mudfish, catfish, swampEel, alligatorGar, piranha, neonTetra, jungleCatfish, arapaima, salmon, perch, icefish, frostfish, desertMinnow, sandfish, tilapia, duneKoi, debonedRawFish};
 
 
@@ -858,6 +888,18 @@ public class NMItems {
         netherrackHammer = new ItemNetherrackHammer(2721).setTextureName("nightmare:ifhyNetherrackHammer").setUnlocalizedName("ifhyNetherrackHammer").setCreativeTab(CreativeTabs.tabTools);
         tungstenHammer = new ItemTungstenHammer(3478).setTextureName("nightmare:ifhyTungstenHammer")
                 .setUnlocalizedName("ifhyTungstenHammer").setCreativeTab(CreativeTabs.tabTools);
+        cobaltHammer = new ItemHammer(3676, EnumToolMaterial.EMERALD).durable(4200)
+                .setTextureName("nightmare:ifhyCobaltHammer").setUnlocalizedName("ifhyCobaltHammer");
+        platinumHammer = new ItemHammer(3677, EnumToolMaterial.EMERALD).durable(6200)
+                .setTextureName("nightmare:ifhyPlatinumHammer").setUnlocalizedName("ifhyPlatinumHammer");
+        coresteelHammer = new ItemHammer(3686, EnumToolMaterial.EMERALD).durable(9000)
+                .setTextureName("nightmare:ifhyCoresteelHammer").setUnlocalizedName("ifhyCoresteelHammer");
+        deadzoneHammer = new ItemHammer(3687, EnumToolMaterial.SOULFORGED_STEEL).durable(18000)
+                .setTextureName("nightmare:ifhyDeadzoneHammer").setUnlocalizedName("ifhyDeadzoneHammer");
+        phaseSteelHammer = new ItemHammer(3688, EnumToolMaterial.SOULFORGED_STEEL).durable(24000)
+                .setTextureName("nightmare:ifhyPhaseSteelHammer").setUnlocalizedName("ifhyPhaseSteelHammer");
+        tempersteelHammer = new ItemHammer(3689, EnumToolMaterial.EMERALD).durable(10000)
+                .setTextureName("nightmare:ifhyTempersteelHammer").setUnlocalizedName("ifhyTempersteelHammer");
         tungstenChunk = new NetherItem(2722).setTextureName("nightmare:ifhyTungstenChunk").setUnlocalizedName("ifhyTungstenChunk").setCreativeTab(CreativeTabs.tabMaterials);
         crushedTungsten = new NetherItem(2723).setTextureName("nightmare:ifhyCrushedTungsten").setUnlocalizedName("ifhyCrushedTungsten").setCreativeTab(CreativeTabs.tabMaterials);
         tungstenConcentrate = new NetherItem(2724).setTextureName("nightmare:ifhyTungstenConcentrate").setUnlocalizedName("ifhyTungstenConcentrate").setCreativeTab(CreativeTabs.tabMaterials);
@@ -882,6 +924,14 @@ public class NMItems {
                 .setTextureName("nightmare:ifhyTungstenAxe").setUnlocalizedName("ifhyTungstenAxe");
         tungstenHoe = new HoeItem(3509, EnumToolMaterial.IRON)
                 .setTextureName("nightmare:ifhyTungstenHoe").setUnlocalizedName("ifhyTungstenHoe");
+        linedHelmet = alloyArmor(3650, 0, 1, 1, 480, 10, 0.0D, Item.leather,
+                "ifhyLinedArmor", "item.ifhyLinedArmor.bonus", "ifhyLinedHelmet");
+        linedChestplate = alloyArmor(3651, 1, 3, 3, 480, 10, 0.0D, Item.leather,
+                "ifhyLinedArmor", "item.ifhyLinedArmor.bonus", "ifhyLinedChestplate");
+        linedLeggings = alloyArmor(3652, 2, 2, 2, 480, 10, 0.0D, Item.leather,
+                "ifhyLinedArmor", "item.ifhyLinedArmor.bonus", "ifhyLinedLeggings");
+        linedBoots = alloyArmor(3653, 3, 1, 1, 480, 10, 0.0D, Item.leather,
+                "ifhyLinedArmor", "item.ifhyLinedArmor.bonus", "ifhyLinedBoots");
         anglerHelmet = alloyArmor(3510, 0, 1, 1, 400, 12, 0.0D, Item.leather,
                 "ifhyAnglerArmor", "item.ifhyAnglerArmor.bonus", "ifhyAnglerHelmet");
         anglerChestplate = alloyArmor(3511, 1, 3, 3, 400, 12, 0.0D, Item.leather,
@@ -1072,6 +1122,10 @@ public class NMItems {
         enderShell = material(3237, "ifhyEnderShell");
         enderShellPowder = material(3238, "ifhyEnderShellPowder");
         paleRoot = material(3239, "ifhyPaleRoot");
+        cinderStalkSeeds = new NativeCropSeeds(3691, 2682, "ifhyCinderStalkSeeds");
+        cinderGrain = netherMaterial(3692, "ifhyCinderGrain");
+        soulBulbSeeds = new NativeCropSeeds(3693, 2683, "ifhySoulBulbSeeds");
+        soulPetals = netherMaterial(3694, "ifhySoulPetals");
         paleRootSeeds = new api.item.items.SeedItem(3240, 2443)
                 .setTextureName("nightmare:ifhyPaleRootSeeds").setUnlocalizedName("ifhyPaleRootSeeds");
         paleRootPulp = material(3241, "ifhyPaleRootPulp");

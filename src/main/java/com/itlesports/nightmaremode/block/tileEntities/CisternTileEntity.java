@@ -35,6 +35,8 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
     private final ItemStack[] contents = new ItemStack[SLOT_COUNT];
     private int fluid = FLUID_EMPTY;
     private int heatLevel;
+    private int heatReserve;
+    private int fractionalWork;
     private int processingTime;
     private int stirProgress;
     private int ticksExisted;
@@ -55,7 +57,15 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         if(this.stirProgress > 0 && this.ticksExisted % 64 == 0){
             this.stirProgress--;
         }
-        this.heatLevel = this.calculateHeatLevel();
+        int heat = this.calculateHeatLevel();
+        if (this.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCisternBlock alloy) {
+            if (heat >= this.heatLevel) this.heatReserve = alloy.tier.heatReserveTicks;
+            else if (this.heatReserve > 0) {
+                --this.heatReserve;
+                heat = this.heatLevel;
+            }
+        }
+        this.heatLevel = heat;
         if (this.tickChemistry()) return;
         CisternRecipe recipe = CisternRecipeManager.instance.getMatchingRecipe(
                 this.contents,
@@ -75,7 +85,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
             this.processingTime = 0;
         }
 
-        ++this.processingTime;
+        this.advanceProcessing();
         if (this.worldObj.rand.nextFloat() < MachineSpeedBonuses.get(this)) {
             ++this.processingTime;
         }
@@ -112,7 +122,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         this.activeCompound = recipe.id();
         this.currentRecipe = recipe;
         int duration = recipe.getDuration();
-        if (this.processingTime < duration) ++this.processingTime;
+        if (this.processingTime < duration) this.advanceProcessing();
         if (this.processingTime >= duration && (recipe.producesCompound() || this.canAcceptOutputs(recipe))) {
             this.activeCompound = "";
             if (recipe.producesCompound()) this.waitingCompound = recipe.compound();
@@ -393,9 +403,31 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
         }
     }
 
+    public float getDrainPollutionFactor() {
+        return this.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCisternBlock alloy
+                ? alloy.tier.drainPollutionFactor : 1.0F;
+    }
+
+    private float getFailureReduction() {
+        return this.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCisternBlock alloy
+                ? alloy.tier.failureReduction : 0.0F;
+    }
+
+    private void advanceProcessing() {
+        if (this.processingTime == 0) this.fractionalWork = 0;
+        ++this.processingTime;
+        if (this.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCisternBlock alloy) {
+            this.fractionalWork += alloy.tier.bonusWorkPer20;
+            while (this.fractionalWork >= 20) {
+                ++this.processingTime;
+                this.fractionalWork -= 20;
+            }
+        }
+    }
+
     private void finishRecipe(CisternRecipe recipe) {
         recipe.consumeInputs(this.contents);
-        this.insertOutputs(recipe.getOutputs(this.worldObj.rand));
+        this.insertOutputs(recipe.getOutputs(this.worldObj.rand, this.getFailureReduction()));
         this.fluid = recipe.consumesFluid() ? FLUID_EMPTY : recipe.getResultingFluid(this.fluid);
         this.processingTime = 0;
         this.currentRecipe = null;
@@ -480,7 +512,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
 
     private void syncState() {
         if (this.worldObj != null && !this.worldObj.isRemote) {
-            this.worldObj.setBlockMetadataWithNotify(this.xCoord, this.yCoord, this.zCoord, Math.min(this.fluid, 3), 2);
+            this.worldObj.setBlockMetadataWithNotify(this.xCoord, this.yCoord, this.zCoord, this.fluid == FLUID_EMPTY && !waitingCompound.isEmpty() ? 3 : Math.min(this.fluid, 3), 2);
             this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
         }
     }
@@ -637,6 +669,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
     @Override
     public void readNBTFromPacket(NBTTagCompound tag) {
         ((MachineSpeedAccess)this).nm$getMachineSpeedState().read(tag);
+        this.waitingCompound = tag.getString("WaitingCompound");
         this.fluid = tag.getInteger("Fluid");
         this.heatLevel = tag.getInteger("Heat");
         this.processingTime = tag.getInteger("Process");
@@ -648,6 +681,7 @@ public class CisternTileEntity extends TileEntity implements IInventory, TileEnt
 
     private void writePacketNBT(NBTTagCompound tag) {
         ((MachineSpeedAccess)this).nm$getMachineSpeedState().write(tag);
+        tag.setString("WaitingCompound", waitingCompound);
         tag.setInteger("Fluid", this.fluid);
         tag.setInteger("Heat", this.heatLevel);
         tag.setInteger("Process", this.processingTime);

@@ -6,9 +6,15 @@ import btw.block.BTWBlocks;
 import btw.block.blocks.*;
 import btw.entity.mechanical.source.VerticalWindMillEntity;
 import btw.entity.mechanical.source.WaterWheelEntity;
+import com.itlesports.nightmaremode.block.blocks.AlloyMillstoneBlock;
+import com.itlesports.nightmaremode.block.blocks.AlloySawBlock;
 import com.itlesports.nightmaremode.block.blocks.BlockBloodSaw;
 import com.itlesports.nightmaremode.block.blocks.BlockCisternStirrer;
+import com.itlesports.nightmaremode.block.blocks.BlockExpeditionAirPump;
+import com.itlesports.nightmaremode.block.blocks.BlockSolarCabinet;
 import com.itlesports.nightmaremode.block.blocks.DualInputGearBoxBlock;
+import com.itlesports.nightmaremode.block.blocks.ReinforcedGearBoxBlock;
+import com.itlesports.nightmaremode.block.blocks.SafetyClutchBlock;
 import net.minecraft.src.AxisAlignedBB;
 import net.minecraft.src.Block;
 import net.minecraft.src.MathHelper;
@@ -59,6 +65,9 @@ public final class MechanicalStressManager {
             Set<Pos> topology = collectTopology(world, start);
             pass.checked.addAll(topology);
             List<PowerGroup> groups = collectPowerGroups(world, topology);
+            if (isolateOverloads(world, groups)) {
+                groups = collectPowerGroups(world, topology);
+            }
             Set<Pos> gearboxesToBreak = new HashSet<>();
 
             for (PowerGroup group : groups) {
@@ -71,7 +80,7 @@ public final class MechanicalStressManager {
                 for (Pos pos : group.graph) {
                     Block block = blockAt(world, pos);
                     if (block instanceof GearBoxBlock
-                            && calculateGearboxStress(world, pos, group).stress > GEARBOX_MAX_STRESS) {
+                            && calculateGearboxStress(world, pos, group).stress > gearboxLimit(block)) {
                         gearboxesToBreak.add(pos);
                     }
                 }
@@ -86,6 +95,53 @@ public final class MechanicalStressManager {
         } finally {
             validating = false;
         }
+    }
+
+    private static boolean isolateOverloads(World world, List<PowerGroup> groups) {
+        boolean changed = false;
+        for (PowerGroup group : groups) {
+            List<Pos> breakers = new ArrayList<>();
+            for (Pos p : group.graph) {
+                if (blockAt(world, p) instanceof SafetyClutchBlock breaker && !breaker.isTripped()
+                        && breaker.isGearBoxOn(world, p.x, p.y, p.z)) {
+                    breakers.add(p);
+                }
+            }
+            if (breakers.isEmpty()) continue;
+            boolean overCapacity = stressOf(world, group.graph) > group.capacity;
+            Set<Pos> overloaded = new HashSet<>();
+            if (!overCapacity) {
+                for (Pos p : group.graph) {
+                    Block block = blockAt(world, p);
+                    if (block instanceof GearBoxBlock && calculateGearboxStress(world, p, group).stress > gearboxLimit(block)) {
+                        overloaded.add(p);
+                    }
+                }
+                if (overloaded.isEmpty()) continue;
+            }
+            Set<Pos> cuts = new HashSet<>();
+            for (Pos p : breakers) {
+                Set<Pos> downstream = tracePower(world, p);
+                if (overCapacity ? downstream.size() > 1 : intersects(downstream, overloaded)) cuts.add(p);
+            }
+            for (Pos p : cuts) {
+                if (blockAt(world, p) instanceof SafetyClutchBlock breaker) changed |= breaker.trip(world, p.x, p.y, p.z);
+            }
+        }
+        return changed;
+    }
+
+    public static boolean isDrivenByWindMill(World world, int x, int y, int z) {
+        if (world == null) return false;
+        Pos inspected = new Pos(x, y, z);
+        Set<Pos> topology = collectTopology(world, inspected);
+        for (PowerGroup group : collectPowerGroups(world, topology)) {
+            if (!group.graph.contains(inspected)) continue;
+            for (Source source : group.sources) {
+                if (source.windMill) return true;
+            }
+        }
+        return false;
     }
 
     public static StressReport inspectNetwork(World world, int x, int y, int z) {
@@ -107,23 +163,32 @@ public final class MechanicalStressManager {
         for (PowerGroup group : collectPowerGroups(world, topology)) {
             if (!group.graph.contains(inspected)) continue;
             GearboxCalculation calculation = calculateGearboxStress(world, inspected, group);
-            return new GearboxStressReport(calculation.stress, GEARBOX_MAX_STRESS,
+            return new GearboxStressReport(calculation.stress, gearboxLimit(blockAt(world, inspected)),
                     calculation.localLoad, calculation.nearestSourceDistance,
                     calculation.supportingSources, true);
         }
         int localLoad = stressOf(world, collectGearboxSpan(world, inspected, topology));
-        return new GearboxStressReport(localLoad, GEARBOX_MAX_STRESS, localLoad, -1, 0, false);
+        return new GearboxStressReport(localLoad, gearboxLimit(blockAt(world, inspected)), localLoad, -1, 0, false);
+    }
+
+    private static int gearboxLimit(Block block) {
+        return block instanceof ReinforcedGearBoxBlock ? 256 : GEARBOX_MAX_STRESS;
     }
 
     public static int getStressCost(Block block) {
         if (block instanceof AxleBlock) return 2;
+        if (block instanceof ReinforcedGearBoxBlock) return 10;
         if (block instanceof GearBoxBlock) return 8;
-        if (block instanceof BlockBloodSaw) return 64;
+        if (block instanceof BlockBloodSaw bloodSaw) return bloodSaw.getSawStress();
+        if (block instanceof AlloySawBlock alloySaw) return alloySaw.tier.stress;
         if (block instanceof BlockCisternStirrer) return 48;
+        if (block instanceof BlockExpeditionAirPump) return 48;
+        if (block instanceof BlockSolarCabinet cab) return cab.diamond ? 24 : 16;
         if (block instanceof SawBlock) return 44;
         if (block instanceof ScrewPumpBlock) return 48;
         if (block instanceof PulleyBlock) return 48;
         if (block instanceof LoomBlock) return 16;
+        if (block instanceof AlloyMillstoneBlock alloyMill) return alloyMill.stress();
         if (block instanceof MillstoneBlock) return 32;
         if (block instanceof BellowsBlock) return 32;
         if (block instanceof TurntableBlock) return 32;
@@ -142,7 +207,7 @@ public final class MechanicalStressManager {
             if (world.getBlockId(pos.x, pos.y, pos.z) != BTWBlocks.axlePowerSource.blockID) continue;
             SourceIdentity identity = findSourceIdentity(world, pos);
             Source source = sourcesByKey.computeIfAbsent(identity.key,
-                    ignored -> new Source(identity.capacity));
+                    ignored -> new Source(identity.capacity, identity.windMill));
             source.positions.add(pos);
         }
 
@@ -402,11 +467,11 @@ public final class MechanicalStressManager {
             int capacity = entity instanceof WaterWheelEntity ? WATER_WHEEL_CAPACITY
                     : entity instanceof VerticalWindMillEntity ? VERTICAL_WIND_MILL_CAPACITY * (world.provider.dimensionId == -1 ? 2 : 1)
                     : WIND_MILL_CAPACITY;
-            return new SourceIdentity(entity.entityId, capacity);
+            return new SourceIdentity(entity.entityId, capacity, !(entity instanceof WaterWheelEntity));
         }
         // A powered source axle should always have an entity, but retain a safe
         // fallback for legacy saves during the entity's first load tick.
-        return new SourceIdentity(sourcePos.hashCode() ^ 0x40000000, WIND_MILL_CAPACITY);
+        return new SourceIdentity(sourcePos.hashCode() ^ 0x40000000, WIND_MILL_CAPACITY, true);
     }
 
     private static int stressOf(World world, Collection<Pos> positions) {
@@ -443,15 +508,17 @@ public final class MechanicalStressManager {
 
     private record DistanceState(Pos pos, int distance) {}
 
-    private record SourceIdentity(int key, int capacity) {}
+    private record SourceIdentity(int key, int capacity, boolean windMill) {}
 
     private static final class Source {
         Map<Pos, Integer> gearboxDistances;
         final int capacity;
+        final boolean windMill;
         final Set<Pos> positions = new HashSet<>();
 
-        Source(int capacity) {
+        Source(int capacity, boolean windMill) {
             this.capacity = capacity;
+            this.windMill = windMill;
         }
     }
 

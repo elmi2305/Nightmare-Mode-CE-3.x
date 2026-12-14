@@ -18,7 +18,8 @@ public final class ToggleSandboxCommand extends CommandBase {
         if (!NightmareMode.devMode) throw new CommandException("This command requires dev mode.");
         if (args.length != 0) throw new WrongUsageException(getCommandUsage(sender));
         NightmareMode.lockDownCreative = !NightmareMode.lockDownCreative;
+        NightmareMode.saveDevConfigProperty("SandboxCreative", NightmareMode.lockDownCreative);
         sender.sendChatToPlayer(ChatMessageComponent.createFromText(
-                "Sandbox creative behavior: " + (NightmareMode.lockDownCreative ? "enabled" : "disabled")));
+                "Sandbox creative behavior: " + (NightmareMode.lockDownCreative ? "enabled" : "disabled") + " (saved in config)"));
     }
 }

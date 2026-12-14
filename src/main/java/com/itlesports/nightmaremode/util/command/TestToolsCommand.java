@@ -66,13 +66,14 @@ public final class TestToolsCommand extends CommandBase {
                         + ", free skills " + state(NightmareMode.unlockSkillsWithClick)
                         + ", fatigue suppression " + state(NightmareMode.disableFatigue)
                         + ", full inventory " + state(NightmareMode.fullInventoryCapacity) + ".");
-                reply(sender, "Session toggles reset on restart; skill unlocks are saved. Dev mode does not redo startup setup or generated terrain.");
+                reply(sender, "Dev mode, fatigue suppression, and sandbox creative state are saved in config for dev builds; other session toggles reset on restart.");
             }
             case "testdevmode" -> {
                 NightmareMode.devMode = !NightmareMode.devMode;
+                NightmareMode.saveDevConfigProperty("DevMode", NightmareMode.devMode);
                 reply(sender, "Dev mode: " + state(NightmareMode.devMode)
-                        + ". Changes inventory capacity, debug helpers, mobs, rituals, and some world checks for this session.");
-                reply(sender, "This toggle cannot change item visibility or world setup already decided at startup; existing terrain stays as generated.");
+                        + " (saved in config). Changes inventory capacity, debug helpers, mobs, rituals, and some world checks.");
+                reply(sender, "Restart to apply startup-only setup or item visibility; existing terrain stays as generated.");
             }
             case "testunlockallskills" -> {
                 EntityPlayerMP player = getCommandSenderAsPlayer(sender);
@@ -98,7 +99,8 @@ public final class TestToolsCommand extends CommandBase {
             }
             case "testdisableplayerfatigue" -> {
                 NightmareMode.disableFatigue = !NightmareMode.disableFatigue;
-                reply(sender, "Player fatigue suppression: " + state(NightmareMode.disableFatigue) + ".");
+                NightmareMode.saveDevConfigProperty("DisablePlayerFatigue", NightmareMode.disableFatigue);
+                reply(sender, "Player fatigue suppression: " + state(NightmareMode.disableFatigue) + " (saved in config).");
             }
             case "testfullinventorycapacity" -> {
                 NightmareMode.fullInventoryCapacity = !NightmareMode.fullInventoryCapacity;

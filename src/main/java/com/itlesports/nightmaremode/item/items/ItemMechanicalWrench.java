@@ -33,7 +33,23 @@ public class ItemMechanicalWrench extends NMItem {
 
         if (block instanceof CisternBlock || block instanceof BlockCisternInterface
                 || block instanceof BlockCisternDrain || block instanceof BlockCisternStirrer) {
-            if (!world.isRemote) block.onBlockActivated(world, x, y, z, player, 1, 0.5F, 0.5F, 0.5F);
+            if (!world.isRemote) {
+                block.onBlockActivated(world, x, y, z, player, 1, 0.5F, 0.5F, 0.5F);
+                if (world.getBlockTileEntity(x, y, z) instanceof com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity cistern) {
+                    String heatName = switch (cistern.getHeatLevel()) {
+                        case 1 -> "Warm (1)";
+                        case 2 -> "Hot (2)";
+                        case 3 -> "Intense (3)";
+                        default -> "Ambient (0)";
+                    };
+                    player.addChatMessage("Cistern heat: " + heatName
+                            + " | stirs: " + cistern.getStirProgress()
+                            + " | fluid: " + com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity.getFluidDisplayName(cistern.getFluid())
+                            + (cistern.getCurrentRecipeDuration() > 0
+                                ? " | progress: " + (cistern.getProcessingTime() * 100 / Math.max(1, cistern.getCurrentRecipeDuration())) + "%"
+                                : ""));
+                }
+            }
             return true;
         }
 

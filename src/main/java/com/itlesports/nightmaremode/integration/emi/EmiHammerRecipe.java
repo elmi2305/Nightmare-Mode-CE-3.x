@@ -41,7 +41,7 @@ public class EmiHammerRecipe implements EmiRecipe {
         Map<String, Integer> bonuses = new LinkedHashMap<>();
         if (!this.blockRecipe) {
             for (Block anvil : new Block[]{NMBlocks.stoneAnvil, NMBlocks.lithiumAnvil, NMBlocks.ironAnvil,
-                    NMBlocks.diamondAnvil, NMBlocks.netherrackAnvil, Block.anvil}) {
+                    NMBlocks.diamondAnvil, NMBlocks.netherrackAnvil, NMBlocks.coresteelAnvil, NMBlocks.platinumAnvil, Block.anvil}) {
                 if (anvil == null) continue;
                 int adjusted = HammerAnvilHelper.getHitsRequired(anvil.blockID, recipe);
                 if (adjusted < this.hits) bonuses.put(new ItemStack(anvil).getDisplayName(), adjusted);

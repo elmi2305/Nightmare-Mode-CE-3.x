@@ -121,7 +121,7 @@ public class ItemInWorldManagerMixin {
                 || block == BTWBlocks.burningOven || block == BTWBlocks.idleLooseOven
                 || block == BTWBlocks.burningLooseOven || block == BTWBlocks.infernalEnchanter
                 || block == NMBlocks.netherWorkbench || block == NMBlocks.obsidianMillstone
-                || block == NMBlocks.cistern || block == NMBlocks.disenchantmentTable) return true;
+                || block instanceof com.itlesports.nightmaremode.block.blocks.CisternBlock || block == NMBlocks.alchemicalColumn || block == NMBlocks.disenchantmentTable) return true;
         String name = block.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
         return name.contains("workbench") || name.contains("craftingtable")
                 || name.contains("cauldron") || name.contains("crucible")

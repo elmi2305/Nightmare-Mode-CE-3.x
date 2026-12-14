@@ -21,17 +21,22 @@ public final class WaterVesselInfusionRecipe implements IRecipe {
     @Override public ItemStack getCraftingResult(InventoryCrafting inventory) {
         ItemStack bottle = null;
         List<?> effects = null;
+        ItemStack source = null;
         for (int slot = 0; slot < inventory.getSizeInventory(); slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack == null) continue;
             if (stack.getItem() == this.vessel && bottle == null && this.vessel.canInfuse(stack)) {
                 bottle = stack;
             } else if (stack.getItem() == Item.potion && effects == null) {
+                source = stack;
                 effects = Item.potion.getEffects(stack);
                 if (effects == null || effects.isEmpty()) return null;
             } else return null;
         }
-        return bottle != null && effects != null ? this.vessel.infuse(bottle, effects) : null;
+        if (bottle == null || effects == null) return null;
+        ItemStack result = this.vessel.infuse(bottle, effects);
+        com.itlesports.nightmaremode.expansion.ExpeditionInfusions.transfer(source, result);
+        return result;
     }
 
     @Override public ItemStack[] getSecondaryOutput(IInventory inventory) {

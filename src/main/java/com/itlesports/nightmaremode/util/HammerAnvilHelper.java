@@ -39,6 +39,13 @@ public abstract class HammerAnvilHelper {
         } else if (NMBlocks.netherrackAnvil != null && anvilID == NMBlocks.netherrackAnvil.blockID) {
             if (itemID == NMItems.coresteelIngot.itemID) hits = 5;
             else if (itemID == NMItems.deadzoneAlloyIngot.itemID) hits = 12;
+        } else if (NMBlocks.coresteelAnvil != null && anvilID == NMBlocks.coresteelAnvil.blockID) {
+            if (itemID == NMItems.coresteelIngot.itemID || itemID == NMItems.tungstenIngot.itemID
+                    || itemID == NMItems.reinforcedIronIngot.itemID) hits = Math.max(1, base / 2);
+        } else if (NMBlocks.platinumAnvil != null && anvilID == NMBlocks.platinumAnvil.blockID) {
+            if (itemID == NMItems.platinumIngot.itemID || itemID == NMItems.diamondBearingRock.itemID
+                    || itemID == NMItems.deadzoneAlloyIngot.itemID || itemID == NMItems.phaseSteelIngot.itemID
+                    || itemID == BTWItems.soulforgedSteelIngot.itemID) hits = Math.max(1, base / 2);
         } else if (anvilID == Block.anvil.blockID) {
             if (itemID == NMItems.deadzoneAlloyIngot.itemID) hits = 6;
             else if (itemID == NMItems.phaseSteelIngot.itemID) hits = 2;
@@ -51,7 +58,9 @@ public abstract class HammerAnvilHelper {
                 || NMBlocks.ironAnvil != null && id == NMBlocks.ironAnvil.blockID
                 || NMBlocks.lithiumAnvil != null && id == NMBlocks.lithiumAnvil.blockID
                 || NMBlocks.diamondAnvil != null && id == NMBlocks.diamondAnvil.blockID
-                || NMBlocks.netherrackAnvil != null && id == NMBlocks.netherrackAnvil.blockID;
+                || NMBlocks.netherrackAnvil != null && id == NMBlocks.netherrackAnvil.blockID
+                || NMBlocks.coresteelAnvil != null && id == NMBlocks.coresteelAnvil.blockID
+                || NMBlocks.platinumAnvil != null && id == NMBlocks.platinumAnvil.blockID;
     }
 
     public static boolean isPristine(World world, int x, int y, int z) {

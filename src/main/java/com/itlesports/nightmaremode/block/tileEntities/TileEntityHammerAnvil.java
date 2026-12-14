@@ -83,7 +83,8 @@ public class TileEntityHammerAnvil extends TileEntity implements ISidedInventory
             return false;
         }
 
-        int hits = this.getHitsRequired(recipe);
+        int hits = com.itlesports.nightmaremode.expansion.HammerWork.swings(
+                this.getHitsRequired(recipe), player.inventory.mainInventory[hammerSlot]);
         if (!this.canSpendHits(hits)) {
             if (!this.isWaitingToBreak()) {
                 this.sendStatus(player, "The anvil is too worn for this recipe.");
@@ -261,13 +262,20 @@ public class TileEntityHammerAnvil extends TileEntity implements ISidedInventory
 
     private int findUsableHammerSlot(EntityPlayer player, HammerRecipe recipe) {
         InventoryPlayer inventory = player.inventory;
+        int selected = -1, best = 0;
         for (int i = 0; i < inventory.mainInventory.length; ++i) {
             ItemStack stack = inventory.mainInventory[i];
-            if (stack != null && stack.getItem() instanceof ItemHammer && recipe.canPlayerUseHammer(stack, player)) {
-                return i;
+            if (stack != null && stack.getItem() instanceof ItemHammer
+                    && com.itlesports.nightmaremode.util.NMInventoryLocks.isMainInventorySlotUnlocked(player, i)
+                    && recipe.canPlayerUseHammer(stack, player)) {
+                int strength = com.itlesports.nightmaremode.expansion.HammerWork.strength(stack);
+                if (strength > best) {
+                    selected = i;
+                    best = strength;
+                }
             }
         }
-        return -1;
+        return selected;
     }
 
     private void sendStatus(EntityPlayer player, String message) {

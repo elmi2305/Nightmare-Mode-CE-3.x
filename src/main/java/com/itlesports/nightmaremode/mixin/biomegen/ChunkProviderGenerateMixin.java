@@ -35,6 +35,7 @@ public class ChunkProviderGenerateMixin {
     @Unique private final MapGenOceanDesertTemple oceanDesertTempleGenerator = new MapGenOceanDesertTemple();
     @Unique private final MapGenSkyZiggurath skyZiggurathGenerator = new MapGenSkyZiggurath();
     @Shadow private World worldObj;
+    @Shadow private BiomeGenBase[] biomesForGeneration;
     @Shadow private Random structureRand;
 
     @Inject(method = "initializeNoiseField", at = @At("RETURN"))
@@ -85,6 +86,8 @@ public class ChunkProviderGenerateMixin {
     private void eraseVanillaOuterCaves(int chunkX, int chunkZ, CallbackInfoReturnable<Chunk> cir,
                                         short[] blockIDs, byte[] metadata) {
         overwriteOuterTerrain(chunkX, chunkZ, blockIDs, metadata, true);
+        JourneyBiomeGeneration.expeditionTerrain(this.worldObj, chunkX, chunkZ, blockIDs, metadata,
+                this.biomesForGeneration);
     }
 
     @Inject(method = "populate", at = @At("HEAD"), cancellable = true)

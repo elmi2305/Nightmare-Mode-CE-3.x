@@ -62,7 +62,7 @@ public final class BlockJourneyFlower extends BlockFlower {
                     && this.canGrowWild(world, x, y, z);
         }
         boolean clear = world.isAirBlock(x, y, z)
-                || (this.flower == JourneyFlower.SNOW_FLOWER || this.flower == JourneyFlower.FROST_FLOWER)
+                || (this.flower == JourneyFlower.SNOW_FLOWER || this.flower == JourneyFlower.FROST_FLOWER || this.flower == JourneyFlower.RIME_BELL)
                 && world.getBlockId(x, y, z) == Block.snow.blockID && world.getBlockMetadata(x, y, z) == 0;
         return clear && this.canGrowWild(world, x, y, z);
     }
@@ -89,6 +89,7 @@ public final class BlockJourneyFlower extends BlockFlower {
                     || soil == Block.grass.blockID || soil == Block.dirt.blockID;
             case SUN_GRASS -> soil == Block.sand.blockID || soil == Block.sandStone.blockID;
             case CLIFF_MOSS -> soil == Block.stone.blockID;
+            case MAGMA_BLOSSOM, RIME_BELL -> false; // Only matching expedition biome substrates, handled above.
             case DEEP_KELP -> (soil == Block.stone.blockID || soil == Block.gravel.blockID || soil == Block.sand.blockID)
                     && world.getBlockMaterial(x, y + 1, z) == Material.water;
             case FROST_FLOWER -> soil == Block.snow.blockID || soil == Block.blockSnow.blockID || soil == Block.ice.blockID

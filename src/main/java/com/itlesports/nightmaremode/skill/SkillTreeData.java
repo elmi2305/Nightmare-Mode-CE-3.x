@@ -89,6 +89,11 @@ public class SkillTreeData {
     public float xpGainBonus;
     public float brewingSpeedBonus;
     public float foodSpoilageRateMultiplier = 1.0F;
+    public int hydrationReduction;
+    public int thermalReduction;
+    // survival counters are not rewards; rebuilding skills must preserve them
+    public int thirstProgress;
+    public int dehydrationTicks;
     public float villagerProfessionChangeChance = 0.40F;
 
     public int clayCookTimeReductionTicks;
@@ -185,6 +190,8 @@ public class SkillTreeData {
         this.xpGainBonus = defaults.xpGainBonus;
         this.brewingSpeedBonus = defaults.brewingSpeedBonus;
         this.foodSpoilageRateMultiplier = defaults.foodSpoilageRateMultiplier;
+        this.hydrationReduction = defaults.hydrationReduction;
+        this.thermalReduction = defaults.thermalReduction;
         this.villagerProfessionChangeChance = defaults.villagerProfessionChangeChance;
         this.clayCookTimeReductionTicks = defaults.clayCookTimeReductionTicks;
         this.diamondHarvestProgress = defaults.diamondHarvestProgress;
@@ -208,6 +215,12 @@ public class SkillTreeData {
         this.canUseBrewingStand = defaults.canUseBrewingStand;
         this.canMineCrystals = defaults.canMineCrystals;
         this.canMineNetherrack = defaults.canMineNetherrack;
+    }
+
+    void readHydration(NBTTagCompound tag) {
+        this.hydrationReduction = Math.max(0, Math.min(30, tag.getInteger("HydrationReduction")));
+        this.thirstProgress = Math.max(0, Math.min(9999, tag.getInteger("ThirstProgress")));
+        this.dehydrationTicks = Math.max(0, Math.min(119, tag.getInteger("DehydrationTicks")));
     }
 
     public static SkillTreeData readFromNBT(NBTTagCompound tag) {
@@ -297,6 +310,8 @@ public class SkillTreeData {
         data.xpGainBonus = tag.getFloat("XpGainBonus");
         data.brewingSpeedBonus = tag.getFloat("BrewingSpeedBonus");
         data.foodSpoilageRateMultiplier = tag.hasKey("FoodSpoilageRateMultiplier") ? tag.getFloat("FoodSpoilageRateMultiplier") : 1.0F;
+        data.readHydration(tag);
+        data.thermalReduction = Math.max(0, Math.min(40, tag.getInteger("ThermalReduction")));
         data.villagerProfessionChangeChance = tag.hasKey("VillagerProfessionChangeChance") ? tag.getFloat("VillagerProfessionChangeChance") : 0.40F;
         data.clayCookTimeReductionTicks = tag.getInteger("ClayCookTimeReductionTicks");
         data.diamondHarvestProgress = tag.getInteger("DiamondHarvestProgress");
@@ -417,6 +432,10 @@ public class SkillTreeData {
         tag.setFloat("XpGainBonus", data.xpGainBonus);
         tag.setFloat("BrewingSpeedBonus", data.brewingSpeedBonus);
         tag.setFloat("FoodSpoilageRateMultiplier", data.foodSpoilageRateMultiplier);
+        tag.setInteger("HydrationReduction", data.hydrationReduction);
+        tag.setInteger("ThermalReduction", data.thermalReduction);
+        tag.setInteger("ThirstProgress", data.thirstProgress);
+        tag.setInteger("DehydrationTicks", data.dehydrationTicks);
         tag.setFloat("VillagerProfessionChangeChance", data.villagerProfessionChangeChance);
         tag.setInteger("ClayCookTimeReductionTicks", data.clayCookTimeReductionTicks);
         tag.setInteger("DiamondHarvestProgress", data.diamondHarvestProgress);

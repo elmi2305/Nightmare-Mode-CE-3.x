@@ -15,7 +15,9 @@ public final class FortressLoot {
                 new WeightedRandomChestContent(NMItems.tungstenNugget.itemID, 0, 1, 3, 1),
                 new WeightedRandomChestContent(NMItems.tungstenChunk.itemID, 0, 2, 5, 5),
                 new WeightedRandomChestContent(NMItems.tungstenDust.itemID, 0, 2, 4, 4),
-                new WeightedRandomChestContent(BTWItems.diamondPile.itemID, 0, 1, 1, 1)
+                new WeightedRandomChestContent(BTWItems.diamondPile.itemID, 0, 1, 1, 1),
+                new WeightedRandomChestContent(NMItems.cinderStalkSeeds.itemID, 0, 1, 3, 4),
+                new WeightedRandomChestContent(NMItems.soulBulbSeeds.itemID, 0, 1, 2, 3)
         });
     }
 

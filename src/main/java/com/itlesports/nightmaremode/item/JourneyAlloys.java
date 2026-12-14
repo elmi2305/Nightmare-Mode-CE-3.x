@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public enum JourneyAlloys {
+    COBALT("Cobalt", 2648, 3606, 0, () -> ingot(NMItems.cobaltIngot), () -> NMItems.cobaltPlate,
+            () -> NMSkillNodes.BRING_COBALT_PLATE_8, ToolTier.DIAMOND, 4200, 1.22F, 5.5F, 12),
     PLATINUM("Platinum", 4070, 3902, 0, () -> ingot(NMItems.platinumIngot), () -> NMItems.platinumIngot,
             () -> NMSkillNodes.BRING_PLATINUM_INGOT_4, ToolTier.DIAMOND, 1350, 0.92F, 5.0F, 16),
     NICKEL("Nickel", 4071, 3908, 0, () -> ingot(NMItems.nickelIngot), () -> NMItems.nickelPlate,
@@ -74,6 +76,9 @@ public enum JourneyAlloys {
     BLOOD("BloodMetal", -1, 4004, Tool.PICKAXE.flag | Tool.AXE.flag | Tool.SHOVEL.flag | Tool.HOE.flag | Tool.SWORD.flag,
             () -> ingot(NMItems.bloodIngot), () -> NMItems.bloodIngot, () -> NMSkillNodes.BRING_BLOOD_INGOT_16,
             ToolTier.DIAMOND, 18500, 1.0F, 6.5F, 14),
+    // graphite already has a reversible storage block (2488), registered separately with industrial chemistry.
+    GRAPHITE("Graphite", -1, 3615, 0, () -> ingot(NMItems.graphite), null,
+            () -> NMSkillNodes.BRING_BREW_POWDER_8, ToolTier.IRON, 1150, 1.65F, 4.0F, 4),
     GRAVITITE("Gravitite", 4087, 4010, 0, () -> lateIngot(ItemLateGameMaterial.GRAVITITE_INGOT), null,
             () -> NMSkillNodes.BRING_GRAVITITE_INGOT_8, ToolTier.SOULFORGE, 30000, 1.65F, 5.75F, 18),
     SOLAR_QUARTZ("SolarQuartz", 4088, 4016, 0, () -> lateIngot(ItemLateGameMaterial.SOLAR_QUARTZ_INGOT), null,
@@ -82,6 +87,8 @@ public enum JourneyAlloys {
             () -> NMSkillNodes.BRING_ABYSS_INGOT_8, ToolTier.SOULFORGE, 46000, 0.86F, 8.0F, 12),
     CRYOLITE("Cryolite", 4090, 4028, 0, () -> lateIngot(ItemLateGameMaterial.CRYOLITE_INGOT), null,
             () -> NMSkillNodes.BRING_CRYOLITE_INGOT_8, ToolTier.SOULFORGE, 22000, 1.42F, 7.0F, 22),
+    TEMPERSTEEL("Tempersteel", 2636, 3657, 0, () -> ingot(NMItems.tempersteelIngot), null,
+            () -> NMSkillNodes.BRING_TEMPERSTEEL_INGOT_4, ToolTier.DIAMOND, 12000, 1.04F, 5.75F, 12),
     AETHER("Aether", 4091, 4034, 0, () -> ingot(NMItems.aetherIngot), () -> NMItems.aetherIngot,
             () -> NMSkillNodes.BRING_AETHER_INGOT_8, ToolTier.SOULFORGE, 34000, 1.38F, 7.5F, 25);
 
@@ -136,14 +143,17 @@ public enum JourneyAlloys {
         for (JourneyAlloys alloy : values()) {
             if (alloy.firstToolId >= 0) alloy.registerTools();
         }
+        COBALT.registerArmor(3640, Perk.MAGNETIC_DRAW, 3500, new int[]{3, 7, 5, 2}, new int[]{2, 5, 4, 2});
         PLATINUM.registerArmor(4040, Perk.DEEP_MINING, 1700, new int[]{3, 7, 5, 2}, new int[]{1, 4, 3, 1});
         NICKEL.registerArmor(4044, Perk.LIGHT_LANDING, 1500, new int[]{2, 5}, new int[]{2, 5},
                 NMItems.nickelWorkLeggings, NMItems.nickelWorkBoots);
         REFINED_DIAMOND.registerArmor(4046, Perk.MELEE_GUARD, 18000, new int[]{3, 8, 6, 3}, new int[]{4, 9, 7, 3});
+        GRAPHITE.registerArmor(3621, Perk.SCOUT, 1200, new int[]{1, 4, 3, 1}, new int[]{0, 1, 1, 0});
         GRAVITITE.registerArmor(4050, Perk.LOW_GRAVITY, 30000, new int[]{3, 7, 6, 3}, new int[]{2, 4, 3, 2});
         SOLAR_QUARTZ.registerArmor(4054, Perk.HEAT_SHIELD, 32000, new int[]{3, 9, 6, 3}, new int[]{4, 8, 6, 4});
         ABYSS.registerArmor(4058, Perk.MAGIC_GUARD, 46000, new int[]{4, 9, 7, 3}, new int[]{6, 10, 8, 5});
         CRYOLITE.registerArmor(4062, Perk.PROJECTILE_GUARD, 22000, new int[]{3, 8, 6, 3}, new int[]{3, 6, 4, 2});
+        TEMPERSTEEL.registerArmor(3663, Perk.THERMAL_STABILIZATION, 14000, new int[]{2, 6, 5, 2}, new int[]{2, 5, 3, 2});
         AETHER.registerArmor(4066, Perk.BLAST_GUARD, 34000, new int[]{3, 8, 6, 3}, new int[]{2, 5, 4, 2});
     }
 
@@ -192,7 +202,7 @@ public enum JourneyAlloys {
 
     private Item finishEquipment(Item item, String suffix, CreativeTabs tab) {
         String name = this.texturePrefix + suffix;
-        REPAIR_MATERIALS.put(item, this.headMaterial());
+        REPAIR_MATERIALS.put(item, item instanceof ItemAlloyArmor ? this.armorMaterial() : this.headMaterial());
         return item.setTextureName("nightmare:" + name).setUnlocalizedName(name).setCreativeTab(tab);
     }
 
@@ -205,10 +215,40 @@ public enum JourneyAlloys {
         return required != null && material != null && required.isItemEqual(material);
     }
 
+    public boolean wornBy(EntityLivingBase wearer) {
+        if (wearer == null || this.armor == null) return false;
+        for (int i = 0; i < this.armor.length; i++) {
+            ItemStack stack = wearer.getCurrentItemOrArmor(4 - i);
+            if (!ArmorSetHelper.isIntact(stack) || stack.getItem() != this.armor[i]) return false;
+        }
+        return true;
+    }
+
+    public boolean ownsEquipment(ItemStack stack) {
+        if (stack == null) return false;
+        if (ownsTool(stack)) return true;
+        if (armor != null) {
+            for (Item piece : armor) if (piece == stack.getItem()) return true;
+        }
+        return false;
+    }
+
+    public boolean ownsTool(ItemStack stack) {
+        return stack != null && this.tools.containsValue(stack.getItem());
+    }
+
+    private ItemStack armorMaterial() {
+        return this == GRAPHITE ? new ItemStack(NMItems.graphiteFiber) : this.headMaterial();
+    }
+
     private static Perk fullSetPerk(EntityLivingBase wearer) {
         ItemStack head = wearer.getCurrentItemOrArmor(4);
         JourneyAlloys alloy = head == null ? null : ARMOR_SETS.get(head.getItem());
         return alloy != null && ArmorSetHelper.getPieceCount(wearer, alloy.armor) == 4 ? alloy.perk : null;
+    }
+
+    public static boolean hasMagneticDraw(EntityLivingBase wearer) {
+        return fullSetPerk(wearer) == Perk.MAGNETIC_DRAW;
     }
 
     public static float miningMultiplier(EntityLivingBase wearer) {
@@ -219,6 +259,7 @@ public enum JourneyAlloys {
         Perk perk = fullSetPerk(wearer);
         if (perk == null) return 1.0F;
         return switch (perk) {
+            case MAGNETIC_DRAW -> 1.0F;
             case LIGHT_LANDING -> source == DamageSource.fall ? 0.85F : 1.0F;
             case MELEE_GUARD -> source.getEntity() instanceof EntityLivingBase
                     && source.getEntity() == source.getSourceOfDamage() && !source.isMagicDamage()
@@ -228,12 +269,26 @@ public enum JourneyAlloys {
             case MAGIC_GUARD -> source.isMagicDamage() ? 0.75F : 1.0F;
             case PROJECTILE_GUARD -> source.isProjectile() || source.getSourceOfDamage() instanceof EntityFireball
                     ? 0.75F : 1.0F;
+            case SCOUT -> 1.0F;
             case BLAST_GUARD -> source.isExplosion() ? 0.75F : 1.0F;
-            case DEEP_MINING -> 1.0F;
+            case DEEP_MINING, THERMAL_STABILIZATION -> 1.0F;
         };
     }
 
     public static void addRecipes() {
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.tempersteelIngot, 2), new ItemStack[]{
+                new ItemStack(NMItems.rawVulcanite), new ItemStack(NMItems.rawBorealite),
+                new ItemStack(NMItems.tungstenIngot), new ItemStack(NMItems.denseNetherrackCore)});
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.vulcaniteIngot), new ItemStack[]{
+                new ItemStack(NMItems.rawVulcanite), new ItemStack(NMItems.quartzDust)});
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.borealiteIngot), new ItemStack[]{
+                new ItemStack(NMItems.rawBorealite), new ItemStack(NMItems.quartzDust)});
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.tempersteelIngot, 2), new ItemStack[]{
+                new ItemStack(NMItems.vulcaniteIngot), new ItemStack(NMItems.borealiteIngot),
+                new ItemStack(NMItems.tungstenIngot), new ItemStack(NMItems.denseNetherrackCore)});
+        RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.tempersteelIngot, 3), new ItemStack[]{
+                new ItemStack(NMItems.vulcaniteIngot), new ItemStack(NMItems.borealiteIngot),
+                new ItemStack(NMItems.tungstenIngot), new ItemStack(NMItems.tempersteelFlux)});
         for (JourneyAlloys alloy : values()) {
             alloy.addStorageRecipes();
             alloy.addEquipmentRecipes();
@@ -259,7 +314,7 @@ public enum JourneyAlloys {
         }
         for (int i = 0; i < this.newArmorPieces; i++) {
             ArmorPiece piece = ArmorPiece.values()[i];
-            Object[] pattern = {piece.row1, piece.row2, piece.row3, 'M', head};
+            Object[] pattern = {piece.row1, piece.row2, piece.row3, 'M', this.armorMaterial()};
             this.addEquipmentRecipe(this.armor[i], pattern, required);
         }
     }
@@ -339,6 +394,9 @@ public enum JourneyAlloys {
     }
 
     private enum Perk {
+        THERMAL_STABILIZATION,
+        MAGNETIC_DRAW,
+        SCOUT,
         DEEP_MINING, LIGHT_LANDING, MELEE_GUARD, LOW_GRAVITY, HEAT_SHIELD, MAGIC_GUARD, PROJECTILE_GUARD, BLAST_GUARD
     }
 }

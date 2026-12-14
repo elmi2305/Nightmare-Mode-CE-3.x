@@ -27,6 +27,12 @@ import static com.itlesports.nightmaremode.util.NMFields.POSTWITHER;
 
 @Mixin(World.class)
 public abstract class WorldMixin implements WorldSkillExt {
+    @Inject(method = "getModifiedPlayerTargetingDistance", at = @At("RETURN"), cancellable = true, remap = false)
+    private void softenScoutFootsteps(EntityPlayer player, double distance, CallbackInfoReturnable<Double> cir) {
+        if (cir.getReturnValue() > 0.0D && com.itlesports.nightmaremode.item.JourneyAlloys.GRAPHITE.wornBy(player)) {
+            cir.setReturnValue(cir.getReturnValue() * 0.75D);
+        }
+    }
 
     @Inject(method = "spawnEntityInWorld", at = @At("HEAD"), cancellable = true)
     private void destroyDroppedRecall(Entity entity, CallbackInfoReturnable<Boolean> cir) {

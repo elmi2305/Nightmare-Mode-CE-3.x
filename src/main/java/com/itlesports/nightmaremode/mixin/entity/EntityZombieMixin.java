@@ -316,6 +316,7 @@ public abstract class EntityZombieMixin extends EntityMob implements EntityZombi
 
     @Inject(method = "attackEntityAsMob", at = @At("HEAD"))
     private void manageEclipseAttack(Entity attackedEntity, CallbackInfoReturnable<Boolean> cir){
+        if ((Object) this instanceof com.itlesports.nightmaremode.entity.variants.EntityVoidShade) return;
         if(NMUtils.getIsMobEclipsed(this)
                 && (!((Object)this instanceof EntityShadowZombie) || NMUtils.getIsEclipse())){
             if(rand.nextInt(3) == 0 && attackedEntity instanceof EntityLivingBase){
@@ -619,6 +620,7 @@ public abstract class EntityZombieMixin extends EntityMob implements EntityZombi
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void manageEclipseChance(World world, CallbackInfo ci){
+        if ((Object) this instanceof com.itlesports.nightmaremode.entity.variants.EntityVoidShade) return;
         NMUtils.manageEclipseChance(this,12);
     }
 

@@ -176,6 +176,7 @@
     "blocks.HempCropBlockMixin",
     "blocks.HempCropBlockRootsMixin",
     "blocks.HopperTileEntityMixin",
+    "blocks.WorkshopFilterSlotMixin",
     "blocks.KilnBlockMixin",
     "blocks.LapisOreBlockMixin",
     "blocks.LavaIgnitionMixin",
@@ -318,6 +319,7 @@
     "interfaces.WorldInfoAccessor"
   ],
   "client": [
+    "EmiBoMMixin",
     "EmiBoMScreenMixin",
     "EmiBulkRecipeMixin",
     "EmiCraftingRecipeMixin",
@@ -336,6 +338,7 @@
     "blocks.OreBlockMixin",
     "entity.EntityPlayerSPMixin",
     "gui.BTWContainersMixin",
+    "render.AlloySawIconsMixin",
     "gui.CookingVesselGuiMixin",
     "gui.GuiAchievementScaryMixin",
     "gui.GuiBrewingStandMixin",

@@ -41,7 +41,9 @@ public class ComponentNetherDesertTemple extends ComponentScatteredFeature {
             new WeightedRandomChestContent(Item.skull.itemID, 0, 1, 1, 5),
             new WeightedRandomChestContent(BTWBlocks.aestheticVegetation.blockID, 2, 1, 3, 24), // blood sapling
             new WeightedRandomChestContent(BTWItems.soulUrn.itemID, 0, 1, 1, 2),
-            new WeightedRandomChestContent(Item.horseArmorGold.itemID, 0, 1, 1, 1)
+            new WeightedRandomChestContent(Item.horseArmorGold.itemID, 0, 1, 1, 1),
+            new WeightedRandomChestContent(NMItems.cinderStalkSeeds.itemID, 0, 1, 3, 8),
+            new WeightedRandomChestContent(NMItems.soulBulbSeeds.itemID, 0, 1, 2, 5)
         };
     private static final WeightedRandomChestContent[] lootedLootListArray = new WeightedRandomChestContent[]{
             new WeightedRandomChestContent(Item.bone.itemID, 0, 4, 6, 20),

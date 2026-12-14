@@ -143,7 +143,11 @@ public final class FishingPool {
             }
         }
         float fishChance = FishingGame.clamp((baited ? 0.72F : 0.55F) + abundance() * 0.07F, 0.5F, 0.96F);
-        if (hook.worldObj.rand.nextFloat() > fishChance) return spec(weighted(JUNK_CATCHES).item);
+        if (hook.worldObj.rand.nextFloat() > fishChance) {
+            // suppress only the water debris roll; never reroll, filter pearls or touch lava salvage
+            Item debris = weighted(JUNK_CATCHES).item;
+            return has("IfhyFishingSkimmer") ? null : spec(debris);
+        }
         FishingCatch[] fish = biomeCatches();
         int total = 0;
         for (FishingCatch entry : fish) if (!entry.rare) total += entry.weight;

@@ -25,6 +25,7 @@ public abstract class HammerRecipeList {
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.lithiumHammered), new ItemStack(NMItems.lithiumRaw)).setHitsRequired(2);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.crystalPolishedShard), new ItemStack(NMItems.crystalCleanShard, 1, Short.MAX_VALUE)).setHitsRequired(4);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.crackedDiamondBearingRock), new ItemStack(NMItems.diamondBearingRock)).setHitsRequired(8);
+        HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.cobaltPlate), new ItemStack(NMItems.cobaltIngot)).setHitsRequired(8);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.nickelPlate), new ItemStack(NMItems.nickelIngot)).setHitsRequired(4);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.carbonIronPlate), new ItemStack(NMItems.carbonIronIngot)).setHitsRequired(4);
         HammerCraftingManager.instance.addItemRecipe(new ItemStack(NMItems.reinforcedIronPlate), new ItemStack(NMItems.reinforcedIronIngot)).setHitsRequired(4);

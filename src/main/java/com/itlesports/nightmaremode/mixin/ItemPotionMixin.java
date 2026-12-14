@@ -17,6 +17,13 @@ public class ItemPotionMixin extends Item {
         super(par1);
     }
 
+    @Inject(method = "onEaten", at = @At("RETURN"))
+    private void finishExpeditionTonic(ItemStack stack, net.minecraft.src.World world, EntityPlayer player,
+                                       CallbackInfoReturnable<ItemStack> cir) {
+        if (!world.isRemote && stack != null && stack.hasTagCompound())
+            com.itlesports.nightmaremode.expansion.ExpeditionInfusions.sip(stack, player);
+    }
+
     @Inject(method = "getMaxItemUseDuration", at = @At("HEAD"),cancellable = true)
     private void makePotionsDrinkQuicker(ItemStack par1ItemStack, CallbackInfoReturnable<Integer> cir){
         cir.setReturnValue(20);

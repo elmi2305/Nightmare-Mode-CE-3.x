@@ -145,6 +145,7 @@ public final class ChunkPollutionManager {
     }
 
     public static void affectGearbox(World world, int x, int y, int z, GearBoxBlock gearbox) {
+        if (gearbox instanceof com.itlesports.nightmaremode.block.blocks.ReinforcedGearBoxBlock) return;
         float pollution = get(world, x, z);
         if (pollution >= BIOLOGICAL_DAMAGE && world.rand.nextInt(3) == 0) {
             world.spawnParticle("largesmoke", x + 0.5D, y + 0.8D, z + 0.5D, 0.0D, 0.03D, 0.0D);
@@ -169,10 +170,15 @@ public final class ChunkPollutionManager {
         if (block instanceof MillstoneBlock && tile instanceof MillstoneTileEntity millstone) {
             if (!millstone.isGrinding()) return "Pollution: idle";
             float amount = millstone.stackMilling != null && millstone.stackMilling.itemID == Block.netherrack.blockID ? 12.0F : 2.0F;
-            if (millstone instanceof ObsidianMillstoneTileEntity) amount *= 0.3F;
+            if (block instanceof com.itlesports.nightmaremode.block.blocks.AlloyMillstoneBlock alloy) amount *= alloy.pollutionFactor();
+            else if (millstone instanceof ObsidianMillstoneTileEntity) amount *= 0.3F;
             return String.format("Pollution: %.1f / second while milling", amount);
         }
+        if (block instanceof com.itlesports.nightmaremode.block.blocks.AlloyBloodSawBlock) return "Pollution: 0 / block | 0 / creature killed";
         if (block instanceof BlockBloodSaw) return "Pollution: 0 / block | 10 / creature killed";
+        if (block instanceof com.itlesports.nightmaremode.block.blocks.AlloySawBlock saw) {
+            return String.format("Pollution: %.0f / block | %.0f / creature killed", saw.tier.blockPollution, saw.tier.killPollution);
+        }
         if (block instanceof SawBlock) return "Pollution: 6 / block | 45 / creature killed";
         if (tile instanceof MinerDrillTileEntity drill) {
             float amount = switch (drill.getMachineTier()) { case 1 -> 90.0F; case 2 -> 55.0F; case 3 -> 25.0F; default -> 0.0F; };

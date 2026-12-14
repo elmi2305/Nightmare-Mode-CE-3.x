@@ -16,6 +16,8 @@ public class NMEntityMapper {
     public static void createModEntityMappings() {
         EntityList.addMapping(EntityFireCreeper.class, "NmFireCreeper", 2301, 0xF0C826, 0xFE0C04);
         EntityList.addMapping(EntityShadowZombie.class, "NmShadowZombie", 2302, 0x0, 0x0);
+        EntityList.addMapping(EntityKitStand.class, "NmArmorStand", 2373);
+        EntityList.addMapping(EntityVoidShade.class, "NmVoidShade", 2370, 0x201E30, 0xBE85FF);
         EntityList.addMapping(NightmareVillager.class, "NmVillager", 2303, 0x0, 0xFF0000);
         EntityList.addMapping(EntityBloodWither.class, "NmBloodWither", 2304);
         EntityList.addMapping(EntityFallingChicken.class, "NmFallingChicken", 2305);
@@ -69,11 +71,14 @@ public class NMEntityMapper {
         EntityList.addMapping(EntitySiegeFireball.class, "NmSiegeFireball", 2356);
         EntityList.addMapping(EntityEnderSilverfish.class, "NmEnderSilverfish", 2353, 0x17131F, 0x7846A8);
         EntityList.addMapping(EntityEnderSkeleton.class, "NmOuterEnderSkeleton", 2354, 0x17131F, 0x7846A8);
+        EntityList.addMapping(EntityEnderScuttler.class, "NmEnderScuttler", 2369, 0x241D36, 0xD2BD85);
         EntityList.addMapping(EntityWitherSkeletonOuter.class, "NmOuterWitherSkeleton", 2355, 0x202020, 0x555555);
         EntityList.addMapping(EntityInfernoSkeleton.class, "NmInfernoSkeleton", 2357, 0x5B1008, 0xFF5A00);
         EntityList.addMapping(EntityIceSkeletonOuter.class, "NmOuterIceSkeleton", 2358, 0xD7F7FF, 0x69B9E8);
         EntityList.addMapping(EntityMummyZombie.class, "NmMummyZombie", 2359, 0xCDBB82, 0x6D5535);
         EntityList.addMapping(EntityIceZombie.class, "NmIceZombie", 2360, 0xBCEBFF, 0x4E86A8);
+        EntityList.addMapping(EntityCinderSkeleton.class, "NmCinderSkeleton", 2371, 0x372633, 0xFF893C);
+        EntityList.addMapping(EntityFrostWalkerZombie.class, "NmFrostWalkerZombie", 2372, 0x485877, 0xA8F0F3);
         EntityList.addMapping(EntityIceGolem.class, "NmIceGolem", 2361, 0xD8F7FF, 0x6BAAC8);
         EntityList.addMapping(EntityAngelSquid.class, "NmAngelSquid", 2362, 0xF5F5F5, 0xD9C8FF);
         EntityList.addMapping(EntityAcidSquid.class, "NmAcidSquid", 2363, 0x5FFF36, 0x164C10);
@@ -103,6 +108,8 @@ public class NMEntityMapper {
         TileEntity.addMapping(TileEntityIronAnvil.class, "NmIronAnvil");
         TileEntity.addMapping(TileEntityLithiumAnvil.class, "NmLithiumAnvil");
         TileEntity.addMapping(TileEntityDiamondAnvil.class, "NmDiamondAnvil");
+        TileEntity.addMapping(com.itlesports.nightmaremode.block.blocks.AlloyAnvilBlock.Coresteel.class, "NmCoresteelAnvil");
+        TileEntity.addMapping(com.itlesports.nightmaremode.block.blocks.AlloyAnvilBlock.Platinum.class, "NmPlatinumAnvil");
         TileEntity.addMapping(TileEntityNetherrackAnvil.class, "NmNetherrackAnvil");
         TileEntity.addMapping(UnfiredNetherBrickTileEntity.class, "NmUnfiredNetherBrick");
         TileEntity.addMapping(DryingGrassTileEntity.class, "NmDryingGrass");
@@ -119,5 +126,12 @@ public class NMEntityMapper {
         TileEntity.addMapping(EnderAssemblerTileEntity.class, "NmEnderAssembler");
         TileEntity.addMapping(VoidExtractorTileEntity.class, "NmVoidExtractor");
         TileEntity.addMapping(CrystalTorchTileEntity.class, "NmCrystalTorch");
+        TileEntity.addMapping(BatchGovernorTileEntity.class, "NmBatchGovernor");
+        TileEntity.addMapping(ExpeditionAirPumpTileEntity.class, "NmExpeditionAirPump");
+        TileEntity.addMapping(SolarCabinetTileEntity.class, "NmSolarCabinet");
+
+        TileEntity.addMapping(AlloyForgeTileEntity.class, "NmAlloyForge");
+        TileEntity.addMapping(EventCondenserTileEntity.class, "NmEventCondenser");
+        TileEntity.addMapping(AlchemicalColumnTileEntity.class, "NmAlchemicalColumn");
     }
 }

@@ -329,6 +329,7 @@ public final class RecipeIndexExporter {
         reflect(details, recipe, "requiredFluid", "required_fluid");
         reflect(details, recipe, "resultingFluid", "resulting_fluid");
         reflect(details, recipe, "consumesFluid", "consumes_fluid");
+        if (recipe instanceof EmiCompoundRecipe) reflect(details, recipe, "consumedBath", "consumed_bath");
         reflect(details, recipe, "requiredHeat", "heat");
         reflect(details, recipe, "requiredStir", "stirs");
         reflect(details, recipe, "stoked", "stoked");

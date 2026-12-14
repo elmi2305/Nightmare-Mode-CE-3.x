@@ -5,6 +5,7 @@ import btw.item.BTWItems;
 import btw.block.BTWBlocks;
 import btw.block.blocks.AestheticOpaqueBlock;
 import btw.block.blocks.AestheticVegetationBlock;
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.block.NMBlocks;
 import com.itlesports.nightmaremode.item.items.ItemLateGameMaterial;
@@ -23,6 +24,10 @@ public final class NMFireproofItems {
         if (stack.getItem() instanceof com.itlesports.nightmaremode.item.items.ItemWaterVessel vessel) {
             return vessel.isFireproof();
         }
+        JourneyAlloys tempersteel = JourneyAlloys.TEMPERSTEEL;
+        if (stack.itemID == tempersteel.storageId || stack.getItem() == NMItems.tempersteelFlux
+                || stack.getItem() == NMItems.tempersteelIngot || stack.getItem() == NMItems.tempersteelHammer
+                || tempersteel.ownsEquipment(stack)) return true;
         return isIndestructible(stack) || stack != null
                 && (stack.itemID == BTWItems.creeperOysters.itemID || stack.itemID == Item.magmaCream.itemID
                     || stack.itemID == Block.netherrack.blockID || stack.getItem() == BTWItems.netherSludge

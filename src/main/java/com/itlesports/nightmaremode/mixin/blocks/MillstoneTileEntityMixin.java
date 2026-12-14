@@ -7,6 +7,7 @@ import com.itlesports.nightmaremode.block.tileEntities.ObsidianMillstoneTileEnti
 import net.minecraft.src.Block;
 import btw.crafting.manager.MillStoneCraftingManager;
 import com.itlesports.nightmaremode.skill.SkillLockedBulkCrafting;
+import com.itlesports.nightmaremode.util.BatchDrive;
 import com.itlesports.nightmaremode.util.MachineSpeedBonuses;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.Potion;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -31,8 +33,15 @@ public abstract class MillstoneTileEntityMixin extends TileEntity {
         if (this.worldObj == null || this.worldObj.isRemote || !self.isGrinding() || this.worldObj.getTotalWorldTime() % 20L != 0L) return;
         ItemStack input = self.stackMilling;
         float amount = input != null && input.itemID == Block.netherrack.blockID ? 12.0F : 2.0F;
-        if (self instanceof ObsidianMillstoneTileEntity) amount *= 0.3F;
-        ChunkPollutionManager.pollute(this.worldObj, this.xCoord, this.yCoord, this.zCoord, amount);
+        Block block = this.getBlockType();
+        if (block instanceof com.itlesports.nightmaremode.block.blocks.AlloyMillstoneBlock alloy) amount *= alloy.pollutionFactor();
+        else if (self instanceof ObsidianMillstoneTileEntity) amount *= 0.3F;
+        if (amount > 0.0F) ChunkPollutionManager.pollute(this.worldObj, this.xCoord, this.yCoord, this.zCoord, amount);
+    }
+
+    @Inject(method = "grindContents", at = @At("RETURN"), remap = false)
+    private void countMilledBatch(MillstoneBlock block, CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValue()) BatchDrive.completed(this.worldObj, this.xCoord, this.yCoord, this.zCoord);
     }
 
 
@@ -49,7 +58,10 @@ public abstract class MillstoneTileEntityMixin extends TileEntity {
     @Unique
     private int millstoneProcessingTicks(int constant) {
         float bonus = MachineSpeedBonuses.get(this);
-        int baseTicks = constant * ((Object)this instanceof ObsidianMillstoneTileEntity ? 4 : 8);
+        Block block = this.worldObj == null ? null : this.getBlockType();
+        int baseTicks = block instanceof com.itlesports.nightmaremode.block.blocks.AlloyMillstoneBlock alloy
+                ? alloy.baseTicks()
+                : constant * ((Object)this instanceof ObsidianMillstoneTileEntity ? 4 : 8);
         return Math.max(1, Math.round(baseTicks / (1.0F + com.itlesports.nightmaremode.util.EasyBalance.processingBonus(bonus))));
     }
 

@@ -25,12 +25,15 @@ public class EntityShadowZombie extends EntityZombie {
         this.tasks.removeAllTasksOfClass(ZombieSecondaryAttackBehavior.class);
         this.targetTasks.removeAllTasksOfClass(EntityAILunge.class);
 
-        this.targetTasks.addTask(2, new EntityAIShadowTeleport(this, false, false));
-
-        NMUtils.manageEclipseChance(this,2);
+        if (usesShadowAbilities()) {
+            this.targetTasks.addTask(2, new EntityAIShadowTeleport(this, false, false));
+            NMUtils.manageEclipseChance(this,2);
+        }
 
     }
 
+
+    protected boolean usesShadowAbilities() { return true; }
 
     @Override
     protected float getSoundPitch() {
@@ -40,6 +43,7 @@ public class EntityShadowZombie extends EntityZombie {
 
     @Override
     public boolean attackEntityFrom(DamageSource par1DamageSource, float par2) {
+        if (!usesShadowAbilities()) return super.attackEntityFrom(par1DamageSource, par2);
         if (this.worldObj.getDifficultyParameter(DifficultyParam.CanCreepersBreachWalls.class) && par1DamageSource.isExplosion()) {
             par2 /= 2.0f;
         }
@@ -126,7 +130,7 @@ public class EntityShadowZombie extends EntityZombie {
     }
 
     public void onLivingUpdate() {
-        if(!this.worldObj.isRemote && this.posY > 50 && this.ticksExisted % 200 == 199 && !this.hasAttackTarget()){
+        if(usesShadowAbilities() && !this.worldObj.isRemote && this.posY > 50 && this.ticksExisted % 200 == 199 && !this.hasAttackTarget()){
             this.explore();
         }
         super.onLivingUpdate();
@@ -247,7 +251,7 @@ public class EntityShadowZombie extends EntityZombie {
 
     @Override
     public boolean attackEntityAsMob(Entity attackedEntity) {
-        if(NMUtils.getIsEclipse() && attackedEntity instanceof EntityPlayer){
+        if(usesShadowAbilities() && NMUtils.getIsEclipse() && attackedEntity instanceof EntityPlayer){
             ((EntityPlayer)attackedEntity).addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 60, 1));
             ((EntityPlayer)attackedEntity).addPotionEffect(new PotionEffect(Potion.weakness.id, 60, 0));
             ((EntityPlayer)attackedEntity).addPotionEffect(new PotionEffect(Potion.blindness.id, 60, 0));

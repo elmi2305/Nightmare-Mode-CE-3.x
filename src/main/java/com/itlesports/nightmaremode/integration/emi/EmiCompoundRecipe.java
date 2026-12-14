@@ -1,9 +1,7 @@
 package com.itlesports.nightmaremode.integration.emi;
 
-import com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.CompoundBrewingRecipe;
-import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import com.itlesports.nightmaremode.skill.SkillNode;
 import emi.dev.emi.emi.api.EmiApi;
@@ -36,6 +34,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
     private final Integer requiredHeat;
     private final Integer requiredStir;
     private final Boolean consumesFluid;
+    private final String consumedBath;
 
     public EmiCompoundRecipe(CisternCompoundRecipe recipe) {
         this.brewing = null;
@@ -45,15 +44,23 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         this.duration = recipe.getDuration();
         this.requiredHeat = recipe.getRequiredHeat();
         this.requiredStir = recipe.getRequiredStir();
-        this.consumesFluid = true;
-        if (this.requiredFluid == CisternTileEntity.FLUID_WATER) this.inputs.add(EmiStack.of(Item.bucketWater));
-        if (this.requiredFluid == CisternTileEntity.FLUID_LAVA) this.inputs.add(EmiStack.of(NMItems.tungstenLavaBucket));
+        this.consumesFluid = recipe.requiredBath().isEmpty();
+        this.consumedBath = recipe.requiredBath().isEmpty() ? null : recipe.requiredBath();
+        if (!recipe.requiredBath().isEmpty()) {
+            this.inputs.add(new EmiCompoundStack(recipe.requiredBath(), CisternCompoundRecipe.BATCH_UNITS));
+        }
+        EmiStack fluid = EmiCompoundStack.basicFluid(this.requiredFluid);
+        if (!fluid.isEmpty()) this.inputs.add(fluid);
         for (ItemStack input : recipe.getInputs()) this.inputs.add(EmiStack.of(input, input.stackSize));
         this.outputs = new ArrayList<>();
         if (recipe.producesCompound()) {
             this.outputs.add(new EmiCompoundStack(recipe.compound(), CisternCompoundRecipe.BATCH_UNITS));
         } else {
             for (ItemStack output : recipe.getOutputs()) this.outputs.add(EmiStack.of(output, output.stackSize));
+            for (var roll : recipe.getRandomOutputs()) {
+                ItemStack output = roll.getStack();
+                this.outputs.add(EmiStack.of(output, output.stackSize).setChance(roll.getChance()));
+            }
         }
         this.requiredSkills = SkillLockedCrafting.getRequiredSkills(recipe);
     }
@@ -67,6 +74,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         this.requiredHeat = null;
         this.requiredStir = null;
         this.consumesFluid = null;
+        this.consumedBath = null;
         this.inputs.add(new EmiCompoundStack(recipe.compound(), recipe.cost()));
         this.inputs.add(EmiStack.of(recipe.getIngredient()));
         if (recipe.modifier() != null) this.inputs.add(EmiStack.of(recipe.modifier()));
@@ -106,9 +114,9 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         for (int i = 0; i < this.inputs.size(); i++) widgets.addSlot(this.inputs.get(i), i % 4 * 18, i / 4 * 18 + 2);
         widgets.addFillingArrow(76, 2, 1600);
         for (int i = 0; i < this.outputs.size(); i++) {
-            widgets.addSlot(this.outputs.get(i), 104 + i * 18, 2).recipeContext(this);
+            widgets.addSlot(this.outputs.get(i), 104 + i % 2 * 18, 2 + i / 2 * 18).recipeContext(this);
         }
-        EmiCisternRecipe.addRequirementIcons(widgets, this.cisternRequirementY(), this.requiredFluid, -1,
+        EmiCisternRecipe.addRequirementIcons(widgets, this.cisternRequirementY(), EmiStack.EMPTY, this.requiredFluid, -1,
                 this.consumesFluid, this.requiredHeat, this.requiredStir, this.duration);
         EmiIconHelper.addSkillRequirements(widgets, this.cisternRequirementY() + 20, this.getDisplayWidth(), this.requiredSkills);
     }

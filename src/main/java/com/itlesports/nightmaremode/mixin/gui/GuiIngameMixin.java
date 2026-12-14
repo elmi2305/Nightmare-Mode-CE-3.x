@@ -58,6 +58,7 @@ public abstract class GuiIngameMixin extends Gui {
 
     @Unique private final static ResourceLocation vignette = new ResourceLocation("nightmare:textures/effects/nmVignette.png");
     @Unique private final static ResourceLocation crack = new ResourceLocation("nightmare:textures/effects/stare.png");
+    @Unique private static final ResourceLocation temperatureIcons = new ResourceLocation("nightmare:textures/gui/ifhyTemperature.png");
     @Unique private static final ResourceLocation thirstIcons = new ResourceLocation("nightmare:textures/gui/thirst.png");
     @Unique private int amountRendered = 0;
 
@@ -116,6 +117,10 @@ public abstract class GuiIngameMixin extends Gui {
                 int icon = remaining >= 10 ? 18 : remaining > 0 ? 9 : 0;
                 this.drawTexturedModalRect(right - 9 - droplet * 8, y, icon, 0, 9, 9);
             }
+            int frame = com.itlesports.nightmaremode.util.JourneyTemperature.icon(this.mc.thePlayer);
+            int shake = frame <= 1 && (this.mc.thePlayer.ticksExisted / 3 & 1) == 0 ? 1 : 0;
+            this.mc.getTextureManager().bindTexture(temperatureIcons);
+            this.drawTexturedModalRect(right + 3 + shake, y - 4, frame * 16, 0, 9, 15);
             this.mc.getTextureManager().bindTexture(Gui.icons);
         }
         com.itlesports.nightmaremode.client.ScaryRenderer.overlay();

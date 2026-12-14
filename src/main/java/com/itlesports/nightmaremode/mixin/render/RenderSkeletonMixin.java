@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.mixin.render;
 
 import com.itlesports.nightmaremode.entity.creepers.EntityCreeperVariant;
 import com.itlesports.nightmaremode.entity.outer.EntityIceSkeletonOuter;
+import com.itlesports.nightmaremode.entity.outer.EntityCinderSkeleton;
 import com.itlesports.nightmaremode.entity.outer.EntityInfernoSkeleton;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NMUtils;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(RenderSkeleton.class)
 public class RenderSkeletonMixin extends RenderBiped {
+    @Unique private static final ResourceLocation CINDER = new ResourceLocation("nightmare:textures/entity/ifhyCinderSkeleton.png");
     @Unique private static final ResourceLocation FIRE = new ResourceLocation("nightmare:textures/entity/skeletonFire.png");
     @Unique private static final ResourceLocation ICE = new ResourceLocation("nightmare:textures/entity/skeletonIce.png");
     @Unique private static final ResourceLocation ENDER = new ResourceLocation("nightmare:textures/entity/skeletonEnder.png");
@@ -80,6 +82,10 @@ public class RenderSkeletonMixin extends RenderBiped {
 
     @Inject(method = "func_110860_a", at = @At("HEAD"), cancellable = true)
     private void manageVariantTextures(EntitySkeleton skeleton, CallbackInfoReturnable<ResourceLocation> cir) {
+        if (skeleton instanceof EntityCinderSkeleton) {
+            cir.setReturnValue(CINDER);
+            return;
+        }
         int id = skeleton.getSkeletonType().id();
 
         if(id == NMFields.SKELETON_JUNGLE){

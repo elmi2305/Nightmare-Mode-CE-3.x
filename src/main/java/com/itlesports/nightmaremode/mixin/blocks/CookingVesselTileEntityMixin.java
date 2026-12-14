@@ -26,20 +26,33 @@ public class CookingVesselTileEntityMixin {
     }
     @Shadow(remap = false) protected int stokedCooldownCounter;
 
+    @org.spongepowered.asm.mixin.Unique
+    private int journeyWork(int base) {
+        CookingVesselTileEntity tile = (CookingVesselTileEntity)(Object)this;
+        if (tile.worldObj == null) return base;
+        if (base == 48000 && tile.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCrucibleBlock crucible) {
+            return crucible.requiredWork(base);
+        }
+        if (tile.getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.AlloyCauldronBlock cauldron) {
+            return cauldron.requiredWork(base);
+        }
+        return base;
+    }
+
     @ModifyConstant(method = "performNormalFireUpdate", constant = @Constant(intValue = 4350),remap = false)
     private int lowerCookTimeNormal(int constant){
-        return 24000;
+        return journeyWork(24000);
     }
     @ModifyConstant(method = "performStokedFireUpdate", constant = @Constant(intValue = 4350),remap = false)
     private int lowerCookTimeStoked(int constant){
-        return 48000;
+        return journeyWork(48000);
     }
 
     @ModifyConstant(method = "updateEntity", constant = @Constant(intValue = 4350))
     private int lowerCookTimeVisually(int constant){
         if(this.stokedCooldownCounter > 0){
-            return 48000;
+            return journeyWork(48000);
         }
-        return 24000;
+        return journeyWork(24000);
     }
 }

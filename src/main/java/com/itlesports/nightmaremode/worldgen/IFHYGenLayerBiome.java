@@ -31,7 +31,7 @@ public final class IFHYGenLayerBiome extends GenLayer {
                     result[column + row * width] = biome;
                 } else if (biome == 1) {
                     int original = this.allowedBiomes[this.nextInt(this.allowedBiomes.length)].biomeID;
-                    result[column + row * width] = this.chooseVariant(original);
+                    result[column + row * width] = this.chooseVariant(original, x + column, z + row);
                 } else {
                     int choice = this.nextInt(5);
                     int original = switch (choice) {
@@ -40,7 +40,7 @@ public final class IFHYGenLayerBiome extends GenLayer {
                         case 3 -> BiomeGenBase.forest.biomeID;
                         default -> BiomeGenBase.plains.biomeID;
                     };
-                    result[column + row * width] = this.chooseVariant(original);
+                    result[column + row * width] = this.chooseVariant(original, x + column, z + row);
                 }
             }
         }
@@ -48,8 +48,17 @@ public final class IFHYGenLayerBiome extends GenLayer {
         return result;
     }
 
-    private int chooseVariant(int id) {
-        if (this.nextInt(3) != 0) return id;
+    private int chooseVariant(int id, int cellX, int cellZ) {
+        // keep the garden roll in place. extra random draws are local to this cell (see initChunkSeed).
+        if (this.nextInt(3) != 0) {
+            if (ExtremeTerrain.eligible(cellX, cellZ) && this.nextInt(5) == 0) {
+                if (id == BiomeGenBase.desert.biomeID || id == BiomeGenBase.extremeHills.biomeID)
+                    return JourneyBiome.VOLCANIC_CALDERA.replaceBiome(id);
+                if (id == BiomeGenBase.icePlains.biomeID || id == BiomeGenBase.taiga.biomeID)
+                    return JourneyBiome.GLACIAL_FROSTPEAK.replaceBiome(id);
+            }
+            return id;
+        }
         if (id == BiomeGenBase.plains.biomeID) return JourneyBiome.RIVER_MEADOW.replaceBiome(id);
         if (id == BiomeGenBase.extremeHills.biomeID) return JourneyBiome.CHALK_HILLS.replaceBiome(id);
         if (id == BiomeGenBase.swampland.biomeID) return JourneyBiome.BOG.replaceBiome(id);

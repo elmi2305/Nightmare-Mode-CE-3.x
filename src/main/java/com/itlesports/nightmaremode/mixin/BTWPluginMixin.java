@@ -75,6 +75,15 @@ public abstract class BTWPluginMixin {
 
         List<EmiStack> sapTapLogs = new ArrayList<>(logs);
         sapTapLogs.add(EmiStack.of(BTWBlocks.bloodWoodLog));
+        for (com.itlesports.nightmaremode.worldgen.JourneyBiome tree : com.itlesports.nightmaremode.worldgen.JourneyBiome.values()) {
+            Item resin = com.itlesports.nightmaremode.block.blocks.BlockSapTap.resin(tree.logBlock().blockID);
+            if (resin == null) continue;
+            sapTapLogs.add(EmiStack.of(tree.logBlock()));
+            registry.addRecipe(EmiWorldInteractionRecipe.builder().id(worldRecipeId("sap_" + tree.name().toLowerCase(java.util.Locale.ROOT)))
+                    .leftInput(EmiStack.of(NMItems.woodCup)).rightInput(EmiStack.of(tree.logBlock()), false)
+                    .rightInput(EmiStack.of(NMBlocks.sapTap), false)
+                    .output(EmiStack.of(resin)).supportsRecipeTree(false).build());
+        }
         registry.addRecipe(EmiWorldInteractionRecipe.builder().id(worldRecipeId("sap_tap_from_drilling"))
                 .leftInput(EmiStack.of(NMItems.drill)).rightInput(EmiIngredient.of(sapTapLogs), false)
                 .output(EmiStack.of(NMBlocks.sapTap)).supportsRecipeTree(false).build());
@@ -178,7 +187,6 @@ public abstract class BTWPluginMixin {
 
     @Inject(method = "addInfoRecipes", at = @At("TAIL"),remap = false)
     private void addNightmareInfo(EmiRegistry registry, CallbackInfo ci){
-        this.info(registry, NMItems.rawPlatinum, 0, "nm.rawPlatinum.info");
         this.info(registry, NMItems.verdantPickaxe, 0, "nm.verdantPickaxe.info");
         this.info(registry, NMItems.verdantSword, 0, "nm.verdantSword.info");
         this.info(registry, NMItems.hellGem, 0, "nm.hellGem.info");
@@ -202,7 +210,6 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.bloodChestplate, 0, "nm.bloodarmor.info");
         this.info(registry, NMItems.bloodLeggings, 0, "nm.bloodarmor.info");
         this.info(registry, NMItems.bloodBoots, 0, "nm.bloodarmor.info");
-        this.info(registry, NMItems.bloodIngot, 0, "nm.bloodingot.info");
         this.info(registry, NMItems.darksunFragment, 0, "nm.eclipseshard.info");
         this.info(registry, NMItems.bloodMilk, 0, "nm.bloodMilk.info");
         this.info(registry, NMItems.creeperChop, 0, "nm.creeperChop.info");
@@ -218,7 +225,6 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.voidMembrane, 0, "nm.voidMembrane.info");
         this.info(registry, NMItems.decayedFlesh, 0, "nm.decayedFlesh.info");
         this.info(registry, NMItems.ghastTentacle, 0, "nm.ghastTentacle.info");
-        this.info(registry, NMItems.elementalRod, 0, "nm.elementalRod.info");
         this.info(registry, NMItems.shadowRod, 0, "nm.shadowRod.info");
         this.info(registry, NMItems.speedCoil, 0, "nm.speedCoil.info");
         this.info(registry, NMItems.starOfTheBloodGod, 0, "nm.bloodstar.info");
@@ -283,11 +289,20 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.twinHookUpgrade, 0, "fishing.upgrade.twin");
         this.info(registry, NMItems.depthWinchUpgrade, 0, "fishing.upgrade.winch");
         this.info(registry, NMItems.wideHookUpgrade, 0, "fishing.upgrade.wide_hook");
+        this.info(registry, NMItems.fishingSkimmerUpgrade, 0, "fishing.upgrade.skimmer");
+        this.info(registry, NMItems.botanicalSieve, 0, "journey.botany_filter");
+        this.info(registry, NMItems.oreMesh, 0, "journey.ore_filter");
+        this.info(registry, NMItems.slagGrate, 0, "journey.slag_filter");
+        this.info(registry, NMItems.cinderStalkSeeds, 0, "journey.cinder_stalk");
+        this.info(registry, NMItems.soulBulbSeeds, 0, "journey.soul_bulb");
+        this.info(registry, NMItems.paleSap, 0, "journey.sap.pale");
+        this.info(registry, NMItems.amberResin, 0, "journey.sap.amber");
+        this.info(registry, NMItems.frostGum, 0, "journey.sap.frost");
+        this.info(registry, NMItems.tempersteelFlux, 0, "journey.tempersteel_flux");
         this.info(registry, Item.monsterPlacer, 94, "fishing.habitat.blueSquid");
         this.info(registry, Item.monsterPlacer, 2368, "fishing.habitat.giantSquid");
 
         this.info(registry, NMItems.templeLocator, 0, "nm.ancientsand.info");
-        this.info(registry, NMItems.refinedDiamondIngot, 0, "nm.refineddiamond.info");
         this.info(registry, NMItems.witherSoul, 0, "nm.withersoul.info");
         this.info(registry, NMItems.obsidianShard, 0, "nm.obsidianshard.info");
         this.info(registry, NMItems.heatResistantHelmet, 0, "nm.heatResistantArmor.info");
@@ -301,7 +316,7 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.saturatedCoresteelCharge, 0, "nm.coresteelCooling.info");
         this.info(registry, NMItems.coresteelChestplate, 0, "nm.coresteelArmor.info");
         this.info(registry, NMItems.deadzoneChestplate, 0, "nm.deadzoneArmor.info");
-        this.info(registry, NMItems.sunReservoir, 0, "nm.sunArmor.info");
+        this.info(registry, NMItems.sunChestplate, 0, "nm.sunArmor.info");
         this.info(registry, NMItems.refinedPrismaChestplate, 0, "nm.refinedPrismaArmor.info");
         this.info(registry, NMItems.verdantChestplate, 0, "nm.verdantArmor.info");
         this.info(registry, NMItems.glassChestplate, 0, "nm.glassArmor.info");
@@ -324,14 +339,37 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMBlocks.ironLadder, 0, "nm.upgradedLadder.info");
         this.info(registry, NMBlocks.hellforge, 0, "nm.hellforge.info");
         this.info(registry, NMBlocks.tungstenForge, 0, "tile.ifhyTungstenForge.info");
-        this.info(registry, NMItems.netherResonanceGem, 0, com.itlesports.nightmaremode.util.EasyBalance.isJourneyDifficulty()
-                ? "nm.netherResonanceGem.journey.info" : "nm.netherResonanceGem.info");
+        this.info(registry, NMItems.netherResonanceGem, 0, "nm.netherResonanceGem.info");
         this.info(registry, NMItems.emeraldApple, 0, "nm.emeraldApple.info");
         this.info(registry, NMBlocks.chunkLoader, 0, "nm.chunkLoader.info");
         this.info(registry, NMBlocks.asphaltLayer, 0, "nm.blockAsphalt.info");
+        this.info(registry, NMBlocks.platinumSaw, 0, "nm.platinumSaw.info");
+        this.info(registry, NMBlocks.diamondSaw, 0, "nm.diamondSaw.info");
         this.info(registry, NMBlocks.bloodSaw, 0, "nm.bloodSaw.info");
+        this.info(registry, NMBlocks.steelSaw, 0, "nm.steelSaw.info");
+        this.info(registry, NMBlocks.deadzoneSaw, 0, "nm.deadzoneSaw.info");
+        this.info(registry, NMBlocks.enderSaw, 0, "nm.enderSaw.info");
+        this.info(registry, NMBlocks.obsidianMillstone, 0, "nm.obsidianMillstone.info");
+        this.info(registry, NMBlocks.platinumMillstone, 0, "nm.platinumMillstone.info");
+        this.info(registry, NMBlocks.refinedPrismaticMillstone, 0, "nm.refinedPrismaticMillstone.info");
+        this.info(registry, NMBlocks.enderMillstone, 0, "nm.enderMillstone.info");
+        this.info(registry, NMBlocks.reinforcedGearBox, 0, "nm.reinforcedGearBox.info");
+        this.info(registry, NMBlocks.platinumCistern, 0, "nm.platinumCistern.info");
+        this.info(registry, NMBlocks.refinedDiamondCistern, 0, "nm.refinedDiamondCistern.info");
+        this.info(registry, NMBlocks.bloodCistern, 0, "nm.bloodCistern.info");
+        this.info(registry, NMBlocks.steelCistern, 0, "nm.steelCistern.info");
+        this.info(registry, NMBlocks.phaseSteelCistern, 0, "nm.phaseSteelCistern.info");
+        this.info(registry, NMBlocks.brewingInterface, 0, "nm.brewingInterface.info");
+        this.info(registry, NMBlocks.alchemicalColumn, 0, "nm.alchemicalColumn.info");
+        this.info(registry, NMBlocks.bloodCondenser, 0, "nm.bloodCondenser.info");
+        this.info(registry, NMBlocks.steelBloodCondenser, 0, "nm.steelBloodCondenser.info");
+        this.info(registry, NMBlocks.darkBloodCondenser, 0, "nm.darkBloodCondenser.info");
+        this.info(registry, NMBlocks.eclipseCondenser, 0, "nm.eclipseCondenser.info");
+        this.info(registry, NMBlocks.quicksilverEclipseCondenser, 0, "nm.quicksilverEclipseCondenser.info");
+        this.info(registry, NMBlocks.phaseEclipseCondenser, 0, "nm.phaseEclipseCondenser.info");
+        this.info(registry, NMBlocks.diamondSolarCabinet, 0, "nm.diamondSolarCabinet.info");
         this.info(registry, NMBlocks.disenchantmentTable, 0, "nm.disenchantmentTable.info");
-        this.info(registry, NMBlocks.cistern, 0, "nm.cistern.info");
+        this.info(registry, Item.cauldron, 0, "nm.cistern.info");
         this.info(registry, NMBlocks.cisternInterface, 0, "nm.cisternInterface.info");
         this.info(registry, NMBlocks.cisternStirrer, 0, "nm.cisternStirrer.info");
         this.info(registry, NMBlocks.cisternDrain, 0, "nm.cisternDrain.info");
@@ -345,11 +383,16 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.ironBottle, 0, "nm.water.cup");
         this.info(registry, NMItems.diamondBottle, 0, "nm.water.diamond");
         this.info(registry, NMItems.coresteelBottle, 0, "nm.water.cup");
+        this.info(registry, NMItems.tungstenHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.cobaltHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.platinumHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.coresteelHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.deadzoneHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.phaseSteelHammer, 0, "nm.heavyHammer.info");
+        this.info(registry, NMItems.tempersteelHammer, 0, "nm.heavyHammer.info");
         this.info(registry, NMItems.steelBottle, 0, "nm.water.infusion");
         this.info(registry, NMItems.phaseSteelBottle, 0, "nm.water.infusion");
         this.info(registry, NMItems.brewPowder, 0, "nm.brewPowder.info");
-        this.info(registry, NMItems.hydrochloricAcid, 0, "nm.hydrochloricAcid.info");
-        this.info(registry, NMItems.bottledAmmonia, 0, "nm.bottledAmmonia.info");
         this.info(registry, NMBlocks.terrainExtractor, 0, "nm.potassiumExtractor.info");
         this.info(registry, NMBlocks.terrainExtractor, 1, "nm.nitrogenExtractor.info");
         this.info(registry, NMBlocks.terrainExtractor, 2, "nm.moistureExtractor.info");
@@ -361,6 +404,10 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.porosityAggregate, 0, "nm.porosityAggregate.info");
         this.info(registry, NMBlocks.platinumOre, 0, "nm.platinumOre.info");
         this.info(registry, NMItems.rawPlatinum, 0, "nm.platinumOre.info");
+        this.info(registry, NMBlocks.vulcaniteOre, 0, "nm.vulcaniteOre.info");
+        this.info(registry, NMItems.rawVulcanite, 0, "nm.vulcaniteOre.info");
+        this.info(registry, NMBlocks.borealiteOre, 0, "nm.borealiteOre.info");
+        this.info(registry, NMItems.rawBorealite, 0, "nm.borealiteOre.info");
 
         // vanilla blocks
         this.info(registry, Block.obsidian, 0, "nm.obsidian.info");

@@ -1,7 +1,11 @@
 package com.itlesports.nightmaremode.mixin.blocks;
 
 import api.item.tag.Tag;
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import api.inventory.InventoryUtils;
+import com.itlesports.nightmaremode.item.items.FilteredHandover;
+import com.itlesports.nightmaremode.item.items.WorkshopFilter;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import btw.block.BTWBlocks;
 import btw.block.blocks.HopperBlock;
 import btw.block.tileentity.HopperTileEntity;
@@ -38,9 +42,41 @@ public abstract class HopperTileEntityMixin extends TileEntity {
     @Shadow public abstract ItemStack getStackInSlot(int iSlot);
     @Shadow public abstract boolean canCurrentFilterProcessItem(ItemStack stack);
 
+    @Inject(method = "canCurrentFilterProcessItem", at = @At("HEAD"), cancellable = true, remap = false)
+    private void applyWorkshopInsert(ItemStack incoming, CallbackInfoReturnable<Boolean> cir) {
+        WorkshopFilter screen = WorkshopFilter.installed((HopperTileEntity)(Object)this);
+        if (screen != null) cir.setReturnValue(screen.allows(incoming));
+    }
+
     @Inject(method = "attemptToEjectStackFromInv", at = @At("HEAD"), cancellable = true, remap = false)
     private void insertIntoAutomaticAnvil(CallbackInfo ci) {
         TileEntity target = this.worldObj.getBlockTileEntity(this.xCoord, this.yCoord - 1, this.zCoord);
+        if (target instanceof HopperTileEntity hopper && FilteredHandover.handles(hopper)) {
+            int start = this.worldObj.rand.nextInt(18);
+            for (int offset = 0; offset < 18; offset++) {
+                int source = (start + offset) % 18;
+                int accepted = FilteredHandover.insert(hopper, this.getStackInSlot(source));
+                if (accepted <= 0) continue;
+                this.decrStackSize(source, accepted);
+                this.worldObj.playAuxSFX(2231, this.xCoord, this.yCoord, this.zCoord, 0);
+                break;
+            }
+            ci.cancel();
+            return;
+        }
+        if (target instanceof IndustrialPorts station) {
+            int start = this.worldObj.rand.nextInt(18);
+            for (int n = 0; n < 18; n++) {
+                int source = (start + n) % 18;
+                int accepted = IndustrialPorts.insert(station, 1, this.getStackInSlot(source), 8);
+                if (accepted <= 0) continue;
+                this.decrStackSize(source, accepted);
+                this.worldObj.playAuxSFX(2231, this.xCoord, this.yCoord, this.zCoord, 0);
+                break;
+            }
+            ci.cancel();
+            return;
+        }
         if (!(target instanceof TileEntityHammerAnvil anvil)) return;
         // btw's generic insertion does not honor inventory slot filters.
         int first = this.worldObj.rand.nextInt(18);
@@ -85,6 +121,23 @@ public abstract class HopperTileEntityMixin extends TileEntity {
 
         TileEntity tileAbove = this.worldObj.getBlockTileEntity(
                 this.xCoord, this.yCoord + 1, this.zCoord);
+        if (tileAbove instanceof IndustrialPorts ports) {
+            for (int slot : ports.getSlotsForFace(0)) {
+                ItemStack stack = ports.getStackInSlot(slot);
+                if (stack == null || !ports.canExtractItem(slot, stack, 0) || !this.canCurrentFilterProcessItem(stack)) continue;
+                int count = Math.min(8, stack.stackSize);
+                ItemStack offered = stack.copy();
+                offered.stackSize = count;
+                boolean all = InventoryUtils.addItemStackToInventoryInSlotRange((IInventory)(Object)this, offered, 0, 17);
+                int moved = all ? count : count - offered.stackSize;
+                if (moved <= 0) continue;
+                ports.decrStackSize(slot, moved);
+                ports.onInventoryChanged();
+                this.worldObj.playAuxSFX(2231, this.xCoord, this.yCoord, this.zCoord, 0);
+                break;
+            }
+            return;
+        }
         if (!(tileAbove instanceof HellforgeTileEntity)
                 && !(tileAbove instanceof TileEntityHammerAnvil anvil && anvil.isAutomatic())) {
             return;

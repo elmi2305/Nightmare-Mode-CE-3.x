@@ -16,7 +16,7 @@ public final class JourneyBiomeGeneration {
         for (int z = 0; z < 16; ++z) {
             for (int x = 0; x < 16; ++x) {
                 JourneyBiome biome = JourneyBiome.at(biomes[x + z * 16]);
-                if (biome == null) continue;
+                if (biome == null || biome.isExtreme()) continue;
                 int worldX = chunkX * 16 + x;
                 int worldZ = chunkZ * 16 + z;
                 long patch = mix((worldX >> 2) * 341873128712L ^ (worldZ >> 2) * 132897987541L);
@@ -40,6 +40,27 @@ public final class JourneyBiomeGeneration {
                 }
             }
         }
+    }
+
+    public static void expeditionTerrain(World world, int chunkX, int chunkZ, short[] blocks, byte[] metadata,
+                                         BiomeGenBase[] biomes) {
+        if (world == null || world.provider.dimensionId != 0 || biomes == null) return;
+        byte[] columns = null;
+        for (int i = 0; i < 256; i++) {
+            JourneyBiome biome = JourneyBiome.at(biomes[i]);
+            if (biome == null || !biome.isExtreme()) continue;
+            OverworldTierHelper.Region region = OverworldTierHelper.getRegion(world, chunkX * 16 + (i & 15),
+                    chunkZ * 16 + (i >> 4));
+            if (region != OverworldTierHelper.Region.INNER && region != OverworldTierHelper.Region.BEYOND) continue;
+            if (columns == null) columns = new byte[256];
+            columns[i] = biome == JourneyBiome.VOLCANIC_CALDERA ? ExtremeTerrain.HOT : ExtremeTerrain.COLD;
+        }
+        if (columns == null) return;
+        ExtremeTerrain.apply(world.getSeed(), chunkX, chunkZ, blocks, metadata, columns,
+                new ExtremeTerrain.Palette(Block.stone.blockID, Block.oreCoal.blockID, Block.oreIron.blockID,
+                        JourneyBiome.VOLCANIC_CALDERA.terrain.blockID, JourneyBiome.GLACIAL_FROSTPEAK.terrain.blockID,
+                        NMBlocks.vulcaniteOre.blockID, NMBlocks.borealiteOre.blockID,
+                        NMBlocks.charredVent.blockID, NMBlocks.packedGlacialIce.blockID, Block.lavaStill.blockID));
     }
 
     public static void decorate(World world, int chunkX, int chunkZ) {
@@ -135,7 +156,8 @@ public final class JourneyBiomeGeneration {
         if (biome == JourneyBiome.DRY_FLATS) {
             return x == 0 || z == 0 || Math.abs(x) == Math.abs(z) && Math.abs(x) < radius;
         }
-        if (biome == JourneyBiome.SNOWY_VALLEY) return Math.abs(x) + Math.abs(z) <= radius;
+        if (biome == JourneyBiome.SNOWY_VALLEY || biome == JourneyBiome.GLACIAL_FROSTPEAK)
+            return Math.abs(x) + Math.abs(z) <= radius;
         return x * x + z * z <= radius * radius + radius;
     }
 

@@ -18,9 +18,11 @@ import net.minecraft.src.World;
 public final class MachineSpeedBonuses {
     private MachineSpeedBonuses() {}
 
+    public interface CompoundStation {}
+
     public static boolean isMachine(TileEntity tile) {
         return tile instanceof MillstoneTileEntity
-                || tile instanceof CisternTileEntity || tile instanceof TileEntityBrewingStand
+                || tile instanceof CisternTileEntity || tile instanceof TileEntityBrewingStand || tile instanceof CompoundStation
                 || tile instanceof MachineSpeedTileEntity;
     }
 
@@ -50,7 +52,7 @@ public final class MachineSpeedBonuses {
             bonus = data.machineSpeedBonus + data.millstoneSpeedBonus;
         } else if (tile instanceof CisternTileEntity) {
             bonus = data.cisternSpeedBonus;
-        } else if (tile instanceof TileEntityBrewingStand) {
+        } else if (tile instanceof TileEntityBrewingStand || tile instanceof CompoundStation) {
             bonus = data.brewingSpeedBonus;
         } else {
             Block block = tile.getBlockType();

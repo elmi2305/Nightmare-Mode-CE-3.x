@@ -9,7 +9,7 @@ import com.itlesports.nightmaremode.skill.SkillHandler;
 import com.itlesports.nightmaremode.skill.SkillNode;
 import net.minecraft.src.*;
 
-public class TerrainExtractorTileEntity extends TileEntity implements IInventory {
+public class TerrainExtractorTileEntity extends TileEntity implements com.itlesports.nightmaremode.expansion.IndustrialPorts {
     public static final int PROCESS_TICKS = 600;
     private static final float ATTRIBUTE_DRAIN_PER_SECOND = 0.008F;
     private final ItemStack[] inventory = new ItemStack[3];
@@ -17,6 +17,31 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
     private int processTicks;
     private int fieldMilli;
     private int fieldType;
+    private boolean clientDeep;
+    private int quarters;
+    public void setDeep(boolean value) { clientDeep=value; }
+    public boolean deep() {
+        return worldObj == null ? clientDeep
+                : getBlockType() instanceof com.itlesports.nightmaremode.block.blocks.DeepCoreExtractorBlock;
+    }
+    private void advanceDeep(ChunkAttribute attribute, ChunkAttributes fields) {
+        if (!com.itlesports.nightmaremode.block.NMBlocks.deepCoreExtractor.isInputtingMechanicalPower(
+                worldObj,xCoord,yCoord,zCoord)) return;
+        int duration=com.itlesports.nightmaremode.util.EasyBalance.processingTicks(PROCESS_TICKS);
+        float cost=(duration/20)*ATTRIBUTE_DRAIN_PER_SECOND*.70F;
+        if (fields.get(attribute)<cost) return;
+        // Seven quarter-ticks of work; carry the excess so four cycles never accumulate rounding drift.
+        quarters+=7;
+        processTicks+=quarters/4;
+        quarters%=4;
+        if (processTicks>=duration) {
+            processTicks-=duration;
+            fields.consume(attribute,cost);
+            this.fieldMilli=Math.round(fields.get(attribute)*1000F);
+            produce(attribute);
+        }
+        if (worldObj.getTotalWorldTime()%20L==0) onInventoryChanged();
+    }
 
     @Override
     public void updateEntity() {
@@ -28,6 +53,10 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
         this.fieldMilli = Math.round(fields.get(attribute) * 1000.0F);
         if (!this.hasValidSubstrate() || fields.get(attribute) < ATTRIBUTE_DRAIN_PER_SECOND || !this.canOutput(attribute)) {
             this.processTicks = 0;
+            return;
+        }
+        if (deep()) {
+            advanceDeep(attribute,fields);
             return;
         }
         if (this.fuelTicks <= 0 && !this.consumeFuel()) {
@@ -127,6 +156,7 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setInteger("FuelTicks", this.fuelTicks);
+        tag.setInteger("QuarterTicks", quarters);
         tag.setInteger("ProcessTicks", this.processTicks);
         NBTTagList items = new NBTTagList();
         for (int slot = 0; slot < this.inventory.length; ++slot) {
@@ -143,6 +173,7 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         this.fuelTicks = tag.getInteger("FuelTicks");
+        quarters=MathHelper.clamp_int(tag.getInteger("QuarterTicks"),0,3);
         this.processTicks = tag.getInteger("ProcessTicks");
         NBTTagList items = tag.getTagList("Items");
         for (int i = 0; i < items.tagCount(); ++i) {
@@ -178,7 +209,16 @@ public class TerrainExtractorTileEntity extends TileEntity implements IInventory
     @Override public void openChest() {}
     @Override public void closeChest() {}
     @Override public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return slot == 0 && stack != null && stack.itemID == Item.coal.itemID
+        return slot == 0 && !deep() && stack != null && stack.itemID == Item.coal.itemID
                 || slot == 1 && stack != null && stack.itemID == Item.bucketEmpty.itemID;
+    }
+    @Override public int[] getSlotsForFace(int side) {
+        return side==1 ? new int[]{0,1} : side==0 ? new int[]{2} : new int[]{0,1,2};
+    }
+    @Override public boolean canInsertItem(int slot, ItemStack stack, int face) {
+        return face!=0 && isItemValidForSlot(slot,stack) && (slot!=1 || getFieldType()==2);
+    }
+    @Override public boolean canExtractItem(int slot, ItemStack stack, int face) {
+        return face!=1 && slot==2;
     }
 }

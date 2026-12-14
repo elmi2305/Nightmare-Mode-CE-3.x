@@ -53,6 +53,11 @@ public abstract class EntityLivingBaseMixin extends Entity implements CarcassAni
 
     @Inject(method = "onDeath", at = @At("HEAD"))
     private void rememberDeathKnife(DamageSource source, CallbackInfo ci) {
+        com.itlesports.nightmaremode.block.tileEntities.EventCondenserTileEntity.onHostileKilled((EntityLivingBase)(Object)this);
+        if (com.itlesports.nightmaremode.block.blocks.BlockBloodSaw.enderSawBonusKill
+                && !this.worldObj.isRemote && this.worldObj.rand.nextFloat() < 0.5F) {
+            this.dropFewItems(true, 1);
+        }
         ItemKnife knife = source.getEntity() instanceof EntityPlayer player ? ItemKnife.fromStack(player.getHeldItem()) : null;
         // animal knife bonuses are applied by completeHarvest instead of a second multiplier.
         if (knife == null && !((Object)this instanceof EntityAnimal)
@@ -108,6 +113,15 @@ public abstract class EntityLivingBaseMixin extends Entity implements CarcassAni
     @Unique private double scytheDeathX;
     @Unique private double scytheDeathY;
     @Unique private double scytheDeathZ;
+
+    @Inject(method = "getArmSwingAnimationEnd", at = @At("RETURN"), cancellable = true)
+    private void shortenGraphiteSwing(CallbackInfoReturnable<Integer> cir) {
+        if ((Object)this instanceof EntityPlayer player
+                && com.itlesports.nightmaremode.item.JourneyAlloys.GRAPHITE.ownsTool(player.getHeldItem())) {
+            int ticks = cir.getReturnValue();
+            if (ticks > 2) cir.setReturnValue(ticks - Math.max(1, ticks / 3));
+        }
+    }
 
     @Shadow public abstract boolean isEntityAlive();
     @Shadow public abstract AttributeInstance getEntityAttribute(Attribute attribute);

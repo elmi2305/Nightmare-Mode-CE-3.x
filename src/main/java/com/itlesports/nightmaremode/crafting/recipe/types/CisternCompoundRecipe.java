@@ -15,6 +15,18 @@ public final class CisternCompoundRecipe extends CisternRecipe {
 
     private final String id;
     private final String compound;
+    private String bath = "";
+
+    public CisternCompoundRecipe inBath(String input) {
+        if (input == null || networkId(input) == 0 || producesCompound()) {
+            throw new IllegalArgumentException("Expected a known bath for a material recipe");
+        }
+        this.bath = input;
+        return this;
+    }
+
+    public String requiredBath() { return this.bath; }
+    public boolean acceptsBath(String held) { return this.bath.isEmpty() || this.bath.equals(held); }
 
     public CisternCompoundRecipe(String compound, ItemStack[] inputs, int fluid, int heat, int stirs, int duration) {
         this(compound, compound, inputs, fluid, heat, stirs, duration, new ItemStack[0]);
@@ -31,6 +43,11 @@ public final class CisternCompoundRecipe extends CisternRecipe {
         this.id = id;
         this.compound = compound;
         this.setConsumesFluid();
+    }
+
+    public static CisternCompoundRecipe alternative(String id, String compound, ItemStack[] inputs,
+                                                     int fluid, int heat, int stirs, int duration) {
+        return new CisternCompoundRecipe(id, compound, inputs, fluid, heat, stirs, duration, new ItemStack[0]);
     }
 
     public String id() { return this.id; }

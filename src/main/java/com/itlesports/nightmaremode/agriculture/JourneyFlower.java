@@ -18,7 +18,9 @@ public enum JourneyFlower {
     FROST_FLOWER("FrostFlower", 0, ChunkAttribute.MOISTURE, ChunkAttribute.ACIDITY, 0),
     GLOW_FLOWER("GlowFlower", 0, ChunkAttribute.MOISTURE, ChunkAttribute.POROSITY, 0),
     SNOW_FLOWER("SnowFlower", 0, ChunkAttribute.NITROGEN, ChunkAttribute.ACIDITY, 0),
-    DRY_LEAF("DryLeaf", 0, ChunkAttribute.POTASSIUM, ChunkAttribute.MOISTURE, 0);
+    DRY_LEAF("DryLeaf", 0, ChunkAttribute.POTASSIUM, ChunkAttribute.MOISTURE, 0),
+    MAGMA_BLOSSOM("MagmaBlossom", 0, ChunkAttribute.POTASSIUM, ChunkAttribute.MOISTURE, 0),
+    RIME_BELL("RimeBell", 0, ChunkAttribute.MOISTURE, ChunkAttribute.ACIDITY, 0);
 
     public final String name;
     public final int dimension;
@@ -38,12 +40,16 @@ public enum JourneyFlower {
     }
 
     public int cropBlockId() {
+        if (this == MAGMA_BLOSSOM) return 2701;
+        if (this == RIME_BELL) return 2702;
         return this.ordinal() <= FROST_FLOWER.ordinal()
                 ? 2475 + this.ordinal()
                 : 2501 + this.ordinal() - GLOW_FLOWER.ordinal();
     }
 
     public int flowerItemConstructorId() {
+        if (this == MAGMA_BLOSSOM) return 3679;
+        if (this == RIME_BELL) return 3681;
         return this.ordinal() <= FROST_FLOWER.ordinal()
                 ? 3551 + this.ordinal() * 2
                 : 3800 + (this.ordinal() - GLOW_FLOWER.ordinal()) * 2;

@@ -48,10 +48,10 @@ public final class CompoundBrewingRecipe extends BrewingStandRecipe {
     }
 
     public boolean matchesReagent(ItemStack stack) {
-        return this.reagent != null && this.reagent.isItemEqual(stack);
+        return stack != null && this.reagent != null && this.reagent.isItemEqual(stack);
     }
 
     public boolean matchesModifier(ItemStack stack) {
-        return this.modifier != null && this.modifier.isItemEqual(stack);
+        return stack != null && this.modifier != null && this.modifier.isItemEqual(stack);
     }
 }

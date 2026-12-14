@@ -144,6 +144,14 @@ public class NightmareMode extends BTWAddon {
         wasConfigModified = shouldAlert;
     }
 
+    public static void saveDevConfigProperty(String propertyName, boolean value) {
+        if (!showBetaOverlay) return;
+        NightmareMode addon = getInstance();
+        if (addon.addonConfig != null) {
+            addon.modifyConfigProperty(propertyName, value, addon.addonConfig, false);
+        }
+    }
+
 
 
 
@@ -917,6 +925,34 @@ public class NightmareMode extends BTWAddon {
                     .syncPlayer()
                     .buildPlayer();
 
+    public static final DataEntry.PlayerDataEntry<Integer> FIREWALKER =
+            DataProvider.getBuilder(Integer.class)
+                    .name("nmFirewalker")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> Math.max(0, Math.min(1800, nbt.getInteger("nmFirewalker"))))
+                    .writeNBT((nbt, ticks) -> nbt.setInteger("nmFirewalker", ticks))
+                    .player()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> WAYFARER =
+            DataProvider.getBuilder(Integer.class)
+                    .name("nmWayfarer")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> Math.max(0, Math.min(1800, nbt.getInteger("nmWayfarer"))))
+                    .writeNBT((nbt, ticks) -> nbt.setInteger("nmWayfarer", ticks))
+                    .player()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> TEMPERATURE =
+            DataProvider.getBuilder(Integer.class)
+                    .name("nmTemperature")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> Math.max(-100, Math.min(100, nbt.getInteger("nmTemperature"))))
+                    .writeNBT((nbt, value) -> nbt.setInteger("nmTemperature", value))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
     public static final DataEntry.PlayerDataEntry<Integer> OUTER_COLD_EXPOSURE =
             DataProvider.getBuilder(Integer.class)
                     .name("nmOuterColdExposure")
@@ -1054,12 +1090,26 @@ public class NightmareMode extends BTWAddon {
         config.registerInt("GriefLoggingLevel", 1, "First two bits decide logging level", "1 = only log Chests.", "2 = only log Container tile entities", "3 = log ALL tile entity destruction", "Add 4 to any of those values = whether to log items being taken out of chests", "Add 8 to any of those values = whether to log items being destroyed indirectly (not by players mining them)");
         config.registerBoolean("RenderFancyClouds", false, "Enables computationally expensive but cool-looking experimental cloud rendering for the overworld!", "Only use if you have a powerful graphics card.");
         config.registerBoolean("RenderVignette", true, "Enables custom NM Vignette around the screen borders. It gets particularly intense around the edges of the screen or in stressful scenarios, such as caving, Blood Moons, taking damage and similar", "Recommended to keep this enabled");
+        if (showBetaOverlay) {
+            config.registerBoolean("DevMode", false, "Dev testing only (ignored when showBetaOverlay is false).");
+            config.registerBoolean("DisablePlayerFatigue", false, "Dev testing only (ignored when showBetaOverlay is false).");
+            config.registerBoolean("SandboxCreative", true, "Dev testing only (ignored when showBetaOverlay is false). Set false to disable sandbox creative restrictions (/togglesandbox).");
+        }
         getInstance().addonConfig = config;
     }
 
     @Override
     public void handleConfigProperties(AddonConfig config) {
         super.handleConfigProperties(config);
+        if (showBetaOverlay) {
+            devMode = config.getBoolean("DevMode");
+            disableFatigue = config.getBoolean("DisablePlayerFatigue");
+            lockDownCreative = config.getBoolean("SandboxCreative");
+        } else {
+            devMode = false;
+            disableFatigue = false;
+            lockDownCreative = true;
+        }
         testEasyPollution = config.getBoolean("TestEasyPollution");
         testEasyHungerDrain = config.getBoolean("TestEasyHungerDrain");
         testEasyOreQuantities = config.getBoolean("TestEasyOreQuantities");

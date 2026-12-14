@@ -22,6 +22,13 @@ public class BlockCisternInterface extends BlockContainer {
 
     protected int machineBlockId() { return NMBlocks.cistern.blockID; }
 
+    private boolean matchesMachine(int id) {
+        if (id == this.machineBlockId()) return true;
+        if (this.machineBlockId() == NMBlocks.cistern.blockID && Block.blocksList[id] instanceof AlloyCisternBlock) return true;
+        return this.machineBlockId() == Block.brewingStand.blockID
+                && NMBlocks.alchemicalColumn != null && id == NMBlocks.alchemicalColumn.blockID;
+    }
+
     @Override public TileEntity createNewTileEntity(World world) { return new CisternInterfaceTileEntity(); }
 
     @Override
@@ -29,7 +36,7 @@ public class BlockCisternInterface extends BlockContainer {
         int cisterns = 0;
         for (int[] offset : SIDES) {
             int id = world.getBlockId(x + offset[0], y, z + offset[2]);
-            if (id == this.machineBlockId()) ++cisterns;
+            if (this.matchesMachine(id)) ++cisterns;
             if (id == this.blockID) return false;
         }
         return cisterns == 1 && super.canPlaceBlockAt(world, x, y, z);
@@ -51,7 +58,7 @@ public class BlockCisternInterface extends BlockContainer {
 
     private boolean updateAttachment(World world, int x, int y, int z) {
         for (int[] offset : SIDES) {
-            if (world.getBlockId(x + offset[0], y, z + offset[2]) == this.machineBlockId()) {
+            if (this.matchesMachine(world.getBlockId(x + offset[0], y, z + offset[2]))) {
                 world.setBlockMetadataWithNotify(x, y, z, offset[3], 2);
                 return true;
             }

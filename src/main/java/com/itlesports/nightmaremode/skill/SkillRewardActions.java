@@ -113,6 +113,14 @@ public final class SkillRewardActions {
         return playerReward(data -> data.foodSpoilageRateMultiplier *= multiplier);
     }
 
+    public static SkillUnlockAction thermalResilience(int percent) {
+        return playerReward(data -> data.thermalReduction = Math.max(data.thermalReduction, Math.min(40, percent)));
+    }
+
+    public static SkillUnlockAction hydrationDiscipline(int percent) {
+        return playerReward(data -> data.hydrationReduction = Math.max(data.hydrationReduction, percent));
+    }
+
     public static SkillUnlockAction addClayCookTimeReduction(int ticks) {
         return playerReward(data -> data.clayCookTimeReductionTicks += ticks);
     }

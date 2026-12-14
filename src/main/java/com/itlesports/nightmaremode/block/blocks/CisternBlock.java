@@ -14,13 +14,13 @@ import java.util.Random;
 
 public class CisternBlock extends BlockCauldron implements ITileEntityProvider {
     private final Random random = new Random();
-    private Icon innerIcon;
-    private Icon topIcon;
-    private Icon bottomIcon;
+    protected Icon innerIcon;
+    protected Icon topIcon;
+    protected Icon bottomIcon;
 
     public CisternBlock(int id) {
         super(id);
-        this.setCreativeTab(CreativeTabs.tabDecorations);
+        this.setCreativeTab(null);
         this.setHardness(3.0F);
         this.setResistance(10.0F);
         this.setStepSound(soundMetalFootstep);

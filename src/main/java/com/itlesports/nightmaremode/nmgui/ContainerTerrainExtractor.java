@@ -12,7 +12,9 @@ public class ContainerTerrainExtractor extends Container {
 
     public ContainerTerrainExtractor(InventoryPlayer playerInventory, TerrainExtractorTileEntity extractor) {
         this.extractor = extractor;
-        this.addSlotToContainer(new Slot(extractor, 0, 44, 35));
+        this.addSlotToContainer(new Slot(extractor, 0, 44, 35) {
+            @Override public boolean isItemValid(ItemStack stack) { return extractor.isItemValidForSlot(0,stack); }
+        });
         this.addSlotToContainer(new Slot(extractor, 1, 80, 35));
         this.addSlotToContainer(new Slot(extractor, 2, 116, 35) {
             @Override public boolean isItemValid(ItemStack stack) { return false; }
@@ -35,6 +37,7 @@ public class ContainerTerrainExtractor extends Container {
         crafting.sendProgressBarUpdate(this, 2, this.extractor.getFieldMilli() & 65535);
         crafting.sendProgressBarUpdate(this, 3, this.extractor.getFieldMilli() >>> 16);
         crafting.sendProgressBarUpdate(this, 4, this.extractor.getFieldType());
+        crafting.sendProgressBarUpdate(this, 5, this.extractor.deep() ? 1 : 0);
     }
 
     @Override
@@ -64,6 +67,7 @@ public class ContainerTerrainExtractor extends Container {
         if (id == 2) this.extractor.setFieldMilli((this.extractor.getFieldMilli() & -65536) | value);
         if (id == 3) this.extractor.setFieldMilli((this.extractor.getFieldMilli() & 65535) | value << 16);
         if (id == 4) this.extractor.setFieldType(value);
+        if (id == 5) this.extractor.setDeep(value!=0);
     }
 
     @Override public boolean canInteractWith(EntityPlayer player) { return this.extractor.isUseableByPlayer(player); }
@@ -77,7 +81,7 @@ public class ContainerTerrainExtractor extends Container {
         ItemStack original = stack.copy();
         if (index < 3) {
             if (!this.mergeItemStack(stack, 3, 39, true)) return null;
-        } else if (stack.itemID == Item.coal.itemID) {
+        } else if (stack.itemID == Item.coal.itemID && !this.extractor.deep()) {
             if (!this.mergeItemStack(stack, 0, 1, false)) return null;
         } else if (stack.itemID == Item.bucketEmpty.itemID) {
             if (!this.mergeItemStack(stack, 1, 2, false)) return null;

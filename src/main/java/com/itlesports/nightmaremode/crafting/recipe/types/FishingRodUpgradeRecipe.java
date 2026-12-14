@@ -59,6 +59,7 @@ public class FishingRodUpgradeRecipe implements IRecipe {
         if (attachment == NMItems.twinHookUpgrade) return "IfhyTwinHook";
         if (attachment == NMItems.depthWinchUpgrade) return "IfhyDepthWinch";
         if (attachment == NMItems.wideHookUpgrade) return "IfhyWideHook";
+        if (attachment == NMItems.fishingSkimmerUpgrade) return "IfhyFishingSkimmer";
         return null;
     }
 

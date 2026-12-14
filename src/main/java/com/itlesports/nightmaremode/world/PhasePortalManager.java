@@ -6,6 +6,8 @@ import com.itlesports.nightmaremode.util.interfaces.PhaseTransitEntity;
 import com.itlesports.nightmaremode.worldgen.OverworldTierHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.Entity;
+import net.minecraft.src.EntityItem;
+import net.minecraft.src.EntityMinecart;
 import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.World;
 import net.minecraft.src.WorldServer;
@@ -68,6 +70,25 @@ public final class PhasePortalManager {
         double x = target.x + (target.axis == 0 ? 1.0D : 0.5D);
         double z = target.z + (target.axis == 1 ? 1.0D : 0.5D);
         double y = target.y + 0.1D;
+        // eject items and minecarts cleanly forward out of the destination portal frame.
+        if (entity instanceof EntityItem || entity instanceof EntityMinecart) {
+            double outX = target.axis == 0 ? 0.0D : 1.15D;
+            double outZ = target.axis == 0 ? 1.15D : 0.0D;
+            World destWorld = entity.dimension == target.dimension
+                    ? entity.worldObj : MinecraftServer.getServer().worldServerForDimension(target.dimension);
+            if (destWorld != null) {
+                int frontX = (int) Math.floor(x + outX);
+                int frontZ = (int) Math.floor(z + outZ);
+                if (!destWorld.isAirBlock(frontX, target.y, frontZ)) {
+                    outX = -outX;
+                    outZ = -outZ;
+                }
+            }
+            x += outX;
+            z += outZ;
+            entity.motionX = outX * 0.22D;
+            entity.motionZ = outZ * 0.22D;
+        }
         if (entity.dimension == target.dimension) {
             if (entity.worldObj instanceof WorldServer serverWorld)
                 serverWorld.theChunkProviderServer.loadChunk(target.x >> 4, target.z >> 4);

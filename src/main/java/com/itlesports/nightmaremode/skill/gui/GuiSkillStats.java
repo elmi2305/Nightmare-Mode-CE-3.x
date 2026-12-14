@@ -226,6 +226,8 @@ public class GuiSkillStats extends GuiScreen {
         if (spoilageRate < DEFAULT_PLAYER_STATS.foodSpoilageRateMultiplier) {
             lines.add("Food spoil rate: " + percent(1.0F - spoilageRate));
         }
+        addPercent(lines, "Thirst drain reduction", data.hydrationReduction / 100.0F);
+        addPercent(lines, "Thermal drift reduction", data.thermalReduction / 100.0F);
         addPercentBonus(lines, "Melee damage", data.meleeDamageBonus);
         addPercentBonus(lines, "Ranged damage", data.rangedDamageBonus);
         addPercent(lines, "Heat damage reduction", Math.min(1.0F, data.heatDamageReduction));

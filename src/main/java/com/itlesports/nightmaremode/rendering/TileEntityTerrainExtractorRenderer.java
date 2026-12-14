@@ -27,6 +27,15 @@ public class TileEntityTerrainExtractorRenderer extends TileEntitySpecialRendere
             texture("Potassium", "Stub"), texture("Nitrogen", "Stub"), texture("Moisture", "Stub"),
             texture("Porosity", "Stub"), texture("Acidity", "Stub")
     };
+    private static final ResourceLocation[][] DEEP = new ResourceLocation[5][4];
+    static {
+        String[] parts = {"", "Top", "Bottom", "Stub"};
+        for (int i = 0; i < DEEP.length; i++) {
+            for (int k = 0; k < parts.length; k++) {
+                DEEP[i][k] = new ResourceLocation("nightmare:textures/blocks/ifhyDeepCoreExtractor" + i + parts[k] + ".png");
+            }
+        }
+    }
     private final ModelTerrainExtractor[] models = {
             new ModelTerrainExtractor(),
             new ModelTerrainExtractor(),
@@ -40,6 +49,7 @@ public class TileEntityTerrainExtractorRenderer extends TileEntitySpecialRendere
         if (!(tileEntity instanceof TerrainExtractorTileEntity extractor)) return;
 
         int type = extractor.getFieldType();
+        boolean deep = extractor.deep();
         ModelTerrainExtractor model = this.models[type];
 
         GL11.glPushMatrix();
@@ -48,13 +58,13 @@ public class TileEntityTerrainExtractorRenderer extends TileEntitySpecialRendere
         GL11.glDisable(GL11.GL_CULL_FACE);
         int brightness = 0xF000F0;
 
-        this.bindTexture(TEXTURES_SIDE[type]);
+        this.bindTexture(deep ? DEEP[type][0] : TEXTURES_SIDE[type]);
         model.renderSides(brightness);
-        this.bindTexture(TEXTURES_TOP[type]);
+        this.bindTexture(deep ? DEEP[type][1] : TEXTURES_TOP[type]);
         model.renderTop(brightness);
-        this.bindTexture(TEXTURES_BOTTOM[type]);
+        this.bindTexture(deep ? DEEP[type][2] : TEXTURES_BOTTOM[type]);
         model.renderBottom(brightness);
-        this.bindTexture(TEXTURES_STUB[type]);
+        this.bindTexture(deep ? DEEP[type][3] : TEXTURES_STUB[type]);
         model.renderStubs(brightness);
 
         GL11.glEnable(GL11.GL_CULL_FACE);

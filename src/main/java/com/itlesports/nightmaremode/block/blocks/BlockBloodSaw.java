@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.block.blocks;
 
 
 import api.block.MechanicalBlock;
+import api.block.util.MechPowerUtils;
 import api.util.MiscUtils;
 import api.world.BlockPos;
 import btw.block.BTWBlocks;
@@ -22,12 +23,13 @@ import java.util.Random;
 public class BlockBloodSaw
         extends Block
         implements MechanicalBlock {
+    public static boolean enderSawBonusKill = false;
     @Environment(value = EnvType.CLIENT)
-    private Icon iconFront;
+    protected Icon iconFront;
     @Environment(value = EnvType.CLIENT)
-    private Icon iconBladeOff;
+    protected Icon iconBladeOff;
     @Environment(value = EnvType.CLIENT)
-    private Icon iconBladeOn;
+    protected Icon iconBladeOn;
 
     public BlockBloodSaw(int iBlockID) {
         super(iBlockID, BTWBlocks.plankMaterial);
@@ -143,7 +145,7 @@ public class BlockBloodSaw
             collisionList = world.getEntitiesWithinAABB(EntityLivingBase.class, sawBox);
             if (collisionList != null && !collisionList.isEmpty()) {
                 DamageSource source = BTWDamageSources.damageSourceSaw;
-                int iDamage = 8;
+                int iDamage = this.getSawMobDamage();
                 BlockPos targetPos = new BlockPos(i, j, k);
                 targetPos.addFacingAsOffset(iFacing);
                 int iTargetBlockID = world.getBlockId(targetPos.x, targetPos.y, targetPos.z);
@@ -158,10 +160,22 @@ public class BlockBloodSaw
                 for (int iTempListIndex = 0; iTempListIndex < collisionList.size(); ++iTempListIndex) {
                     EntityLivingBase tempTargetEntity = (EntityLivingBase) collisionList.get(iTempListIndex);
                     boolean lethal = tempTargetEntity.getHealth() <= iDamage;
-                    if (!tempTargetEntity.attackEntityFrom(source, iDamage)) continue;
+                    boolean hit;
+                    if (this.hasBonusKillLoot()) {
+                        enderSawBonusKill = true;
+                        try {
+                            hit = tempTargetEntity.attackEntityFrom(source, iDamage);
+                        } finally {
+                            enderSawBonusKill = false;
+                        }
+                    } else {
+                        hit = tempTargetEntity.attackEntityFrom(source, iDamage);
+                    }
+                    if (!hit) continue;
                     world.playAuxSFX(2223, i, j, k, iFacing);
                     if (lethal) {
-                        ChunkPollutionManager.pollute(world, i, j, k, 10.0F);
+                        float killPoll = this.getKillPollution();
+                        if (killPoll > 0.0F) ChunkPollutionManager.pollute(world, i, j, k, killPoll);
                     }
                 }
             }
@@ -240,8 +254,15 @@ public class BlockBloodSaw
         return false;
     }
 
+    protected boolean requiresMechanicalPower() { return true; }
+    public int getSawStress() { return 28; }
+    protected int getSawCutTicks() { return 50; }
+    protected int getSawMobDamage() { return 8; }
+    protected float getKillPollution() { return 10.0F; }
+    protected boolean hasBonusKillLoot() { return false; }
+
     protected boolean isCurrentPowerStateValid(World world, int i, int j, int k) {
-        boolean bReceivingPower = true;
+        boolean bReceivingPower = this.isInputtingMechanicalPower(world, i, j, k);
         boolean bOn = this.isBlockOn(world, i, j, k);
         return bOn == bReceivingPower;
     }
@@ -269,7 +290,7 @@ public class BlockBloodSaw
             int targetMetadata = world.getBlockMetadata(targetPos.x, targetPos.y, targetPos.z);
             if (targetBlock != null && (targetBlock.blockMaterial.isSolid() || (BloodSawCraftingManager.instance.getRecipe(targetBlock, targetMetadata) != null) || SawCraftingManager.instance.getRecipe(targetBlock, targetMetadata) != null || targetBlock.doesBlockDropAsItemOnSaw(world, targetPos.x, targetPos.y, targetPos.z))) {
                 world.playSoundEffect((double) i + 0.5, (double) j + 0.5, (double) k + 0.5, "minecart.base", 0.2f + world.rand.nextFloat() * 0.1f, 1.9f + world.rand.nextFloat() * 0.1f);
-                world.scheduleBlockUpdate(i, j, k, this.blockID, 10);
+                world.scheduleBlockUpdate(i, j, k, this.blockID, Math.max(1, this.getSawCutTicks() / 5));
             }
         }
     }
@@ -359,6 +380,7 @@ public class BlockBloodSaw
             if (targetBlock.doesBlockBreakSaw(world, targetPos.x, targetPos.y, targetPos.z)) {
                 this.breakSaw(world, i, j, k);
             } else if (targetBlock.onBlockSawed(world, targetPos.x, targetPos.y, targetPos.z, i, j, k)) {
+                com.itlesports.nightmaremode.util.BatchDrive.completed(world, i, j, k);
                 this.emitSawParticles(world, targetPos.x, targetPos.y, targetPos.z, random);
             }
         }
@@ -382,12 +404,14 @@ public class BlockBloodSaw
 
     @Override
     public boolean canInputMechanicalPower() {
-        return false;
+        return this.requiresMechanicalPower();
     }
 
     @Override
     public boolean isInputtingMechanicalPower(World world, int i, int j, int k) {
-        return true;
+        if (!this.requiresMechanicalPower()) return true;
+        return MechPowerUtils.isBlockPoweredByAxle(world, i, j, k, this)
+                || MechPowerUtils.isBlockPoweredByHandCrank(world, i, j, k);
     }
 
     @Override

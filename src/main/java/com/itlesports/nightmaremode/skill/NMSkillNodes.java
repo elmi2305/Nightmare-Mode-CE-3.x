@@ -115,36 +115,36 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PINKBELL_4);
 
     public static final SkillNode BRING_ASHROOT_8 = bring(
-            "ashroot_8", "Ashroot", JourneyFlower.ASHROOT.flower, -5, 0,
+            "ashroot_8", "Ashroot", JourneyFlower.ASHROOT.flower, -5, -4,
             "Bring 8 Ashroot.", JourneyFlower.ASHROOT.flower.itemID, 0, false, 8,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false);
 
     public static final SkillNode BRING_ASHROOT_16 = deferred(bring(
-            "ashroot_16", "More Ashroot", JourneyFlower.ASHROOT.flower, -5, -1,
+            "ashroot_16", "More Ashroot", JourneyFlower.ASHROOT.flower, -5, -5,
             "Bring 16 Ashroot.", JourneyFlower.ASHROOT.flower.itemID, 0, false, 16,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ASHROOT_8);
 
     public static final SkillNode BRING_EMBER_FLOWER_8 = deferred(bring(
-            "ember_flower_8", "Ember Flower", JourneyFlower.EMBER_FLOWER.flower, -5, -6,
+            "ember_flower_8", "Ember Flower", JourneyFlower.EMBER_FLOWER.flower, -1, -6,
             "Bring 8 Ember Flower.", JourneyFlower.EMBER_FLOWER.flower.itemID, 0, false, 8,
             "Unlocks Strength Potion in Compound Brewing.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_ASHROOT_8, () -> NMSkillNodes.BRING_BREW_POWDER_8);
 
     public static final SkillNode BRING_EMBER_FLOWER_16 = deferred(bring(
-            "ember_flower_16", "More Ember Flower", JourneyFlower.EMBER_FLOWER.flower, -4, -6,
+            "ember_flower_16", "More Ember Flower", JourneyFlower.EMBER_FLOWER.flower, 0, -6,
             "Bring 16 Ember Flower.", JourneyFlower.EMBER_FLOWER.flower.itemID, 0, false, 16,
             "+1% brewing speed.", SkillRewardActions.addBrewingSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_EMBER_FLOWER_8);
 
     public static final SkillNode BRING_ASH_FERN_8 = deferred(bring(
-            "ash_fern_8", "Ash Fern", JourneyFlower.ASH_FERN.flower, 3, -6,
+            "ash_fern_8", "Ash Fern", JourneyFlower.ASH_FERN.flower, 7, -6,
             "Bring 8 Ash Fern.", JourneyFlower.ASH_FERN.flower.itemID, 0, false, 8,
             "Unlocks Glowstone Dust in Compound Brewing.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_EMBER_FLOWER_8);
 
     public static final SkillNode BRING_ASH_FERN_16 = deferred(bring(
-            "ash_fern_16", "More Ash Fern", JourneyFlower.ASH_FERN.flower, 4, -6,
+            "ash_fern_16", "More Ash Fern", JourneyFlower.ASH_FERN.flower, 8, -6,
             "Bring 16 Ash Fern.", JourneyFlower.ASH_FERN.flower.itemID, 0, false, 16,
             "+1% brewing speed.", SkillRewardActions.addBrewingSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ASH_FERN_8);
@@ -155,32 +155,44 @@ public final class NMSkillNodes {
             "Unlocks the Stone Rain Barrel.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_LOOSE_BRICK_OVEN_1);
 
+    public static final SkillNode BRING_CLAY_CUP_4 = deferred(filteredBring(
+            "clay_cup_4", "Hydration Discipline I", NMItems.clayCup, 3, 6,
+            "Bring 4 empty Clay Cups.", 4, (player, stack) -> stack.getItem() == NMItems.clayCup && ItemWaterVessel.isPlainEmpty(stack),
+            "15% slower thirst drain.", SkillRewardActions.hydrationDiscipline(15), HUSBANDRY, false),
+            () -> NMSkillNodes.BRING_CLAY_CUP_2);
+
     public static final SkillNode BRING_IRON_BOTTLE_1 = deferred(filteredBring(
-            "iron_bottle_1", "Iron Bottle", NMItems.ironBottle, 8, 7,
+            "iron_bottle_1", "Iron Bottle", NMItems.ironBottle, 7, 7,
             "Bring 1 empty Iron Bottle.", 1, (player, stack) -> stack.getItem() == NMItems.ironBottle && ItemWaterVessel.isPlainEmpty(stack),
             "Unlocks the Diamond Bottle.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_IRON_INGOT_8);
 
+    public static final SkillNode BRING_IRON_BOTTLE_2 = deferred(filteredBring(
+            "iron_bottle_2", "Hydration Discipline II", NMItems.ironBottle, 6, 7,
+            "Bring 2 empty Iron Bottles.", 2, (player, stack) -> stack.getItem() == NMItems.ironBottle && ItemWaterVessel.isPlainEmpty(stack),
+            "30% slower thirst drain (total).", SkillRewardActions.hydrationDiscipline(30), HUSBANDRY, false),
+            () -> NMSkillNodes.BRING_IRON_BOTTLE_1, () -> NMSkillNodes.BRING_CLAY_CUP_4);
+
     public static final SkillNode BRING_DIAMOND_BOTTLE_1 = deferred(filteredBring(
-            "diamond_bottle_1", "Diamond Bottle", NMItems.diamondBottle, 3, -5,
+            "diamond_bottle_1", "Diamond Bottle", NMItems.diamondBottle, 5, -5,
             "Bring 1 empty Diamond Bottle.", 1, (player, stack) -> stack.getItem() == NMItems.diamondBottle && ItemWaterVessel.isPlainEmpty(stack),
             "Unlocks the Coresteel Bottle.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_IRON_BOTTLE_1);
 
     public static final SkillNode BRING_CORESTEEL_BOTTLE_1 = deferred(filteredBring(
-            "coresteel_bottle_1", "Coresteel Bottle", NMItems.coresteelBottle, -3, -6,
+            "coresteel_bottle_1", "Coresteel Bottle", NMItems.coresteelBottle, 1, -6,
             "Bring 1 empty Coresteel Bottle.", 1, (player, stack) -> stack.getItem() == NMItems.coresteelBottle && ItemWaterVessel.isPlainEmpty(stack),
             "Unlocks the Steel Bottle.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_DIAMOND_BOTTLE_1);
 
     public static final SkillNode BRING_STEEL_BOTTLE_1 = deferred(filteredBring(
-            "steel_bottle_1", "Steel Bottle", NMItems.steelBottle, 5, -6,
+            "steel_bottle_1", "Steel Bottle", NMItems.steelBottle, 9, -6,
             "Bring 1 empty Steel Bottle.", 1, (player, stack) -> stack.getItem() == NMItems.steelBottle && ItemWaterVessel.isPlainEmpty(stack),
             "Unlocks the Phase Steel Bottle.", (player, world) -> {}, HUSBANDRY, true),
             () -> NMSkillNodes.BRING_CORESTEEL_BOTTLE_1);
 
     public static final SkillNode BRING_PHASE_STEEL_BOTTLE_1 = deferred(filteredBring(
-            "phase_steel_bottle_1", "Phase Steel Bottle", NMItems.phaseSteelBottle, 10, -6,
+            "phase_steel_bottle_1", "Phase Steel Bottle", NMItems.phaseSteelBottle, 10, -2,
             "Bring 1 empty Phase Steel Bottle.", 1, (player, stack) -> stack.getItem() == NMItems.phaseSteelBottle && ItemWaterVessel.isPlainEmpty(stack),
             "Completes the bottle hand-in line.", (player, world) -> {}, HUSBANDRY, false),
             () -> NMSkillNodes.BRING_STEEL_BOTTLE_1);
@@ -240,7 +252,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_STRATA_TWO_LOOSE_COBBLESTONE_32);
 
     public static final SkillNode BRING_STRATA_THREE_LOOSE_COBBLESTONE_128 = deferred(bring(
-            "bring_strata_three_loose_cobblestone_128", "Blackstone Bastion", new ItemStack(BTWBlocks.looseCobblestone, 1, 8), -4, 2,
+            "bring_strata_three_loose_cobblestone_128", "Blackstone Bastion", new ItemStack(BTWBlocks.looseCobblestone, 1, 8), -4, -2,
             "Bring 128 strata-three loose cobblestone.", BTWBlocks.looseCobblestone.blockID, 8, true, 128,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false),
             () -> NMSkillNodes.BRING_BLACKSTONE_64);
@@ -264,13 +276,13 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_IRON_INGOT_8, () -> NMSkillNodes.BRING_IRON_ORE_CHUNK_8);
 
     public static final SkillNode BRING_IRON_NUGGET_128 = deferred(bring(
-            "bring_iron_nugget_128", "Forged Resolve", BTWItems.ironNugget, -4, 1,
+            "bring_iron_nugget_128", "Forged Resolve", BTWItems.ironNugget, -4, -3,
             "Bring 128 iron nuggets.", BTWItems.ironNugget.itemID, 0, false, 128,
             "Unlocks Additional Recipes. +5% Melee damage.", SkillRewardActions.addMeleeDamage(0.05F), MINING, false),
             () -> NMSkillNodes.BRING_IRON_NUGGET_32, () -> NMSkillNodes.BRING_DIAMOND_INGOT_8);
 
     public static final SkillNode BRING_IRON_NUGGET_512 = deferred(bring(
-            "bring_iron_nugget_512", "Iron Reserve", BTWItems.ironNugget, -4, 0,
+            "bring_iron_nugget_512", "Iron Reserve", BTWItems.ironNugget, -4, -4,
             "Bring 512 iron nuggets.", BTWItems.ironNugget.itemID, 0, false, 512,
             "Unlocks Additional Recipes. +5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.05F), MINING, false),
             () -> NMSkillNodes.BRING_IRON_NUGGET_128);
@@ -380,7 +392,7 @@ public final class NMSkillNodes {
             "blackstone_authority",
             "Blackstone Authority",
             BTWTags.looseCobblestones.getItems().get(2).copy(),
-            -4, 3,
+            -4, -1,
             "Bring 64 loose blackstone (strata-three cobblestone, mined with a diamond pickaxe).",
             BTWTags.looseCobblestones.getItems().get(2).itemID, 8, true, 64,
             "+5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.05F),
@@ -394,7 +406,7 @@ public final class NMSkillNodes {
             "perfect_diamond_yield",
             "Perfect Diamond Yield",
             NMItems.refinedDiamondIngot,
-            -4, -4,
+            3, -5,
             "Bring 1 refined diamond ingot.",
             NMItems.refinedDiamondIngot.itemID, 0, false, 1,
             "Diamond ore always drops diamond-bearing rock.", SkillRewardActions.guaranteeDiamondRockDrop(),
@@ -404,7 +416,7 @@ public final class NMSkillNodes {
             "nickel_duplication",
             "Nickel Duplication",
             NMBlocks.nickelOre,
-            -4, 8,
+            -5, 1,
             "Mine 500 nickel ore.",
             (p, w) -> SkillHandler.getPlayerData(p).nickelOreMined >= 500,
             "Nickel ore gains a 10% chance to drop a second rock.", SkillRewardActions.addDoubleNickelRockChance(0.10F),
@@ -427,7 +439,7 @@ public final class NMSkillNodes {
             "nether_obsidian",
             "Crude Portal Theory",
             new ItemStack(Block.obsidian, 1, 1),
-            -3, -1,
+            -2, -4,
             "Bring 16 crude obsidian.",
             Block.obsidian.blockID, 1, true, 16,
             "+1 to Nether Access unlock",
@@ -448,7 +460,7 @@ public final class NMSkillNodes {
             "diamond_anvil",
             "Anvil Diamond Theory",
             NMBlocks.ironAnvil,
-            -3, 5,
+            -3, 1,
             "Bring 1 iron anvil.",
             NMBlocks.ironAnvil.blockID, 0, false, 1,
             "+1 to Diamond Extraction unlock.", SkillRewardActions.addDiamondHarvestProgress(),
@@ -479,7 +491,7 @@ public final class NMSkillNodes {
             "failed_refinement",
             "Failure Analysis",
             NMItems.failedDiamondRefinement,
-            8, -3,
+            8, 1,
             "Bring 16 failed diamond refinement.",
             NMItems.failedDiamondRefinement.itemID, 0, false, 16,
             "+10% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.10F),
@@ -489,7 +501,7 @@ public final class NMSkillNodes {
             "cave_oxygen",
             "Cave Breathing",
             NMItems.diamondBearingRock,
-            -3, 3,
+            -3, -1,
             "Bring 16 diamond-bearing rock.",
             NMItems.diamondBearingRock.itemID, 0, false, 16,
             "10% less oxygen loss in caves. +10% second nickel-bearing rock chance.", combine(SkillRewardActions.addOxygenLossReduction(0.10F), SkillRewardActions.addDoubleNickelRockChance(0.10F)),
@@ -541,7 +553,7 @@ public final class NMSkillNodes {
             "nether_diamond_hammer",
             "Diamond Metalworking",
             NMItems.diamondHammer,
-            8, 0,
+            8, 4,
             "Bring 1 diamond hammer.",
             NMItems.diamondHammer.itemID, 0, false, 1,
             "+5% global iron-pile chance.", SkillRewardActions.addGlobalIronPileChance(0.05F),
@@ -561,7 +573,7 @@ public final class NMSkillNodes {
             "steel_hammer_damage",
             "Steel-Driven Violence",
             NMItems.steelHammer,
-            9, 7,
+            2, 8,
             "Bring 1 steel hammer.",
             NMItems.steelHammer.itemID, 0, false, 1,
             "+5% melee damage.", SkillRewardActions.addMeleeDamage(0.05F),
@@ -602,7 +614,7 @@ public final class NMSkillNodes {
             "dense_core_metallurgy",
             "Dense-Core Metallurgy",
             NMItems.denseNetherrackCore,
-            -4, -3,
+            -2, -5,
             "Bring 16 dense netherrack cores.",
             NMItems.denseNetherrackCore.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F),
@@ -634,7 +646,7 @@ public final class NMSkillNodes {
             "diamond_toolmaking",
             "Diamond Toolmaking",
             BTWItems.diamondIngot,
-            -3, 1,
+            -3, -3,
             "Bring 2 diamond ingots.",
             BTWItems.diamondIngot.itemID, 0, false, 2,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -660,7 +672,7 @@ public final class NMSkillNodes {
             "deadzone_foundry",
             "Deadzone Foundry",
             NMItems.deadzoneShard,
-            7, -5,
+            9, 1,
             "Bring 64 deadzone shards.",
             NMItems.deadzoneShard.itemID, 0, false, 64,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F),
@@ -685,61 +697,75 @@ public final class NMSkillNodes {
             BRING_CARBON_RICH_IRON_MIX_16);
 
     public static final SkillNode BRING_REINFORCED_IRON_PLATE_32 = bring(
-            "reinforced_iron_lamination", "Reinforced Iron Lamination", NMItems.reinforcedIronPlate, 2, 8,
+            "reinforced_iron_lamination", "Reinforced Iron Lamination", NMItems.reinforcedIronPlate, -5, 7,
             "Bring 32 Reinforced Iron plates.", NMItems.reinforcedIronPlate.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_REINFORCED_IRON_INGOT_32);
 
     public static final SkillNode BRING_THERMAL_LAMINATE_4 = bring(
-            "thermal_suiting", "Thermal Suiting", NMItems.thermalLaminate, 7, 8,
+            "thermal_suiting", "Thermal Suiting", NMItems.thermalLaminate, -1, 8,
             "Bring 4 thermal laminates.", NMItems.thermalLaminate.itemID, 0, false, 4,
             "Unlocks Additional Recipes. 1% less heat damage.", SkillRewardActions.addHeatDamageReduction(0.01F), MINING, false);
 
     public static final SkillNode BRING_QUARTZGLASS_INGOT_8 = bring(
-            "quartz_lamination", "Quartz Lamination", NMItems.quartzglassIngot, 3, -4,
+            "quartz_lamination", "Quartz Lamination", NMItems.quartzglassIngot, 7, -4,
             "Bring 8 quartzglass ingots.", NMItems.quartzglassIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false);
 
     public static final SkillNode BRING_QUARTZGLASS_PLATE_8 = bring(
-            "quartzglass_pressure_lamination", "Quartzglass Pressure Lamination", NMItems.quartzglassPlate, 7, -4,
+            "quartzglass_pressure_lamination", "Quartzglass Pressure Lamination", NMItems.quartzglassPlate, 8, -1,
             "Bring 8 quartzglass plates.", NMItems.quartzglassPlate.itemID, 0, false, 8,
             "Unlocks Additional Recipes. 5% less oxygen loss.", SkillRewardActions.addOxygenLossReduction(0.05F), MINING, false,
             BRING_QUARTZGLASS_INGOT_8);
 
     public static final SkillNode BRING_TUNGSTEN_PLATE_8 = bring(
-            "tungsten_armory", "Tungsten Armory", NMItems.tungstenPlate, 1, 7,
+            "tungsten_armory", "Tungsten Armory", NMItems.tungstenPlate, -3, 7,
             "Bring 8 tungsten plates.", NMItems.tungstenPlate.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false);
 
+    public static final SkillNode BRING_TEMPERSTEEL_INGOT_4 = deferred(bring(
+            "tempersteel_tempering", "Tempersteel Tempering", NMItems.tempersteelIngot, 1, -5,
+            "Bring 4 tempersteel ingots.", NMItems.tempersteelIngot.itemID, 0, false, 4,
+            "Unlocks Tempersteel tools and armor. +1% block breaking speed.",
+            SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false),
+            () -> NMSkillNodes.BRING_TUNGSTEN_PLATE_8,
+            () -> NMSkillNodes.BRING_DENSE_NETHERRACK_CORE_16);
+
+    public static final SkillNode BRING_TEMPERSTEEL_INGOT_8 = bring(
+            "tempersteel_fieldwork", "Tempersteel Fieldwork", NMItems.tempersteelIngot, 2, -5,
+            "Bring 8 tempersteel ingots.", NMItems.tempersteelIngot.itemID, 0, false, 8,
+            "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F),
+            MINING, false, BRING_TEMPERSTEEL_INGOT_4);
+
     public static final SkillNode BRING_CORESTEEL_INGOT_8 = bring(
-            "coresteel_heat_sinks", "Coresteel Heat Sinks", NMItems.coresteelIngot, 0, -5,
+            "coresteel_heat_sinks", "Coresteel Heat Sinks", NMItems.coresteelIngot, 8, -5,
             "Bring 8 coresteel ingots.", NMItems.coresteelIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. 1% less heat damage. +4% carcass harvesting speed. +1 permanent hotbar slot as an alternative to XP.", combine(SkillRewardActions.addHeatDamageReduction(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.04F), SkillRewardActions.addPermanentXpHotbarSlots(1)), MINING, false);
 
     public static final SkillNode BRING_CORESTEEL_PLATE_8 = bring(
-            "coresteel_lamination", "Coresteel Lamination", NMItems.coresteelPlate, 1, -5,
+            "coresteel_lamination", "Coresteel Lamination", NMItems.coresteelPlate, 9, -5,
             "Bring 8 Coresteel plates.", NMItems.coresteelPlate.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_CORESTEEL_INGOT_8);
 
     public static final SkillNode BRING_UNSTABLE_DEADZONE_CHARGE_4 = bring(
-            "deadzone_armory", "Deadzone Armory", NMItems.unstableDeadzoneCharge, 9, 0,
+            "deadzone_armory", "Deadzone Armory", NMItems.unstableDeadzoneCharge, 9, 8,
             "Bring 4 unstable deadzone charges.", NMItems.unstableDeadzoneCharge.itemID, 0, false, 4,
             "Unlocks Additional Recipes. 1% less heat damage.", SkillRewardActions.addHeatDamageReduction(0.01F), MINING, false);
 
     public static final SkillNode BRING_DEADZONE_ALLOY_PLATE_8 = bring(
-            "deadzone_lamination", "Deadzone Lamination", NMItems.deadzoneAlloyPlate, 9, 3,
+            "deadzone_lamination", "Deadzone Lamination", NMItems.deadzoneAlloyPlate, 6, 8,
             "Bring 8 Deadzone Alloy plates.", NMItems.deadzoneAlloyPlate.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_UNSTABLE_DEADZONE_CHARGE_4);
 
     public static final SkillNode BRING_PRESSURE_REGULATOR_2 = bring(
-            "pressure_engineering", "Pressure Engineering", NMItems.pressureRegulator, 0, 7,
+            "pressure_engineering", "Pressure Engineering", NMItems.pressureRegulator, -4, 7,
             "Bring 2 pressure regulators.", NMItems.pressureRegulator.itemID, 0, false, 2,
             "Unlocks Additional Recipes. 5% less oxygen loss.", SkillRewardActions.addOxygenLossReduction(0.05F), MINING, false);
 
     public static final SkillNode BRING_BLACKGLASS_PLATE_4 = bring(
-            "blackglass_lamination", "Blackglass Lamination", NMItems.blackglassPlate, -1, 7,
+            "blackglass_lamination", "Blackglass Lamination", NMItems.blackglassPlate, -4, 6,
             "Bring 4 blackglass plates.", NMItems.blackglassPlate.itemID, 0, false, 4,
             "Unlocks Additional Recipes. 5% less oxygen loss.", SkillRewardActions.addOxygenLossReduction(0.05F), MINING, false);
 
@@ -749,7 +775,7 @@ public final class NMSkillNodes {
             "Unlocks Additional Recipes. 5% less oxygen loss.", SkillRewardActions.addOxygenLossReduction(0.05F), MINING, false);
 
     public static final SkillNode BRING_SOLAR_CLOTH_4 = bring(
-            "solar_expedition", "Solar Expedition", NMItems.solarCloth, 5, 8,
+            "solar_expedition", "Solar Expedition", NMItems.solarCloth, -3, 8,
             "Bring 4 solar cloth.", NMItems.solarCloth.itemID, 0, false, 4,
             "Unlocks Additional Recipes. 1% less heat damage.", SkillRewardActions.addHeatDamageReduction(0.01F), MINING, false);
 
@@ -781,7 +807,7 @@ public final class NMSkillNodes {
             "Unlocks Additional Recipes. 1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), KNOWLEDGE, false,
             BRING_PRISMATIC_INGOT_8);
     public static final SkillNode BRING_REFINED_PRISMA_ARMOR = itemSet(
-            "refined_prisma", "Refined Prisma Wardrobe", NMItems.refinedPrismaChestplate, -3, 1,
+            "refined_prisma", "Refined Prisma Wardrobe", NMItems.refinedPrismaChestplate, -3, -1,
             "Bring a full Refined Prisma armor set.", new Item[]{
                     NMItems.refinedPrismaHelmet, NMItems.refinedPrismaChestplate,
                     NMItems.refinedPrismaLeggings, NMItems.refinedPrismaBoots},
@@ -797,20 +823,20 @@ public final class NMSkillNodes {
             "Bring 8 Dark Ingots.", NMItems.darkIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. 1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), RITUAL, false);
     public static final SkillNode BRING_SEALED_QUICKSILVER_INGOT_4 = bring(
-            "mercury_sealing", "Mercury Sealing", NMItems.sealedQuicksilverIngot, 8, -3,
+            "mercury_sealing", "Mercury Sealing", NMItems.sealedQuicksilverIngot, 8, -1,
             "Bring 4 Sealed Quicksilver ingots.", NMItems.sealedQuicksilverIngot.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false);
     public static final SkillNode BRING_SEALED_QUICKSILVER_PLATE_4 = bring(
-            "mercury_lamination", "Quicksilver Lamination", NMItems.sealedQuicksilverPlate, 8, -1,
+            "mercury_lamination", "Quicksilver Lamination", NMItems.sealedQuicksilverPlate, 8, 1,
             "Bring 4 Sealed Quicksilver plates.", NMItems.sealedQuicksilverPlate.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false,
             BRING_SEALED_QUICKSILVER_INGOT_4);
     public static final SkillNode BRING_ENDSTONE_CERAMIC_PLATE_8 = bring(
-            "endstone_ceramic_lamination", "Endstone Ceramic Lamination", NMItems.endstonePlate, 8, 1,
+            "endstone_ceramic_lamination", "Endstone Ceramic Lamination", NMItems.endstonePlate, 8, 3,
             "Bring 8 Endstone Ceramic plates.", NMItems.endstonePlate.itemID, 0, false, 8,
             "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), KNOWLEDGE, false);
     public static final SkillNode BRING_ENDSTONE_ANCHOR_ARMOR = itemSet(
-            "endstone_anchor", "Endstone Anchor Wardrobe", NMItems.endstoneChest, 8, 2,
+            "endstone_anchor", "Endstone Anchor Wardrobe", NMItems.endstoneChest, 8, 4,
             "Bring a full Endstone Anchor armor set.", new Item[]{
                     NMItems.endstoneHelmet, NMItems.endstoneChest,
                     NMItems.endstoneLeggings, NMItems.endstoneBoots},
@@ -820,7 +846,7 @@ public final class NMSkillNodes {
             "road_engineering",
             "Road Engineering",
             NMBlocks.blockRoad,
-            0, 6,
+            -3, 5,
             "Bring 64 road blocks.",
             NMBlocks.blockRoad.blockID, 0, false, 64,
             "Unlocks Additional Recipes. +5% movement speed.", SkillRewardActions.addMovementSpeed(0.05F),
@@ -829,14 +855,14 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PRECISION_CRYSTAL_GEAR_2);
 
     public static final SkillNode BRING_PLATINUM_INGOT_4 = deferred(bring(
-            "platinum_ingot_4", "Platinum Tools", NMItems.platinumIngot, -4, -5,
+            "platinum_ingot_4", "Platinum Tools", NMItems.platinumIngot, 4, -5,
             "Bring 4 platinum ingots.", NMItems.platinumIngot.itemID, 0, false, 4,
             "Unlocks platinum armor and tools.", (player, world) -> {}, MINING, false),
             () -> NMSkillNodes.MINE_DIAMOND_ORE_100,
             () -> NMSkillNodes.BRING_DIAMOND_INGOT_8);
 
     public static final SkillNode BRING_PLATINUM_INGOT_8 = bring(
-            "platinum_ingot_8", "Platinum Stockpile", NMItems.platinumIngot, -3, -5,
+            "platinum_ingot_8", "Platinum Stockpile", NMItems.platinumIngot, 5, -5,
             "Bring 8 platinum ingots.", NMItems.platinumIngot.itemID, 0, false, 8,
             "Unlocks the Soulforged Armory hand-in.", (player, world) -> {}, MINING, false, BRING_PLATINUM_INGOT_4);
 
@@ -844,7 +870,7 @@ public final class NMSkillNodes {
             "soulforged_armory",
             "Soulforged Armory",
             BTWItems.soulforgedSteelIngot,
-            8, -5,
+            9, 2,
             "Bring 8 soulforged steel ingots.",
             BTWItems.soulforgedSteelIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -857,7 +883,7 @@ public final class NMSkillNodes {
             "steel_logistics",
             "Steel Logistics",
             NMItems.steelBunch,
-            9, -2,
+            9, 6,
             "Bring 8 steel bunches.",
             NMItems.steelBunch.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -914,7 +940,7 @@ public final class NMSkillNodes {
             "mail_16",
             "Mail Assembly",
             BTWItems.mail,
-            -1, 8,
+            -5, 4,
             "Bring 16 mail.",
             BTWItems.mail.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -1041,7 +1067,7 @@ public final class NMSkillNodes {
             "diamonds_16",
             "Diamond Reclamation",
             Item.diamond,
-            8, 4,
+            7, 7,
             "Bring 16 diamonds.",
             Item.diamond.itemID, 0, false, 16,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -1061,7 +1087,7 @@ public final class NMSkillNodes {
             "diamond_ingots_8",
             "Diamond Industry",
             BTWItems.diamondIngot,
-            -4, 6,
+            -4, 2,
             "Bring 8 diamond ingots.",
             BTWItems.diamondIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -1071,7 +1097,7 @@ public final class NMSkillNodes {
             "steel_nuggets_32",
             "Steel Consolidation",
             BTWItems.steelNugget,
-            9, -1,
+            9, 7,
             "Bring 32 steel nuggets.",
             BTWItems.steelNugget.itemID, 0, false, 32,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F),
@@ -1081,7 +1107,7 @@ public final class NMSkillNodes {
             "soulforged_ingots_16",
             "Soulforged Toolmaking",
             BTWItems.soulforgedSteelIngot,
-            9, 5,
+            4, 8,
             "Bring 16 soulforged steel ingots.",
             BTWItems.soulforgedSteelIngot.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed. +10% carcass harvesting speed.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.10F)),
@@ -1091,7 +1117,7 @@ public final class NMSkillNodes {
             "steel_armor_plates_16",
             "Plate Armoring",
             BTWItems.steelArmorPlate,
-            9, 6,
+            3, 8,
             "Bring 16 steel armor plates.",
             BTWItems.steelArmorPlate.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F),
@@ -1136,7 +1162,7 @@ public final class NMSkillNodes {
             "sapling_planter",
             "Forest Planter",
             Block.sapling,
-            3, 6,
+            2, 6,
             "Plant 100 saplings.",
             (p, w) -> SkillHandler.getPlayerData(p).saplingsPlanted >= 100,
             "+5% twig drop chance.", SkillRewardActions.addTwigDropChance(0.05F),
@@ -1168,7 +1194,7 @@ public final class NMSkillNodes {
             "nether_tamer_8",
             "Portal Animal Offering",
             Item.leash,
-            -3, 2,
+            -3, 1,
             "Tame 8 animals.",
             (p, w) -> SkillHandler.getPlayerData(p).animalsTamed >= 8,
             "+1 to Nether Access unlock. -3% pollution produced globally.", combine(SkillRewardActions.addNetherAccessProgress(), SkillRewardActions.addGlobalPollutionReduction(0.03F)),
@@ -1178,7 +1204,7 @@ public final class NMSkillNodes {
             "xp_cap_removal",
             "Weed Transcendence",
             BTWItems.hempSeeds,
-            -3, 1,
+            -3, 0,
             "Remove weeds 500 times.",
             (p, w) -> SkillHandler.getPlayerData(p).weedsRemoved >= 500,
             "Experience level can exceed 30.", SkillRewardActions.unlockXpAboveThirty(),
@@ -1259,7 +1285,7 @@ public final class NMSkillNodes {
             "bedroll_recipe",
             "Portable Bedding",
             BTWItems.wool,
-            -3, -3,
+            -3, -4,
             "Bring 128 wool.",
             BTWItems.wool.itemID, 0, false, 128,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1269,7 +1295,7 @@ public final class NMSkillNodes {
             "chicken_feed_recipe",
             "Feathered Nutrition",
             Item.feather,
-            -3, 5,
+            -3, 4,
             "Bring 64 feathers.",
             Item.feather.itemID, 0, false, 64,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1279,7 +1305,7 @@ public final class NMSkillNodes {
             "leather_breeding",
             "Breeder's Leather",
             Item.leather,
-            9, -2,
+            9, 2,
             "Breed 50 animals.",
             (p, w) -> com.itlesports.nightmaremode.util.EasyBalance.statCount(SkillHandler.getPlayerData(p).animalsBred) >= 50,
             "+10% mob drops.", SkillRewardActions.addMobLootChance(0.1f),
@@ -1289,7 +1315,7 @@ public final class NMSkillNodes {
             "better_lithium_salt",
             "Sweet Lithium",
             Item.reed,
-            4, -5,
+            6, -5,
             "Bring 256 sugar cane.",
             Item.reed.itemID, 0, false, 256,
             "Unlocks Additional Recipes. +2% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.02F),
@@ -1299,7 +1325,7 @@ public final class NMSkillNodes {
             "cake_recipe",
             "Dairy Patissier",
             Item.bucketMilk,
-            -3, 3,
+            -3, 2,
             "Milk cows 100 times.",
             (p, w) -> SkillHandler.getPlayerData(p).cowsMilked >= 100,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1309,7 +1335,7 @@ public final class NMSkillNodes {
             "pumpkin_fiber",
             "Pumpkin Mulch",
             BTWBlocks.freshPumpkin,
-            -1, 6,
+            -2, 6,
             "Bring 64 pumpkins.",
             BTWBlocks.freshPumpkin.blockID, 0, false, 64,
             "+10% tall-grass plant-fiber chance.", SkillRewardActions.addTallGrassPlantFiberChance(0.10F),
@@ -1340,7 +1366,7 @@ public final class NMSkillNodes {
             "oxygen_mask_recipe",
             "Fiber Filtration",
             NMItems.driedPlantFiber,
-            1, -5,
+            3, -5,
             "Bring 300 dried plant fiber.",
             NMItems.driedPlantFiber.itemID, 0, false, 300,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1360,7 +1386,7 @@ public final class NMSkillNodes {
             "melon_damage",
             "Melon Musculature",
             Block.melon,
-            -2, 6,
+            -3, 6,
             "Bring 64 melon blocks.",
             Block.melon.blockID, 0, false, 64,
             "+1% melee damage.", SkillRewardActions.addMeleeDamage(0.01F),
@@ -1392,7 +1418,7 @@ public final class NMSkillNodes {
             "bonemeal_fiber",
             "Bonemeal Fiber",
             new ItemStack(Item.dyePowder, 1, 15),
-            9, -5,
+            9, -1,
             "Bring 256 bonemeal.",
             Item.dyePowder.itemID, 15, true, 256,
             "+10% tall-grass plant-fiber chance. +12% millstone processing speed.", combine(SkillRewardActions.addTallGrassPlantFiberChance(0.10F), SkillRewardActions.addMillstoneSpeed(0.12F)),
@@ -1402,7 +1428,7 @@ public final class NMSkillNodes {
             "nether_wart_farming",
             "Weed Sovereignty",
             Item.netherStalkSeeds,
-            -3, 0,
+            -3, -1,
             "Remove weeds 1,000 times.",
             (p, w) -> SkillHandler.getPlayerData(p).weedsRemoved >= 1000,
             "Nether wart can be farmed.", SkillRewardActions.unlockNetherWartFarming(),
@@ -1505,7 +1531,7 @@ public final class NMSkillNodes {
             "biome_nether_progress",
             "Portal Site Survey",
             Item.map,
-            2, -5,
+            4, -5,
             "Visit 10 unique biomes.",
             (p, w) -> SkillHandler.getPlayerData(p).getVisitedBiomeCount() >= 10,
             "+1 to Nether Access unlock. -3% pollution produced globally.", combine(SkillRewardActions.addNetherAccessProgress(), SkillRewardActions.addGlobalPollutionReduction(0.03F)),
@@ -1569,7 +1595,7 @@ public final class NMSkillNodes {
             "hemp_fibers_32",
             "Ropework",
             BTWItems.hempFibers,
-            9, 0,
+            9, 4,
             "Bring 32 hemp fibers.",
             BTWItems.hempFibers.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +2% hemp-seed chance.", SkillRewardActions.addHempSeedChance(0.02F),
@@ -1579,7 +1605,7 @@ public final class NMSkillNodes {
             "hemp_32",
             "Hemp Textile Stockpile",
             BTWItems.hemp,
-            9, -1,
+            9, 3,
             "Bring 32 hemp.",
             BTWItems.hemp.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +2% hemp-seed chance.", SkillRewardActions.addHempSeedChance(0.02F),
@@ -1589,7 +1615,7 @@ public final class NMSkillNodes {
             "leather_straps_16",
             "Strapped Joinery",
             BTWItems.leatherStrap,
-            9, 8,
+            5, 8,
             "Bring 16 leather straps.",
             BTWItems.leatherStrap.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% armor durability preservation. +1 to Nether Access unlock", combine(SkillRewardActions.addArmorDurabilitySaveChance(0.02F), SkillRewardActions.addNetherAccessProgress()),
@@ -1599,7 +1625,7 @@ public final class NMSkillNodes {
             "wool_16_needles",
             "Knitting Materials",
             BTWItems.wool,
-            -3, -2,
+            -3, -3,
             "Bring 16 wool.",
             BTWItems.wool.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% hemp-seed chance.", SkillRewardActions.addHempSeedChance(0.02F),
@@ -1609,7 +1635,7 @@ public final class NMSkillNodes {
             "knitting_needles_4",
             "Needlework Practice",
             BTWItems.knittingNeedles,
-            5, -5,
+            7, -5,
             "Bring 4 knitting needles.",
             BTWItems.knittingNeedles.itemID, 0, false, 4,
             "Unlocks Additional Recipes. +2% hemp-seed chance.", SkillRewardActions.addHempSeedChance(0.02F),
@@ -1620,7 +1646,7 @@ public final class NMSkillNodes {
             "wool_knit_16",
             "Knitted Protection",
             BTWItems.woolKnit,
-            6, -5,
+            8, -5,
             "Bring 16 wool knit.",
             BTWItems.woolKnit.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F),
@@ -1631,7 +1657,7 @@ public final class NMSkillNodes {
             "padding_16",
             "Padded Protection",
             BTWItems.padding,
-            9, 3,
+            9, 7,
             "Bring 16 padding.",
             BTWItems.padding.itemID, 0, false, 16,
             "Unlocks Additional Recipes. Villagers starve 2% slower.", SkillRewardActions.slowVillagerStarvationGlobally(0.98F),
@@ -1642,7 +1668,7 @@ public final class NMSkillNodes {
             "tanned_leather_16",
             "Tanned Armoring",
             BTWItems.tannedLeather,
-            9, 6,
+            7, 8,
             "Bring 16 tanned leather.",
             BTWItems.tannedLeather.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F),
@@ -1652,7 +1678,7 @@ public final class NMSkillNodes {
             "sugar_cane_16_wicker",
             "Wicker Supply",
             Item.reed,
-            -3, 6,
+            -3, 5,
             "Bring 16 sugar cane.",
             Item.reed.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1662,7 +1688,7 @@ public final class NMSkillNodes {
             "wicker_panes_16",
             "Wicker Architecture",
             BTWItems.wickerPane,
-            5, 8,
+            1, 8,
             "Bring 16 wicker panes.",
             BTWItems.wickerPane.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% hemp-seed chance.", SkillRewardActions.addHempSeedChance(0.02F),
@@ -1673,7 +1699,7 @@ public final class NMSkillNodes {
             "straw_32",
             "Thatching Stockpile",
             BTWItems.straw,
-            1, 6,
+            0, 6,
             "Bring 32 straw.",
             BTWItems.straw.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1683,7 +1709,7 @@ public final class NMSkillNodes {
             "potash_16",
             "Alkaline Chemistry",
             BTWItems.potash,
-            2, 8,
+            -2, 8,
             "Bring 16 potash.",
             BTWItems.potash.itemID, 0, false, 16,
             "+1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1693,7 +1719,7 @@ public final class NMSkillNodes {
             "dung_16",
             "Tanning Reagent",
             BTWItems.dung,
-            0, 6,
+            -1, 6,
             "Bring 16 dung.",
             BTWItems.dung.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1703,7 +1729,7 @@ public final class NMSkillNodes {
             "scoured_leather_16",
             "Whole-Hide Tanning",
             BTWItems.scouredLeather,
-            9, 4,
+            9, 8,
             "Bring 16 scoured leather.",
             BTWItems.scouredLeather.itemID, 0, false, 16,
             "+1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1713,7 +1739,7 @@ public final class NMSkillNodes {
             "cut_scoured_leather_16",
             "Cut-Hide Tanning",
             BTWItems.cutScouredLeather,
-            9, 5,
+            8, 8,
             "Bring 16 cut scoured leather.",
             BTWItems.cutScouredLeather.itemID, 0, false, 16,
             "+1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F),
@@ -1723,7 +1749,7 @@ public final class NMSkillNodes {
             "tallow_16",
             "Chandler's Reserve",
             BTWItems.tallow,
-            4, 8,
+            0, 8,
             "Bring 16 tallow.",
             BTWItems.tallow.itemID, 0, false, 16,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1733,7 +1759,7 @@ public final class NMSkillNodes {
             "flour_32",
             "Milled Flour Reserve",
             BTWItems.flour,
-            7, -5,
+            9, -3,
             "Bring 32 flour.",
             BTWItems.flour.itemID, 0, false, 32,
             "Unlocks Additional Recipes. 1% slower food spoilage. +16% millstone processing speed.", combine(SkillRewardActions.multiplyFoodSpoilageRate(0.99F), SkillRewardActions.addMillstoneSpeed(0.16F)),
@@ -1743,7 +1769,7 @@ public final class NMSkillNodes {
             "bread_dough_16",
             "Baker's Batch",
             BTWItems.breadDough,
-            8, -5,
+            9, -2,
             "Bring 16 bread dough.",
             BTWItems.breadDough.itemID, 0, false, 16,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1754,7 +1780,7 @@ public final class NMSkillNodes {
             "raw_eggs_16",
             "Egg Cookery",
             BTWItems.rawEgg,
-            -3, 4,
+            -3, 3,
             "Bring 16 raw eggs.",
             BTWItems.rawEgg.itemID, 0, false, 16,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1764,7 +1790,7 @@ public final class NMSkillNodes {
             "cocoa_beans_16",
             "Chocolate Cookery",
             BTWItems.cocoaBeans,
-            -3, -1,
+            -3, -2,
             "Bring 16 cocoa beans.",
             BTWItems.cocoaBeans.itemID, 0, false, 16,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1774,7 +1800,7 @@ public final class NMSkillNodes {
             "chocolate_16",
             "Cookie Dough Cookery",
             BTWItems.chocolate,
-            9, -3,
+            9, 1,
             "Bring 16 chocolate.",
             BTWItems.chocolate.itemID, 0, false, 16,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F),
@@ -1816,7 +1842,7 @@ public final class NMSkillNodes {
             "tanned_armor_set",
             "Complete Tanned Harness",
             BTWItems.tannedLeatherChest,
-            9, 7,
+            6, 8,
             "Bring a full set of tanned leather armor.",
             "Unlocks Additional Recipes. +2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F),
             HUSBANDRY, false),
@@ -2373,7 +2399,7 @@ public final class NMSkillNodes {
             "trade_500",
             "Market Certainty",
             Item.emerald,
-            -3, -3,
+            -2, -4,
             "Trade 500 times.",
             (p, w) -> SkillHandler.getPlayerData(p).tradesCompleted >= 500,
             "Villagers never change profession on level-up.", SkillRewardActions.setVillagerProfessionChangeChance(0.0F),
@@ -2582,7 +2608,7 @@ public final class NMSkillNodes {
             "infernal_scholarship",
             "Infernal Scholarship",
             BTWBlocks.infernalEnchanter,
-            -3, 3,
+            -3, 1,
             "Bring 16 ancient manuscripts.",
             Item.enchantedBook.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +10% XP gain.", SkillRewardActions.addXpGain(0.10F),
@@ -2626,7 +2652,7 @@ public final class NMSkillNodes {
             "rope_8",
             "Heavy Cordage",
             BTWItems.rope,
-            9, 1,
+            9, 5,
             "Bring 8 rope.",
             BTWItems.rope.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% rare-fish chance.", SkillRewardActions.addRareFishChance(0.01F),
@@ -2637,7 +2663,7 @@ public final class NMSkillNodes {
             "fabric_16",
             "Structural Fabric",
             BTWItems.fabric,
-            9, 2,
+            9, 6,
             "Bring 16 fabric.",
             BTWItems.fabric.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% hemp-seed chance. +1 to Nether Access unlock", combine(SkillRewardActions.addHempSeedChance(0.02F), SkillRewardActions.addNetherAccessProgress()),
@@ -2743,7 +2769,7 @@ public final class NMSkillNodes {
             "diamonds_8_precision",
             "Diamond Optics",
             Item.diamond,
-            -3, 4,
+            -3, 2,
             "Bring 8 diamonds.",
             Item.diamond.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +10% XP gain.", SkillRewardActions.addXpGain(0.10F),
@@ -2753,7 +2779,7 @@ public final class NMSkillNodes {
             "steel_pressure_plates_8",
             "Steel Detection",
             BTWBlocks.steelPressurePlate,
-            -3, -2,
+            -3, -4,
             "Bring 8 steel pressure plates.",
             BTWBlocks.steelPressurePlate.blockID, 0, false, 8,
             "Unlocks Additional Recipes. +2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F),
@@ -2867,7 +2893,7 @@ public final class NMSkillNodes {
             "librarian_ender_treatise",
             "Forbidden Ender Treatise",
             NMItems.librarianEnderTreatise,
-            -3, 2,
+            -3, 0,
             "Bring the Librarian's Ender Treatise.",
             NMItems.librarianEnderTreatise.itemID, 0, false, 1,
             "Unlocks Additional Recipes. 1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F),
@@ -2877,7 +2903,7 @@ public final class NMSkillNodes {
             "music_records_16",
             "Discographic Metallurgy",
             Item.record13,
-            -3, -1,
+            -3, -3,
             "Bring 16 music records.",
             "Unlocks Additional Recipes. +10% XP gain.", SkillRewardActions.addXpGain(0.10F),
             KNOWLEDGE, false);
@@ -2919,7 +2945,7 @@ public final class NMSkillNodes {
             "automation_achievements",
             "Iron Age Completionist",
             BTWBlocks.blockDispenser,
-            -3, 0,
+            -3, -2,
             "Complete every achievement in the Iron Age category.",
             (p, w) -> BTWAchievements.TAB_IRON_AGE.achievementList.stream()
                     .allMatch(achievement -> AchievementHandler.hasUnlocked(p, achievement)),
@@ -3464,7 +3490,7 @@ public final class NMSkillNodes {
             MINE_IRON_ORE_256);
 
     public static final SkillNode MINE_DIAMOND_ORE_100 = counter(
-            "mine_diamond_ore_100", "Diamond Census", Block.oreDiamond, -4, 7,
+            "mine_diamond_ore_100", "Diamond Census", Block.oreDiamond, -4, 3,
             "Mine 64 diamond ore.",
             (p, w) -> SkillHandler.getPlayerData(p).diamondOreMined >= 64,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false);
@@ -3516,42 +3542,42 @@ public final class NMSkillNodes {
     // husbandry
 
     public static final SkillNode BRING_BEDROLL = bring(
-            "bedroll_1", "Field Bedding", BTWItems.bedroll, 8, 8,
+            "bedroll_1", "Field Bedding", BTWItems.bedroll, 4, 8,
             "Bring 1 bedroll.", BTWItems.bedroll.itemID, 0, false, 1,
             "Unlocks Additional Recipes. 1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false);
 
     public static final SkillNode BRING_BED = bring(
-            "bed_1", "Permanent Bedding", Item.bed, 7, 8,
+            "bed_1", "Permanent Bedding", Item.bed, 3, 8,
             "Bring 1 bed.", Item.bed.itemID, 0, false, 1,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_BEDROLL);
 
     public static final SkillNode BRING_BED_36 = bring(
-            "beds_36", "Dormitory Quartermaster", Item.bed, 6, 8,
+            "beds_36", "Dormitory Quartermaster", Item.bed, 2, 8,
             "Bring 36 beds.", Item.bed.itemID, 0, false, 36,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_BED);
 
     public static final SkillNode BRING_VINE_TRAP_16 = bring(
-            "vine_traps_16", "Vine Trapper", new ItemStack(BTWBlocks.aestheticVegetation, 1, 0), 1, 8,
+            "vine_traps_16", "Vine Trapper", new ItemStack(BTWBlocks.aestheticVegetation, 1, 0), -3, 8,
             "Bring 16 vine traps.", BTWBlocks.aestheticVegetation.blockID, 0, true, 16,
             "+1% rare-fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false);
 
     public static final SkillNode BRING_VINE_256 = bring(
-            "vines_256", "Vine Stockpile", Block.vine, -1, -5,
+            "vines_256", "Vine Stockpile", Block.vine, 1, -5,
             "Bring 256 vines.", Block.vine.blockID, 0, false, 256,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F), HUSBANDRY, false);
 
     public static final SkillNode BRING_COCOA_POWDER_256 = bring(
-            "cocoa_powder_256", "Cocoa Milling", new ItemStack(Item.dyePowder, 1, 3), 9, -4,
+            "cocoa_powder_256", "Cocoa Milling", new ItemStack(Item.dyePowder, 1, 3), 9, 0,
             "Bring 256 cocoa powder.", Item.dyePowder.itemID, 3, true, 256,
             "Unlocks Additional Recipes. 1% slower food spoilage. +16% millstone processing speed.", combine(SkillRewardActions.multiplyFoodSpoilageRate(0.99F), SkillRewardActions.addMillstoneSpeed(0.16F)), HUSBANDRY, false);
 
     public static final SkillNode BRING_GLUE_SLURRY_16 = bring(
-            "glue_slurry_16", "Adhesive Slurry", NMItems.glueSlurry, -5, -2,
+            "glue_slurry_16", "Adhesive Slurry", NMItems.glueSlurry, -5, -6,
             "Bring 16 glue slurry.", NMItems.glueSlurry.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F), HUSBANDRY, false);
 
     public static final SkillNode BRING_PRESSED_GLUE_CAKE_16 = bring(
-            "pressed_glue_cakes_16", "Pressed Adhesive", NMItems.pressedGlueCake, -5, -3,
+            "pressed_glue_cakes_16", "Pressed Adhesive", NMItems.pressedGlueCake, -4, -6,
             "Bring 16 pressed glue cakes.", NMItems.pressedGlueCake.itemID, 0, false, 16,
             "+1% plant-fiber chance from tall grass.", SkillRewardActions.addTallGrassPlantFiberChance(0.01F), HUSBANDRY, false, BRING_GLUE_SLURRY_16);
 
@@ -3718,141 +3744,141 @@ public final class NMSkillNodes {
             new Item[]{NMItems.bloodHelmet, NMItems.bloodChestplate, NMItems.bloodLeggings, NMItems.bloodBoots}, "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), COMBAT, false);
 
     public static final SkillNode BRING_NETHERRACK_TIER_ONE_64 = bring(
-            "netherrack_tier_one_64", "First-Ring Stone", new ItemStack(Block.netherrack, 1, 2), -3, -2,
+            "netherrack_tier_one_64", "First-Ring Stone", new ItemStack(Block.netherrack, 1, 2), -1, -4,
             "Bring 64 tier-one netherrack.", Block.netherrack.blockID, 2, true, 64,
             "Unlocks Additional Recipes. +1% block breaking speed. -4% pollution produced globally.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addGlobalPollutionReduction(0.04F)), MINING, true, BRING_CRUDE_OBSIDIAN_16);
 
     public static final SkillNode BRING_NETHERRACK_TIER_ONE_256 = bring(
-            "netherrack_tier_one_256", "First-Ring Mason", new ItemStack(Block.netherrack, 1, 2), -3, -3,
+            "netherrack_tier_one_256", "First-Ring Mason", new ItemStack(Block.netherrack, 1, 2), 0, -4,
             "Bring 256 tier-one netherrack.", Block.netherrack.blockID, 2, true, 256,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false, BRING_NETHERRACK_TIER_ONE_64);
 
     public static final SkillNode BRING_NETHERRACK_TIER_ONE_1024 = bring(
-            "netherrack_tier_one_1024", "First-Ring Quarry", new ItemStack(Block.netherrack, 1, 2), 5, -4,
+            "netherrack_tier_one_1024", "First-Ring Quarry", new ItemStack(Block.netherrack, 1, 2), 8, -3,
             "Bring 1,024 tier-one netherrack.", Block.netherrack.blockID, 2, true, 1024,
             "+2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false, BRING_NETHERRACK_TIER_ONE_256);
 
     public static final SkillNode BRING_NETHERRACK_TIER_TWO_64 = bring(
-            "netherrack_tier_two_64", "Second-Ring Stone", new ItemStack(Block.netherrack, 1, 3), 6, -4,
+            "netherrack_tier_two_64", "Second-Ring Stone", new ItemStack(Block.netherrack, 1, 3), 8, -2,
             "Bring 64 tier-two netherrack.", Block.netherrack.blockID, 3, true, 64,
             "Unlocks Additional Recipes. +1% block breaking speed. -4% pollution produced globally.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addGlobalPollutionReduction(0.04F)), MINING, true, BRING_NETHERRACK_TIER_ONE_1024);
 
     public static final SkillNode BRING_NETHERRACK_TIER_TWO_256 = bring(
-            "netherrack_tier_two_256", "Second-Ring Mason", new ItemStack(Block.netherrack, 1, 3), -2, -5,
+            "netherrack_tier_two_256", "Second-Ring Mason", new ItemStack(Block.netherrack, 1, 3), 6, -5,
             "Bring 256 tier-two netherrack.", Block.netherrack.blockID, 3, true, 256,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false, BRING_NETHERRACK_TIER_TWO_64);
 
     public static final SkillNode BRING_NETHERRACK_TIER_TWO_1024 = bring(
-            "netherrack_tier_two_1024", "Second-Ring Quarry", new ItemStack(Block.netherrack, 1, 3), -1, -5,
+            "netherrack_tier_two_1024", "Second-Ring Quarry", new ItemStack(Block.netherrack, 1, 3), 7, -5,
             "Bring 1,024 tier-two netherrack.", Block.netherrack.blockID, 3, true, 1024,
             "+2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false, BRING_NETHERRACK_TIER_TWO_256);
 
     public static final SkillNode BRING_AZURE_SALT_16 = bring(
-            "azure_salt_16", "Azure Chemistry", NMItems.azureSalt, 3, -5,
+            "azure_salt_16", "Azure Chemistry", NMItems.azureSalt, 9, -3,
             "Bring 16 azure salt.", NMItems.azureSalt.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_NETHERRACK_TIER_TWO_64);
 
     public static final SkillNode BRING_AZURE_SLAG_16 = bring(
-            "azure_slag_16", "Azure Slagwork", NMItems.azureSlag, 4, -5,
+            "azure_slag_16", "Azure Slagwork", NMItems.azureSlag, 9, -2,
             "Bring 16 azure slag.", NMItems.azureSlag.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_AZURE_SALT_16);
 
     public static final SkillNode BRING_BRITTLE_AZURE_CAKE_16 = bring(
-            "brittle_azure_cake_16", "Brittle Azure", NMItems.brittleAzureCake, 5, -5,
+            "brittle_azure_cake_16", "Brittle Azure", NMItems.brittleAzureCake, 9, -1,
             "Bring 16 brittle azure cakes.", NMItems.brittleAzureCake.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_AZURE_SLAG_16);
 
     public static final SkillNode BRING_NETHERRACK_TIER_THREE_64 = bring(
-            "netherrack_tier_three_64", "Third-Ring Stone", new ItemStack(Block.netherrack, 1, 4), 6, -5,
+            "netherrack_tier_three_64", "Third-Ring Stone", new ItemStack(Block.netherrack, 1, 4), 9, 0,
             "Bring 64 tier-three netherrack.", Block.netherrack.blockID, 4, true, 64,
             "Unlocks Additional Recipes. +2% block breaking speed. -4% pollution produced globally.", combine(SkillRewardActions.addBlockBreakSpeed(0.02F), SkillRewardActions.addGlobalPollutionReduction(0.04F)), MINING, true,
             BRING_NETHERRACK_TIER_TWO_1024, BRING_BRITTLE_AZURE_CAKE_16);
 
     public static final SkillNode BRING_NETHERRACK_TIER_THREE_256 = bring(
-            "netherrack_tier_three_256", "Third-Ring Mason", new ItemStack(Block.netherrack, 1, 4), 9, -4,
+            "netherrack_tier_three_256", "Third-Ring Mason", new ItemStack(Block.netherrack, 1, 4), 9, 4,
             "Bring 256 tier-three netherrack.", Block.netherrack.blockID, 4, true, 256,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_NETHERRACK_TIER_THREE_64, KILL_WITHER, BRING_SOULFORGED_STEEL_INGOT_8);
 
     public static final SkillNode BRING_NETHERRACK_TIER_THREE_1024 = bring(
-            "netherrack_tier_three_1024", "Third-Ring Quarry", new ItemStack(Block.netherrack, 1, 4), 9, -3,
+            "netherrack_tier_three_1024", "Third-Ring Quarry", new ItemStack(Block.netherrack, 1, 4), 9, 5,
             "Bring 1,024 tier-three netherrack.", Block.netherrack.blockID, 4, true, 1024,
             "+2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_NETHERRACK_TIER_THREE_256, BRING_DEADZONE_SHARD_64);
 
     public static final SkillNode BRING_QUARTZ_DUST_32 = bring(
-            "quartz_dust_32", "Quartz Refining", NMItems.quartzDust, 2, -4,
+            "quartz_dust_32", "Quartz Refining", NMItems.quartzDust, 6, -4,
             "Bring 32 quartz dust.", NMItems.quartzDust.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +1% crystal drop chance. +20% millstone processing speed.", combine(SkillRewardActions.addCrystalDropChance(0.01F), SkillRewardActions.addMillstoneSpeed(0.20F)), MINING, false);
 
     public static final SkillNode BRING_QUARTZ_16 = bring(
-            "nether_quartz_16", "Quartz Survey", Item.netherQuartz, -4, -2,
+            "nether_quartz_16", "Quartz Survey", Item.netherQuartz, -3, -5,
             "Bring 16 nether quartz.", Item.netherQuartz.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% crystal drop chance.", SkillRewardActions.addCrystalDropChance(0.01F), MINING, false, BRING_QUARTZ_DUST_32);
 
 
     public static final SkillNode BRING_NETHER_STICK_16 = bring(
-            "nether_stick_16", "Infernal Handles", NMItems.netherStick, 4, -4,
+            "nether_stick_16", "Infernal Handles", NMItems.netherStick, 8, -4,
             "Bring 16 nether sticks.", NMItems.netherStick.itemID, 0, false, 16,
             "Unlock ability to mine Netherrack.", SkillRewardActions.unlockNetherrackMining(), MINING, false);
 
     public static final SkillNode BRING_NETHERRACK_CHUNK_16 = bring(
-            "netherrack_chunk_16", "Netherrack Aggregate", NMItems.netherrackChunk, -4, -1,
+            "netherrack_chunk_16", "Netherrack Aggregate", NMItems.netherrackChunk, -4, -5,
             "Bring 16 netherrack chunks.", NMItems.netherrackChunk.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false);
 
     public static final SkillNode BRING_TUNGSTEN_DUST_32 = bring(
-            "tungsten_dust_32", "Tungsten Dust Survey", NMItems.tungstenDust, 8, -2,
+            "tungsten_dust_32", "Tungsten Dust Survey", NMItems.tungstenDust, 8, 2,
             "Bring 32 tungsten dust.", NMItems.tungstenDust.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_QUARTZ_DUST_32);
 
     public static final SkillNode BRING_TUNGSTEN_CHUNK_16 = bring(
-            "tungsten_chunk_16", "Tungsten Prospecting", NMItems.tungstenChunk, 8, 1,
+            "tungsten_chunk_16", "Tungsten Prospecting", NMItems.tungstenChunk, 8, 5,
             "Bring 16 tungsten chunks.", NMItems.tungstenChunk.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false, BRING_TUNGSTEN_DUST_32);
 
     public static final SkillNode BRING_CRUSHED_TUNGSTEN_16 = bring(
-            "crushed_tungsten_16", "Tungsten Crushing", NMItems.crushedTungsten, 8, 2,
+            "crushed_tungsten_16", "Tungsten Crushing", NMItems.crushedTungsten, 8, 6,
             "Bring 16 crushed tungsten.", NMItems.crushedTungsten.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_TUNGSTEN_CHUNK_16);
 
     public static final SkillNode BRING_TUNGSTEN_CONCENTRATE_16 = bring(
-            "tungsten_concentrate_16", "Tungsten Concentration", NMItems.tungstenConcentrate, 8, 5,
+            "tungsten_concentrate_16", "Tungsten Concentration", NMItems.tungstenConcentrate, 6, 7,
             "Bring 16 tungsten concentrate.", NMItems.tungstenConcentrate.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_CRUSHED_TUNGSTEN_16);
 
     public static final SkillNode BRING_BRITTLE_TUNGSTEN_CAKE_16 = bring(
-            "brittle_tungsten_cake_16", "Brittle Tungsten", NMItems.brittleTungstenCake, 8, 6,
+            "brittle_tungsten_cake_16", "Brittle Tungsten", NMItems.brittleTungstenCake, 5, 7,
             "Bring 16 brittle tungsten cakes.", NMItems.brittleTungstenCake.itemID, 0, false, 16,
             "+5% kiln processing speed.", SkillRewardActions.addKilnSpeed(0.05F), MINING, false, BRING_TUNGSTEN_CONCENTRATE_16);
 
     public static final SkillNode BRING_TUNGSTEN_POWDER_32 = bring(
-            "tungsten_powder_32", "Tungsten Powderwork", NMItems.tungstenPowder, 8, 7,
+            "tungsten_powder_32", "Tungsten Powderwork", NMItems.tungstenPowder, 4, 7,
             "Bring 32 tungsten powder.", NMItems.tungstenPowder.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_BRITTLE_TUNGSTEN_CAKE_16);
 
     public static final SkillNode BRING_PURE_TUNGSTEN_CHUNK_16 = bring(
-            "pure_tungsten_chunk_16", "Pure Tungsten", NMItems.pureTungstenChunk, 7, 7,
+            "pure_tungsten_chunk_16", "Pure Tungsten", NMItems.pureTungstenChunk, 3, 7,
             "Bring 16 pure tungsten chunks.", NMItems.pureTungstenChunk.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_TUNGSTEN_POWDER_32);
 
     public static final SkillNode BRING_TUNGSTEN_NUGGET_32 = bring(
-            "tungsten_nugget_32", "Tungsten Casting", NMItems.tungstenNugget, 5, 7,
+            "tungsten_nugget_32", "Tungsten Casting", NMItems.tungstenNugget, 1, 7,
             "Bring 32 tungsten nuggets.", NMItems.tungstenNugget.itemID, 0, false, 32,
             "Unlocks Additional Recipes. +5% kiln processing speed.", SkillRewardActions.addKilnSpeed(0.05F), MINING, false, BRING_PURE_TUNGSTEN_CHUNK_16);
 
     public static final SkillNode BRING_TUNGSTEN_INGOT_8 = bring(
-            "tungsten_ingot_8", "Tungsten Metallurgy", NMItems.tungstenIngot, 4, 7,
+            "tungsten_ingot_8", "Tungsten Metallurgy", NMItems.tungstenIngot, 0, 7,
             "Bring 8 tungsten ingots.", NMItems.tungstenIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +1% block breaking speed. +4% carcass harvesting speed.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.04F)), MINING, false, BRING_TUNGSTEN_NUGGET_32);
 
     public static final SkillNode BRING_SEARING_SILVER_SCALE_4 = bring(
-            "searing_silver_scale_4", "Searing Silver", NMItems.searingSilverScale, 9, 1,
+            "searing_silver_scale_4", "Searing Silver", NMItems.searingSilverScale, 8, 8,
             "Bring 4 searing silver scales.", NMItems.searingSilverScale.itemID, 0, false, 4,
             "+10% mob loot chance.", SkillRewardActions.addMobLootChance(0.10F), MINING, false, BRING_AZURE_SALT_16);
 
     public static final SkillNode BRING_POTASSIUM_CRYSTAL_16 = bring(
-            "potassium_crystal_16", "Potassium Extraction", NMItems.potassiumCrystal, 6, 7,
+            "potassium_crystal_16", "Potassium Extraction", NMItems.potassiumCrystal, 2, 7,
             "Bring 16 potassium crystals.", NMItems.potassiumCrystal.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% crystal drop chance.", SkillRewardActions.addCrystalDropChance(0.01F), MINING, false, CRAFT_BOOK_64);
 
@@ -3862,27 +3888,27 @@ public final class NMSkillNodes {
             "Unlocks the Nitrogen Terrain Extractor and additional recipes. +1% crystal drop chance.", SkillRewardActions.addCrystalDropChance(0.01F), MINING, true, CRAFT_BOOK_64, BRING_BREW_POWDER_8);
 
     public static final SkillNode BRING_ACID_CRYSTAL_16 = bring(
-            "acid_crystal_16", "Acidity Extraction", NMItems.acidCrystal, 8, 3,
+            "acid_crystal_16", "Acidity Extraction", NMItems.acidCrystal, 8, 7,
             "Bring 16 acid crystals.", NMItems.acidCrystal.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% crystal drop chance.", SkillRewardActions.addCrystalDropChance(0.02F), MINING, false, CRAFT_BOOK_64);
 
     public static final SkillNode BRING_POROSITY_AGGREGATE_16 = bring(
-            "porosity_aggregate_16", "Porosity Extraction", NMItems.porosityAggregate, 8, -4,
+            "porosity_aggregate_16", "Porosity Extraction", NMItems.porosityAggregate, 8, 0,
             "Bring 16 porosity aggregate.", NMItems.porosityAggregate.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% crystal drop chance.", SkillRewardActions.addCrystalDropChance(0.02F), MINING, false, CRAFT_BOOK_64);
 
     public static final SkillNode BRING_SOUL_FLINT_4 = bring(
-            "nether_soul_flint_4", "Soul Flint Chiseling", NMItems.soulFlint, 1, -4,
+            "nether_soul_flint_4", "Soul Flint Chiseling", NMItems.soulFlint, 5, -4,
             "Bring 4 soul flint.", NMItems.soulFlint.itemID, 0, false, 4,
             "Unlocks Additional Recipes. +1% hammer durability preservation chance.", SkillRewardActions.addHammerDurabilitySaveChance(0.01F), MINING, false);
 
     public static final SkillNode BRING_SOUL_CHIP_16 = bring(
-            "soul_chip_16", "Soul Knapping", NMItems.soulChip, 0, -4,
+            "soul_chip_16", "Soul Knapping", NMItems.soulChip, 4, -4,
             "Bring 16 soul chips.", NMItems.soulChip.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% hammer durability preservation chance.", SkillRewardActions.addHammerDurabilitySaveChance(0.01F), MINING, false);
 
     public static final SkillNode BRING_PIG_HIDE_16 = bring(
-            "pig_hide_16", "Infernal Hidework", NMItems.pigHide, 3, 7,
+            "pig_hide_16", "Infernal Hidework", NMItems.pigHide, -1, 7,
             "Bring 16 pig hides.", NMItems.pigHide.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed. +4% carcass harvesting speed.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.04F)), MINING, false);
 
@@ -3893,53 +3919,53 @@ public final class NMSkillNodes {
 
 
     public static final SkillNode BRING_OBSIDIAN_POWDER_32 = bring(
-            "obsidian_powder_32", "Obsidian Grinding", NMItems.obsidianPowder, -3, -4,
+            "obsidian_powder_32", "Obsidian Grinding", NMItems.obsidianPowder, 1, -4,
             "Bring 32 obsidian powder.", NMItems.obsidianPowder.itemID, 0, false, 32,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_NETHERRACK_TIER_ONE_256);
 
     public static final SkillNode BRING_OBSIDIAN_PASTE_16 = bring(
-            "obsidian_paste_16", "Obsidian Binding", NMItems.obsidianPaste, -2, -4,
+            "obsidian_paste_16", "Obsidian Binding", NMItems.obsidianPaste, 2, -4,
             "Bring 16 obsidian paste.", NMItems.obsidianPaste.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_OBSIDIAN_POWDER_32);
 
     public static final SkillNode BRING_OBSIDIAN_BRICK_16 = bring(
-            "obsidian_brick_16", "Obsidian Masonry", NMItems.obsidianBrick, -1, -4,
+            "obsidian_brick_16", "Obsidian Masonry", NMItems.obsidianBrick, 3, -4,
             "Bring 16 obsidian bricks.", NMItems.obsidianBrick.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% hammer durability preservation chance.", SkillRewardActions.addHammerDurabilitySaveChance(0.01F), MINING, false, BRING_OBSIDIAN_PASTE_16);
 
     public static final SkillNode BRING_ASH_CLUMP_16 = bring(
-            "ash_clump_16", "Compacted Ash", NMItems.ashClump, -3, 8,
+            "ash_clump_16", "Compacted Ash", NMItems.ashClump, -5, 2,
             "Bring 16 ash clumps.", NMItems.ashClump.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +10% shovel speed.", SkillRewardActions.addShovelSpeed(0.10F), MINING, false);
 
     public static final SkillNode BRING_PIGHIDE_STRING_16 = bring(
-            "pighide_string_16", "Infernal Cordage", NMItems.pighideString, 2, 7,
+            "pighide_string_16", "Infernal Cordage", NMItems.pighideString, -2, 7,
             "Bring 16 pig-hide string.", NMItems.pighideString.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +1% block breaking speed. +4% carcass harvesting speed.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.04F)), MINING, false, BRING_PIG_HIDE_16);
 
     public static final SkillNode BRING_NETHER_WORKBENCH_PART_4 = bring(
-            "nether_workbench_part_4", "Infernal Joinery", NMItems.netherWorkbenchPart, 8, -1,
+            "nether_workbench_part_4", "Infernal Joinery", NMItems.netherWorkbenchPart, 8, 3,
             "Bring 4 Nether workbench parts.", NMItems.netherWorkbenchPart.itemID, 0, false, 4,
             "Unlocks Additional Recipes. +1% block breaking speed. +4% carcass harvesting speed. +1 permanent hotbar slot as an alternative to XP.", combine(SkillRewardActions.addBlockBreakSpeed(0.01F), SkillRewardActions.addCarcassHarvestSpeed(0.04F), SkillRewardActions.addPermanentXpHotbarSlots(1)), MINING, false,
             BRING_QUARTZ_DUST_32, BRING_TUNGSTEN_DUST_32);
 
     public static final SkillNode BRING_OBSIDIAN_SHARD_16 = bring(
-            "obsidian_shard_16", "Obsidian Shards", NMItems.obsidianShard, -3, 0,
+            "obsidian_shard_16", "Obsidian Shards", NMItems.obsidianShard, -3, -4,
             "Bring 16 obsidian shards.", NMItems.obsidianShard.itemID, 0, false, 16,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false);
 
     public static final SkillNode BRING_INVOCATION_FRAGMENT_4 = bring(
-            "invocation_fragment_4", "Invocation Fragments", NMItems.invocationFragment, 9, 2,
+            "invocation_fragment_4", "Invocation Fragments", NMItems.invocationFragment, 7, 8,
             "Bring 4 invocation fragments.", NMItems.invocationFragment.itemID, 0, false, 4,
             "Unlocks Additional Recipes. +10% XP gain.", SkillRewardActions.addXpGain(0.10F), MINING, false, BRING_RUNED_WITHER_SKELETON_SKULL, BRING_SEARING_SILVER_SCALE_4);
 
     public static final SkillNode BRING_END_ACCORD_FRAGMENT_4 = bring(
-            "end_accord_fragment_4", "Accord Fragments", NMItems.endAccordFragment, 0, 8,
+            "end_accord_fragment_4", "Accord Fragments", NMItems.endAccordFragment, -5, 5,
             "Bring 4 End Accord fragments.", NMItems.endAccordFragment.itemID, 0, false, 4,
             "Unlocks Additional Recipes. +10% XP gain.", SkillRewardActions.addXpGain(0.10F), MINING, false, KILL_WITHER);
 
     public static final SkillNode BRING_DEADZONE_SHARD_512 = bring(
-            "nether_trade_component_4", "Infernal Components", NMItems.deadzoneShard, 9, -5,
+            "nether_trade_component_4", "Infernal Components", NMItems.deadzoneShard, 9, 3,
             "Bring 512 Deadzone Shards.", NMItems.deadzoneShard.itemID, 0, false, 512,
             "+10% mob loot chance.", SkillRewardActions.addMobLootChance(0.10F), MINING, false, BRING_NETHERRACK_TIER_THREE_64, BRING_DEADZONE_SHARD_64);
 
@@ -3951,7 +3977,7 @@ public final class NMSkillNodes {
             "Unlocks Additional Recipes. 1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), RITUAL, false, BRING_END_ACCORD_FRAGMENT_4);
 
     public static final SkillNode BRING_RAW_MERCURY_16 = bring(
-            "raw_mercury_16", "Mercury Survey", NMItems.rawMercuryCrystal, -5, 5,
+            "raw_mercury_16", "Mercury Survey", NMItems.rawMercuryCrystal, -5, -3,
             "Bring 16 raw Mercury crystals.", NMItems.rawMercuryCrystal.itemID, 0, false, 16,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
@@ -3971,63 +3997,63 @@ public final class NMSkillNodes {
             "+0.5% melee damage.", SkillRewardActions.addMeleeDamage(0.005F), COMBAT, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_PALE_ROOT_SEEDS_8 = bring(
-            "pale_root_seeds_8", "Endstone Cultivation", NMItems.paleRootSeeds, 6, -6,
+            "pale_root_seeds_8", "Endstone Cultivation", NMItems.paleRootSeeds, 10, -6,
             "Bring 8 Pale Root Seeds.", NMItems.paleRootSeeds.itemID, 0, false, 8,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_PALE_ROOT_32 = bring(
-            "pale_root_32", "Deep-End Husbandry", NMItems.paleRoot, 7, -6,
+            "pale_root_32", "Deep-End Husbandry", NMItems.paleRoot, 10, -5,
             "Bring 32 Pale Roots.", NMItems.paleRoot.itemID, 0, false, 32,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_PALE_ROOT_SEEDS_8);
 
     public static final SkillNode BRING_WASHED_MERCURY_8 = bring(
-            "washed_mercury_8", "Mercury Washing", NMItems.washedMercuryConcentrate, -5, 0,
+            "washed_mercury_8", "Mercury Washing", NMItems.washedMercuryConcentrate, -3, -6,
             "Bring 8 washed Mercury concentrate.", NMItems.washedMercuryConcentrate.itemID, 0, false, 8,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_RAW_MERCURY_16);
 
     public static final SkillNode BRING_ENDER_DUST_16 = bring(
-            "ender_dust_16", "Crystal Milling", NMItems.enderDust, 3, -4,
+            "ender_dust_16", "Crystal Milling", NMItems.enderDust, 5, -4,
             "Bring 16 Ender Dust.", NMItems.enderDust.itemID, 0, false, 16,
             "+10% XP gain. +20% millstone processing speed.", combine(SkillRewardActions.addXpGain(0.10F), SkillRewardActions.addMillstoneSpeed(0.20F)), KNOWLEDGE, false, BRING_ENDER_CRYSTAL_16);
 
     public static final SkillNode BRING_ENDER_SHELL_POWDER_16 = bring(
-            "ender_shell_powder_16", "Shell Milling", NMItems.enderShellPowder, 5, -4,
+            "ender_shell_powder_16", "Shell Milling", NMItems.enderShellPowder, 7, -4,
             "Bring 16 Ender Shell Powder.", NMItems.enderShellPowder.itemID, 0, false, 16,
             "+10% XP gain.", SkillRewardActions.addXpGain(0.10F), KNOWLEDGE, false, BRING_ENDER_SHELL_16);
 
     public static final SkillNode BRING_MERCURY_AMALGAM_8 = bring(
-            "mercury_amalgam_8", "Mercury Amalgamation", NMItems.mercuryAmalgam, -5, -1,
+            "mercury_amalgam_8", "Mercury Amalgamation", NMItems.mercuryAmalgam, -2, -6,
             "Bring 8 Mercury Amalgam.", NMItems.mercuryAmalgam.itemID, 0, false, 8,
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_WASHED_MERCURY_8);
 
     public static final SkillNode BRING_PALE_ROOT_PULP_16 = bring(
-            "pale_root_pulp_16", "Root Pulping", NMItems.paleRootPulp, 8, -6,
+            "pale_root_pulp_16", "Root Pulping", NMItems.paleRootPulp, 10, -4,
             "Bring 16 Pale Root Pulp.", NMItems.paleRootPulp.itemID, 0, false, 16,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_PALE_ROOT_32);
 
     public static final SkillNode BRING_PALE_ROOT_RESIN_8 = bring(
-            "pale_root_resin_8", "Root Resin", NMItems.paleRootResin, 9, -6,
+            "pale_root_resin_8", "Root Resin", NMItems.paleRootResin, 10, -3,
             "Bring 8 Pale Root Resin.", NMItems.paleRootResin.itemID, 0, false, 8,
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_PALE_ROOT_PULP_16);
 
     public static final SkillNode BRING_FIRED_CRUCIBLE_LINER = bring(
-            "fired_crucible_liner", "Ender Ceramics", NMItems.firedCrucibleLiner, 8, -4,
+            "fired_crucible_liner", "Ender Ceramics", NMItems.firedCrucibleLiner, 8, -2,
             "Bring 1 fired Crucible Liner.", NMItems.firedCrucibleLiner.itemID, 0, false, 1,
             "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), KNOWLEDGE, false, BRING_ENDER_SHELL_POWDER_16);
 
     public static final SkillNode BRING_PHASE_STEEL_CHARGE_4 = bring(
-            "phase_steel_charge_4", "Ender Assembly", NMItems.phaseSteelCharge, 8, -2,
+            "phase_steel_charge_4", "Ender Assembly", NMItems.phaseSteelCharge, 8, 0,
             "Bring 4 Phase Steel Charges.", NMItems.phaseSteelCharge.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false,
             BRING_MERCURY_AMALGAM_8, BRING_ENDER_DUST_16, BRING_PALE_ROOT_RESIN_8, BRING_FIRED_CRUCIBLE_LINER);
 
     public static final SkillNode BRING_PHASE_STEEL_8 = bring(
-            "phase_steel_8", "Phase Steel", NMItems.phaseSteelIngot, -5, -3,
+            "phase_steel_8", "Phase Steel", NMItems.phaseSteelIngot, 0, -6,
             "Bring 8 Phase Steel ingots.", NMItems.phaseSteelIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false, BRING_PHASE_STEEL_CHARGE_4);
 
     public static final SkillNode BRING_ENDER_MECHANISM_4 = bring(
-            "ender_mechanism_4", "Ender Mechanisms", NMItems.enderMechanism, 8, 0,
+            "ender_mechanism_4", "Ender Mechanisms", NMItems.enderMechanism, 8, 2,
             "Bring 4 Ender Mechanisms.", NMItems.enderMechanism.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false, BRING_PHASE_STEEL_8);
 
@@ -4038,13 +4064,13 @@ public final class NMSkillNodes {
             BRING_NICKEL_PLATE_4, BRING_DRIED_PLANT_FIBER_300);
 
     public static final SkillNode BRING_DIVING_KIT = itemSet(
-            "diving_kit", "Diving Kit", NMItems.divingMask, -2, 7,
+            "diving_kit", "Diving Kit", NMItems.divingMask, -4, 5,
             "Bring 1 diving mask and 1 diving tank.", new Item[]{NMItems.divingMask, NMItems.divingTank},
             "10% less oxygen loss in caves.", SkillRewardActions.addOxygenLossReduction(0.10F), MINING, false,
             BRING_OXYGEN_APPARATUS, BRING_PRESSURE_REGULATOR_2);
 
     public static final SkillNode BRING_PHASE_STEEL_PLATE_8 = bring(
-            "phase_steel_plate_8", "Phase Steel Lamination", NMItems.phaseSteelPlate, -5, -4,
+            "phase_steel_plate_8", "Phase Steel Lamination", NMItems.phaseSteelPlate, 1, -6,
             "Bring 8 Phase Steel plates.", NMItems.phaseSteelPlate.itemID, 0, false, 8,
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false,
             BRING_PHASE_STEEL_8, BRING_ENDER_MECHANISM_4);
@@ -4058,7 +4084,7 @@ public final class NMSkillNodes {
             BRING_CARBON_IRON_PLATE_8, BRING_IRON_ARMOR_SET);
 
     public static final SkillNode BRING_REINFORCED_IRON_ARMOR_SET = itemSet(
-            "reinforced_iron_armor_set", "Reinforced Iron Wardrobe", NMItems.reinforcedIronChestplate, 1, 8,
+            "reinforced_iron_armor_set", "Reinforced Iron Wardrobe", NMItems.reinforcedIronChestplate, -5, 6,
             "Bring a full Reinforced Iron armor set.", new Item[]{
                     NMItems.reinforcedIronHelmet, NMItems.reinforcedIronChestplate,
                     NMItems.reinforcedIronLeggings, NMItems.reinforcedIronBoots},
@@ -4071,41 +4097,41 @@ public final class NMSkillNodes {
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_NICKEL_PLATE_4);
 
     public static final SkillNode BRING_HEAT_RESISTANT_ARMOR_SET = itemSet(
-            "heat_resistant_armor_set", "Heat-Resistant Wardrobe", NMItems.heatResistantChestplate, 6, 8,
+            "heat_resistant_armor_set", "Heat-Resistant Wardrobe", NMItems.heatResistantChestplate, -2, 8,
             "Bring a full Heat-Resistant armor set.", new Item[]{
                     NMItems.heatResistantHelmet, NMItems.heatResistantChestplate,
                     NMItems.heatResistantLeggings, NMItems.heatResistantBoots},
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_THERMAL_LAMINATE_4);
 
     public static final SkillNode BRING_TUNGSTEN_ARMOR_SET = itemSet(
-            "tungsten_armor_set", "Tungsten Wardrobe", NMItems.tungstenChestplate, -3, 7,
+            "tungsten_armor_set", "Tungsten Wardrobe", NMItems.tungstenChestplate, -4, 4,
             "Bring a full Tungsten armor set.", new Item[]{
                     NMItems.tungstenHelmet, NMItems.tungstenChestplate,
                     NMItems.tungstenLeggings, NMItems.tungstenBoots},
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_TUNGSTEN_PLATE_8);
 
     public static final SkillNode BRING_CORESTEEL_ARMOR_SET = itemSet(
-            "coresteel_armor_set", "Coresteel Wardrobe", NMItems.coresteelChestplate, 2, -5,
+            "coresteel_armor_set", "Coresteel Wardrobe", NMItems.coresteelChestplate, 9, -4,
             "Bring a full Coresteel armor set.", new Item[]{
                     NMItems.coresteelHelmet, NMItems.coresteelChestplate,
                     NMItems.coresteelLeggings, NMItems.coresteelBoots},
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_CORESTEEL_PLATE_8);
 
     public static final SkillNode BRING_DEADZONE_ARMOR_SET = itemSet(
-            "deadzone_armor_set", "Deadzone Wardrobe", NMItems.deadzoneChestplate, 9, 4,
+            "deadzone_armor_set", "Deadzone Wardrobe", NMItems.deadzoneChestplate, 5, 8,
             "Bring a full Deadzone armor set.", new Item[]{
                     NMItems.deadzoneHelmet, NMItems.deadzoneChestplate,
                     NMItems.deadzoneLeggings, NMItems.deadzoneBoots},
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_DEADZONE_ALLOY_PLATE_8);
 
     public static final SkillNode BRING_SUN_ARMOR_SET = itemSet(
-            "sun_armor_set", "Sun Wardrobe", NMItems.sunChestplate, 3, 8,
+            "sun_armor_set", "Sun Wardrobe", NMItems.sunChestplate, -5, 8,
             "Bring a full Sun armor set.", new Item[]{
                     NMItems.sunHelmet, NMItems.sunChestplate, NMItems.sunLeggings, NMItems.sunBoots},
             "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false, BRING_SOLAR_CLOTH_4);
 
     public static final SkillNode BRING_PRISMATIC_ARMOR_SET = itemSet(
-            "prismatic_armor_set", "Prismatic Wardrobe", NMItems.prismaticChestplate, -3, -4,
+            "prismatic_armor_set", "Prismatic Wardrobe", NMItems.prismaticChestplate, -1, -4,
             "Bring a full Prismatic armor set.", new Item[]{
                     NMItems.prismaticHelmet, NMItems.prismaticChestplate,
                     NMItems.prismaticLeggings, NMItems.prismaticBoots},
@@ -4153,21 +4179,21 @@ public final class NMSkillNodes {
             BREAK_LEAF_500);
 
     public static final SkillNode BREAK_LEAF_5000 = counter(
-            "activity_break_leaf_5000", "Canopy Steward", Block.leaves, 2, 6,
+            "activity_break_leaf_5000", "Canopy Steward", Block.leaves, 1, 6,
             "Break 5,000 leaves.",
             (p, w) -> SkillHandler.getPlayerData(p).leavesMined >= 5000,
             "+2% twig drop chance.", SkillRewardActions.addTwigDropChance(0.02F), HUSBANDRY, false,
             BREAK_LEAF_2000);
 
     public static final SkillNode BREAK_LEAF_10000 = counter(
-            "activity_break_leaf_10000", "Forest Sifter", Block.leaves, 0, -5,
+            "activity_break_leaf_10000", "Forest Sifter", Block.leaves, 2, -5,
             "Break 10,000 leaves.",
             (p, w) -> SkillHandler.getPlayerData(p).leavesMined >= 10000,
             "+3% twig drop chance.", SkillRewardActions.addTwigDropChance(0.03F), HUSBANDRY, false,
             BREAK_LEAF_5000);
 
     public static final SkillNode BREAK_LEAF_25000 = counter(
-            "activity_break_leaf_25000", "Forest Veteran", Block.leaves, -5, -5,
+            "activity_break_leaf_25000", "Forest Veteran", Block.leaves, -2, -6,
             "Break 25,000 leaves.",
             (p, w) -> com.itlesports.nightmaremode.util.EasyBalance.statCount(SkillHandler.getPlayerData(p).leavesMined) >= 25000,
             "+3% twig drop chance.", SkillRewardActions.addTwigDropChance(0.03F), HUSBANDRY, false,
@@ -4202,14 +4228,14 @@ public final class NMSkillNodes {
             MINE_BLOCK_25000);
 
     public static final SkillNode MINE_BLOCK_100000 = counter(
-            "activity_mine_block_100000", "Continental Excavator", Item.pickaxeIron, 9, 8,
+            "activity_mine_block_100000", "Continental Excavator", Item.pickaxeIron, 1, 8,
             "Mine 100,000 blocks.",
             (p, w) -> SkillHandler.getPlayerData(p).blocksMined >= 100000,
             "+5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.05F), MINING, false,
             MINE_BLOCK_50000);
 
     public static final SkillNode MINE_BLOCK_250000 = counter(
-            "activity_mine_block_250000", "World Sculptor", Item.pickaxeIron, -5, -5,
+            "activity_mine_block_250000", "World Sculptor", Item.pickaxeIron, 2, -6,
             "Mine 250,000 blocks.",
             (p, w) -> com.itlesports.nightmaremode.util.EasyBalance.statCount(SkillHandler.getPlayerData(p).blocksMined) >= 250000,
             "+7% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.07F), MINING, false,
@@ -4244,14 +4270,14 @@ public final class NMSkillNodes {
             JUMP_10000);
 
     public static final SkillNode JUMP_50000 = counter(
-            "activity_jump_50000", "Tireless Traveler", Item.bootsLeather, -2, 8,
+            "activity_jump_50000", "Tireless Traveler", Item.bootsLeather, -5, 3,
             "Jump 50,000 times.",
             (p, w) -> SkillHandler.getPlayerData(p).jumps >= 50000,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.03F), MINING, false,
             JUMP_25000);
 
     public static final SkillNode JUMP_100000 = counter(
-            "activity_jump_100000", "Endless Stride", Item.bootsLeather, -5, -2,
+            "activity_jump_100000", "Endless Stride", Item.bootsLeather, -1, -6,
             "Jump 100,000 times.",
             (p, w) -> com.itlesports.nightmaremode.util.EasyBalance.statCount(SkillHandler.getPlayerData(p).jumps) >= 100000,
             "+4% movement speed.", SkillRewardActions.addMovementSpeed(0.04F), MINING, false,
@@ -4393,25 +4419,25 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_GRAVITITE_CHUNK_64 = deferred(bring(
-            "bring_gravitite_chunk_64", "Weight of the World", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_CHUNK), -4, -6,
+            "bring_gravitite_chunk_64", "Weight of the World", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_CHUNK), 4, -6,
             "Bring 64 gravitite chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.GRAVITITE_CHUNK, true, 64,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_GRAVITITE_CHUNK_256 = deferred(bring(
-            "bring_gravitite_chunk_256", "Unbroken Ground", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_CHUNK), 6, -6,
+            "bring_gravitite_chunk_256", "Unbroken Ground", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_CHUNK), 10, -2,
             "Bring 256 gravitite chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.GRAVITITE_CHUNK, true, 256,
             "+5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_GRAVITITE_CHUNK_64);
 
     public static final SkillNode BRING_GRAVITITE_INGOT_8 = deferred(bring(
-            "bring_gravitite_ingot_8", "Defying Gravity", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_INGOT), -3, -6,
+            "bring_gravitite_ingot_8", "Defying Gravity", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_INGOT), 5, -6,
             "Bring 8 gravitite ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.GRAVITITE_INGOT, true, 8,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_GRAVITITE_CHUNK_64);
 
     public static final SkillNode BRING_GRAVITITE_INGOT_32 = deferred(bring(
-            "bring_gravitite_ingot_32", "Weightless Stride", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_INGOT), 10, -6,
+            "bring_gravitite_ingot_32", "Weightless Stride", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.GRAVITITE_INGOT), 10, 2,
             "Bring 32 gravitite ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.GRAVITITE_INGOT, true, 32,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_GRAVITITE_INGOT_8);
@@ -4501,25 +4527,25 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_DISPLACED_PEARL_8);
 
     public static final SkillNode BRING_SOLAR_QUARTZ_CHUNK_64 = deferred(bring(
-            "bring_solar_quartz_chunk_64", "Kindling the Sun", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK), -2, -6,
+            "bring_solar_quartz_chunk_64", "Kindling the Sun", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK), 6, -6,
             "Bring 64 solar quartz chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK, true, 64,
             "+3% kiln speed.", SkillRewardActions.addKilnSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_SOLAR_QUARTZ_CHUNK_256 = deferred(bring(
-            "bring_solar_quartz_chunk_256", "Sunfire Kilns", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK), 9, -6,
+            "bring_solar_quartz_chunk_256", "Sunfire Kilns", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK), 10, 1,
             "Bring 256 solar quartz chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK, true, 256,
             "+5% kiln speed.", SkillRewardActions.addKilnSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_SOLAR_QUARTZ_CHUNK_64);
 
     public static final SkillNode BRING_SOLAR_QUARTZ_INGOT_8 = deferred(bring(
-            "bring_solar_quartz_ingot_8", "Walking Through Fire", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT), -1, -6,
+            "bring_solar_quartz_ingot_8", "Walking Through Fire", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT), 7, -6,
             "Bring 8 solar quartz ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT, true, 8,
             "+5% heat damage reduction.", SkillRewardActions.addHeatDamageReduction(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_SOLAR_QUARTZ_CHUNK_64);
 
     public static final SkillNode BRING_SOLAR_QUARTZ_INGOT_32 = deferred(bring(
-            "bring_solar_quartz_ingot_32", "Unscorched", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT), 7, -6,
+            "bring_solar_quartz_ingot_32", "Unscorched", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT), 10, -1,
             "Bring 32 solar quartz ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SOLAR_QUARTZ_INGOT, true, 32,
             "+5% heat damage reduction.", SkillRewardActions.addHeatDamageReduction(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_SOLAR_QUARTZ_INGOT_8);
@@ -4549,13 +4575,13 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_CINDER_BONE_32);
 
     public static final SkillNode BRING_DESICCATED_FLESH_64 = deferred(bring(
-            "bring_desiccated_flesh_64", "Preserved by the Sands", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DESICCATED_FLESH), 10, -5,
+            "bring_desiccated_flesh_64", "Preserved by the Sands", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DESICCATED_FLESH), 10, -1,
             "Bring 64 desiccated flesh.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DESICCATED_FLESH, true, 64,
             "Food spoils 5% slower.", SkillRewardActions.multiplyFoodSpoilageRate(0.950F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_DESICCATED_FLESH_256 = deferred(bring(
-            "bring_desiccated_flesh_256", "Timeless Provisions", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DESICCATED_FLESH), 10, -3,
+            "bring_desiccated_flesh_256", "Timeless Provisions", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DESICCATED_FLESH), 10, 1,
             "Bring 256 desiccated flesh.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DESICCATED_FLESH, true, 256,
             "Food spoils another 10% slower.", SkillRewardActions.multiplyFoodSpoilageRate(0.900F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_DESICCATED_FLESH_64);
@@ -4591,28 +4617,95 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_ABYSS_CHUNK_64 = deferred(bring(
-            "bring_abyss_chunk_64", "Pressure Makes Progress", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_CHUNK), 0, -6,
+            "bring_abyss_chunk_64", "Pressure Makes Progress", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_CHUNK), 8, -6,
             "Bring 64 abyss chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ABYSS_CHUNK, true, 64,
             "+3% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_ABYSS_CHUNK_256 = deferred(bring(
-            "bring_abyss_chunk_256", "Depths of Industry", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_CHUNK), 8, -6,
+            "bring_abyss_chunk_256", "Depths of Industry", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_CHUNK), 10, 0,
             "Bring 256 abyss chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ABYSS_CHUNK, true, 256,
             "+5% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_ABYSS_CHUNK_64);
 
     public static final SkillNode BRING_ABYSS_INGOT_8 = deferred(bring(
-            "bring_abyss_ingot_8", "A Longer Dive", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_INGOT), 1, -6,
+            "bring_abyss_ingot_8", "A Longer Dive", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_INGOT), 9, -6,
             "Bring 8 abyss ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ABYSS_INGOT, true, 8,
             "+5% oxygen loss reduction.", SkillRewardActions.addOxygenLossReduction(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_ABYSS_CHUNK_64);
 
     public static final SkillNode BRING_ABYSS_INGOT_32 = deferred(bring(
-            "bring_abyss_ingot_32", "Breath of the Depths", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_INGOT), 10, 0,
+            "bring_abyss_ingot_32", "Breath of the Depths", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ABYSS_INGOT), 10, 8,
             "Bring 32 abyss ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ABYSS_INGOT, true, 32,
             "+5% oxygen loss reduction.", SkillRewardActions.addOxygenLossReduction(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_ABYSS_INGOT_8);
+
+    public static final SkillNode BRING_COBALT_INGOT_8 = deferred(bring(
+            "bring_cobalt_ingot_8", "Blue Precipitate", NMItems.cobaltIngot, -1, 6,
+            "Bring 8 cobalt ingots.", NMItems.cobaltIngot.itemID, 0, false, 8,
+            "Unlocks the Cobalt Plate hand-in.", (player, world) -> {}, MINING, false),
+            () -> NMSkillNodes.BRING_BREW_POWDER_8);
+
+    public static final SkillNode BRING_COBALT_PLATE_8 = bring(
+            "bring_cobalt_plate_8", "Magnetic Workshop", NMItems.cobaltPlate, -2, 6,
+            "Bring 8 cobalt plates.", NMItems.cobaltPlate.itemID, 0, false, 8,
+            "Unlocks cobalt tools, Magnetic Draw armor, and Deep-Core Extractors.", (player, world) -> {}, MINING, false, BRING_COBALT_INGOT_8);
+
+    public static final SkillNode BRING_REINFORCED_GEARBOX_4 = deferred(bring(
+            "bring_reinforced_gearbox_4", "Heavy Transmission", NMBlocks.reinforcedGearBox, -3, 3,
+            "Bring 4 reinforced gearboxes.", NMBlocks.reinforcedGearBox.blockID, 0, false, 4,
+            "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false),
+            () -> NMSkillNodes.BRING_GEARBOX_8,
+            () -> NMSkillNodes.BRING_CORESTEEL_PLATE_8,
+            () -> NMSkillNodes.BRING_COBALT_INGOT_8);
+
+    public static final SkillNode BRING_PLATINUM_MILLSTONE_1 = deferred(bring(
+            "bring_platinum_millstone_1", "The Final Grind", NMBlocks.platinumMillstone, -3, 4,
+            "Bring 1 platinum millstone.", NMBlocks.platinumMillstone.blockID, 0, false, 1,
+            "+5% millstone processing speed.", SkillRewardActions.addMillstoneSpeed(0.05F), KNOWLEDGE, false),
+            () -> NMSkillNodes.BRING_MILLSTONE_1,
+            () -> NMSkillNodes.BRING_PLATINUM_INGOT_8);
+
+    public static final SkillNode BRING_TIER2_EXTRACTOR_2 = deferred(bring(
+            "bring_tier2_extractor_2", "Core Sampling", NMBlocks.deepCoreExtractor, -3, 6,
+            "Bring 2 deep-core extractors of any type.", NMBlocks.deepCoreExtractor.blockID, 0, false, 2,
+            "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), MINING, false),
+            () -> NMSkillNodes.BRING_COBALT_PLATE_8,
+            () -> NMSkillNodes.BRING_GEARBOX_8);
+
+    public static final SkillNode BRING_GRAPHITE_BLOCK_4 = deferred(bring(
+            "bring_graphite_block_4", "Carbon Reserve", NMBlocks.graphiteBlock, 0, 6,
+            "Bring 4 blocks of graphite.", NMBlocks.graphiteBlock.blockID, 0, false, 4,
+            "+2% hammer durability preservation.", SkillRewardActions.addHammerDurabilitySaveChance(0.02F), MINING, false),
+            () -> NMSkillNodes.BRING_COAL_DUST_64,
+            () -> NMSkillNodes.BRING_BREW_POWDER_8);
+
+    public static final SkillNode BRING_VULCANITE_INGOT_8 = deferred(bring(
+            "bring_vulcanite_ingot_8", "Caldera Foundry", NMItems.vulcaniteIngot, -1, -5,
+            "Bring 8 vulcanite ingots.", NMItems.vulcaniteIngot.itemID, 0, false, 8,
+            "2% less heat damage.", SkillRewardActions.addHeatDamageReduction(0.02F), MINING, false),
+            () -> NMSkillNodes.BRING_TUNGSTEN_PLATE_8);
+
+    public static final SkillNode BRING_BOREALITE_INGOT_8 = deferred(bring(
+            "bring_borealite_ingot_8", "Frostpeak Foundry", NMItems.borealiteIngot, 0, -5,
+            "Bring 8 borealite ingots.", NMItems.borealiteIngot.itemID, 0, false, 8,
+            "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), MINING, false),
+            () -> NMSkillNodes.BRING_TUNGSTEN_PLATE_8);
+
+    public static final SkillNode BRING_LINED_HOOD_1 = deferred(bring(
+            "bring_lined_hood_1", "Thermal Resilience I", NMItems.linedHelmet, 9, -5,
+            "Bring 1 undamaged wool-lined hood.", NMItems.linedHelmet.itemID, 0, true, 1,
+            "20% slower temperature drift toward extremes.", SkillRewardActions.thermalResilience(20), HUSBANDRY, false),
+            () -> NMSkillNodes.BRING_WOOL_KNIT_16,
+            () -> NMSkillNodes.BRING_LEATHER_16,
+            () -> NMSkillNodes.TAME_ANIMAL_8);
+
+    public static final SkillNode BRING_THERMAL_BALM_6 = deferred(bring(
+            "bring_thermal_balm_6", "Thermal Resilience II", NMItems.thermalBalm, 9, -4,
+            "Bring 6 thermal balm.", NMItems.thermalBalm.itemID, 0, false, 6,
+            "40% slower temperature drift toward extremes (total).", SkillRewardActions.thermalResilience(40), HUSBANDRY, false),
+            () -> NMSkillNodes.BRING_LINED_HOOD_1,
+            () -> NMSkillNodes.BRING_BREW_POWDER_8);
 
     public static final SkillNode BRING_CAUSTIC_TEAR_8 = deferred(bring(
             "bring_caustic_tear_8", "Corrosive Insight", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CAUSTIC_TEAR), -3, 3,
@@ -4633,25 +4726,25 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_CRYOLITE_CHUNK_64 = deferred(bring(
-            "bring_cryolite_chunk_64", "Breaking the Ice", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_CHUNK), 2, -6,
+            "bring_cryolite_chunk_64", "Breaking the Ice", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_CHUNK), 10, -6,
             "Bring 64 cryolite chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CRYOLITE_CHUNK, true, 64,
             "+5% shovel speed.", SkillRewardActions.addShovelSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_CRYOLITE_CHUNK_256 = deferred(bring(
-            "bring_cryolite_chunk_256", "Glacial Excavator", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_CHUNK), 10, -4,
+            "bring_cryolite_chunk_256", "Glacial Excavator", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_CHUNK), 10, 4,
             "Bring 256 cryolite chunk.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CRYOLITE_CHUNK, true, 256,
             "+10% shovel speed.", SkillRewardActions.addShovelSpeed(0.100F), MINING, false),
             () -> NMSkillNodes.BRING_CRYOLITE_CHUNK_64);
 
     public static final SkillNode BRING_CRYOLITE_INGOT_8 = deferred(bring(
-            "bring_cryolite_ingot_8", "Winter's Aegis", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_INGOT), 3, -6,
+            "bring_cryolite_ingot_8", "Winter's Aegis", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_INGOT), 10, -5,
             "Bring 8 cryolite ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CRYOLITE_INGOT, true, 8,
             "+3% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_CRYOLITE_CHUNK_64);
 
     public static final SkillNode BRING_CRYOLITE_INGOT_32 = deferred(bring(
-            "bring_cryolite_ingot_32", "Armor of Stillness", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_INGOT), 10, -2,
+            "bring_cryolite_ingot_32", "Armor of Stillness", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CRYOLITE_INGOT), 10, 6,
             "Bring 32 cryolite ingot.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CRYOLITE_INGOT, true, 32,
             "+5% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_CRYOLITE_INGOT_8);
@@ -4669,37 +4762,37 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_FROZEN_BONE_32);
 
     public static final SkillNode BRING_FROZEN_FLESH_64 = deferred(bring(
-            "bring_frozen_flesh_64", "Cold Storage", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_FLESH), 10, -4,
+            "bring_frozen_flesh_64", "Cold Storage", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_FLESH), 10, 0,
             "Bring 64 frozen flesh.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.FROZEN_FLESH, true, 64,
             "Food spoils 5% slower.", SkillRewardActions.multiplyFoodSpoilageRate(0.950F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_FROZEN_FLESH_256 = deferred(bring(
-            "bring_frozen_flesh_256", "Lasting Provisions", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_FLESH), 10, -2,
+            "bring_frozen_flesh_256", "Lasting Provisions", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_FLESH), 10, 2,
             "Bring 256 frozen flesh.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.FROZEN_FLESH, true, 256,
             "Food spoils another 10% slower.", SkillRewardActions.multiplyFoodSpoilageRate(0.900F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_FROZEN_FLESH_64);
 
     public static final SkillNode BRING_AETHER_CHUNK_32 = deferred(bring(
-            "bring_aether_chunk_32", "Cloudwalker", NMItems.aetherChunk, 4, -6,
+            "bring_aether_chunk_32", "Cloudwalker", NMItems.aetherChunk, 10, -4,
             "Bring 32 aether chunk.", NMItems.aetherChunk.itemID, 0, false, 32,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_AETHER_CHUNK_128 = deferred(bring(
-            "bring_aether_chunk_128", "Skybound Stride", NMItems.aetherChunk, 10, -5,
+            "bring_aether_chunk_128", "Skybound Stride", NMItems.aetherChunk, 10, 3,
             "Bring 128 aether chunk.", NMItems.aetherChunk.itemID, 0, false, 128,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_AETHER_CHUNK_32);
 
     public static final SkillNode BRING_AETHER_INGOT_8 = deferred(bring(
-            "bring_aether_ingot_8", "Heaven's Arrow", NMItems.aetherIngot, 5, -6,
+            "bring_aether_ingot_8", "Heaven's Arrow", NMItems.aetherIngot, 10, -3,
             "Bring 8 aether ingot.", NMItems.aetherIngot.itemID, 0, false, 8,
             "+3% ranged damage.", SkillRewardActions.addRangedDamage(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_AETHER_CHUNK_32);
 
     public static final SkillNode BRING_AETHER_INGOT_32 = deferred(bring(
-            "bring_aether_ingot_32", "Celestial Marksman", NMItems.aetherIngot, 10, -3,
+            "bring_aether_ingot_32", "Celestial Marksman", NMItems.aetherIngot, 10, 5,
             "Bring 32 aether ingot.", NMItems.aetherIngot.itemID, 0, false, 32,
             "+5% ranged damage.", SkillRewardActions.addRangedDamage(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_AETHER_INGOT_8);
@@ -4770,90 +4863,90 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_WITHER_SOUL_4);
 
     public static final SkillNode BRING_ENDSTONE_64 = deferred(bring(
-            "bring_endstone_64", "Beyond the Last Horizon", Block.whiteStone, -5, 8,
+            "bring_endstone_64", "Beyond the Last Horizon", Block.whiteStone, -5, 0,
             "Bring 64 endstone.", Block.whiteStone.blockID, 0, false, 64,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA);
 
     public static final SkillNode BRING_ENDSTONE_256 = deferred(bring(
-            "bring_endstone_256", "Carving the End", Block.whiteStone, -5, 7,
+            "bring_endstone_256", "Carving the End", Block.whiteStone, -5, -1,
             "Bring 256 endstone.", Block.whiteStone.blockID, 0, false, 256,
             "+5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_ENDSTONE_64);
 
     public static final SkillNode BRING_CRUDE_OBSIDIAN_64 = deferred(bring(
-            "bring_crude_obsidian_64", "Hammer of the Deep", new ItemStack(Block.obsidian, 1, 1), -5, 3,
+            "bring_crude_obsidian_64", "Hammer of the Deep", new ItemStack(Block.obsidian, 1, 1), -5, -5,
             "Bring 64 crude obsidian.", Block.obsidian.blockID, 1, true, 64,
             "+3% hammer durability preservation chance.", SkillRewardActions.addHammerDurabilitySaveChance(0.030F), MINING, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
             () -> NMSkillNodes.BRING_CRUDE_OBSIDIAN_16);
 
     public static final SkillNode BRING_OBSIDIAN_BLOCK_16 = deferred(bring(
-            "bring_obsidian_block_16", "An Unbroken Guard", new ItemStack(Block.obsidian, 1, 0), -5, 2,
+            "bring_obsidian_block_16", "An Unbroken Guard", new ItemStack(Block.obsidian, 1, 0), -5, -6,
             "Bring 16 obsidian block.", Block.obsidian.blockID, 0, true, 16,
             "+3% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.030F), MINING, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
             () -> NMSkillNodes.BRING_OBSIDIAN_BRICK_16);
 
     public static final SkillNode BRING_OBSIDIAN_BLOCK_128 = deferred(bring(
-            "bring_obsidian_block_128", "Fortress Within", new ItemStack(Block.obsidian, 1, 0), -5, 1,
+            "bring_obsidian_block_128", "Fortress Within", new ItemStack(Block.obsidian, 1, 0), -4, -6,
             "Bring 128 obsidian block.", Block.obsidian.blockID, 0, true, 128,
             "+5% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_OBSIDIAN_BLOCK_16);
 
     public static final SkillNode BRING_MOSSY_COBBLESTONE_32 = deferred(bring(
-            "bring_mossy_cobblestone_32", "Lessons in the Ruins", Block.cobblestoneMossy, 1, -4,
+            "bring_mossy_cobblestone_32", "Lessons in the Ruins", Block.cobblestoneMossy, 3, -4,
             "Bring 32 mossy cobblestone.", Block.cobblestoneMossy.blockID, 0, false, 32,
             "+3% XP gain.", SkillRewardActions.addXpGain(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA);
 
     public static final SkillNode BRING_MOSSY_COBBLESTONE_128 = deferred(bring(
-            "bring_mossy_cobblestone_128", "Relics Reclaimed", Block.cobblestoneMossy, 6, -4,
+            "bring_mossy_cobblestone_128", "Relics Reclaimed", Block.cobblestoneMossy, 8, -4,
             "Bring 128 mossy cobblestone.", Block.cobblestoneMossy.blockID, 0, false, 128,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_MOSSY_COBBLESTONE_32);
 
     public static final SkillNode BRING_MOSSY_STONE_BRICKS_32 = deferred(bring(
-            "bring_mossy_stone_bricks_32", "Alchemy in the Ruins", new ItemStack(Block.stoneBrick, 1, 1), 4, -4,
+            "bring_mossy_stone_bricks_32", "Alchemy in the Ruins", new ItemStack(Block.stoneBrick, 1, 1), 6, -4,
             "Bring 32 mossy stone bricks.", Block.stoneBrick.blockID, 1, true, 32,
             "+3% brewing speed.", SkillRewardActions.addBrewingSpeed(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
             () -> NMSkillNodes.BRING_MOSSY_COBBLESTONE_32);
 
     public static final SkillNode BRING_CRACKED_STONE_BRICKS_32 = deferred(bring(
-            "bring_cracked_stone_bricks_32", "Breaking Old Foundations", new ItemStack(Block.stoneBrick, 1, 2), 2, -4,
+            "bring_cracked_stone_bricks_32", "Breaking Old Foundations", new ItemStack(Block.stoneBrick, 1, 2), 4, -4,
             "Bring 32 cracked stone bricks.", Block.stoneBrick.blockID, 2, true, 32,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
             () -> NMSkillNodes.BRING_MOSSY_COBBLESTONE_32);
 
     public static final SkillNode BRING_MERCURY_POWDER_32 = deferred(bring(
-            "bring_mercury_powder_32", "Quicksilver Precision", NMItems.mercuryPowder, -5, 4,
+            "bring_mercury_powder_32", "Quicksilver Precision", NMItems.mercuryPowder, -5, -4,
             "Bring 32 mercury powder.", NMItems.mercuryPowder.itemID, 0, false, 32,
             "+3% machine processing speed.", SkillRewardActions.addMachineSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_RAW_MERCURY_16);
 
     public static final SkillNode BRING_MERCURY_POWDER_128 = deferred(bring(
-            "bring_mercury_powder_128", "Industry in Motion", NMItems.mercuryPowder, 10, -1,
+            "bring_mercury_powder_128", "Industry in Motion", NMItems.mercuryPowder, 10, 7,
             "Bring 128 mercury powder.", NMItems.mercuryPowder.itemID, 0, false, 128,
             "+5% machine processing speed.", SkillRewardActions.addMachineSpeed(0.050F), MINING, false),
             () -> NMSkillNodes.BRING_MERCURY_POWDER_32);
 
     public static final SkillNode BRING_ENDSTONE_POWDER_64 = deferred(bring(
-            "bring_endstone_powder_64", "Ashes of Another World", NMItems.endstonePowder, -5, 6,
+            "bring_endstone_powder_64", "Ashes of Another World", NMItems.endstonePowder, -5, -2,
             "Bring 64 endstone powder.", NMItems.endstonePowder.itemID, 0, false, 64,
             "+3% kiln speed. +20% millstone processing speed.", combine(SkillRewardActions.addKilnSpeed(0.030F), SkillRewardActions.addMillstoneSpeed(0.20F)), MINING, false),
             () -> NMSkillNodes.BRING_ENDSTONE_64);
 
     public static final SkillNode BRING_ENDSTONE_CLAY_32 = deferred(bring(
-            "bring_endstone_clay_32", "Clay Beyond Creation", NMItems.endstoneClay, -5, -6,
+            "bring_endstone_clay_32", "Clay Beyond Creation", NMItems.endstoneClay, 3, -6,
             "Bring 32 endstone clay.", NMItems.endstoneClay.itemID, 0, false, 32,
             "+3% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.030F), MINING, false),
             () -> NMSkillNodes.BRING_ENDSTONE_POWDER_64,
             () -> NMSkillNodes.BRING_PALE_ROOT_RESIN_8);
 
     public static final SkillNode BRING_PHASE_CELL_2 = deferred(bring(
-            "bring_phase_cell_2", "A World Connected", NMItems.phaseCell, 7, -4,
+            "bring_phase_cell_2", "A World Connected", NMItems.phaseCell, 8, -3,
             "Bring 2 phase cells.", NMItems.phaseCell.itemID, 0, false, 2,
             "+5% machine processing speed.", SkillRewardActions.addMachineSpeed(0.050F), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_PHASE_STEEL_8,
@@ -5010,7 +5103,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_GEARBOX_8);
 
     public static final SkillNode BRING_GEARBOX_512 = deferred(bring(
-            "bring_gearbox_512", "Kiln Powerhouse", BTWBlocks.gearBox, -1, -4,
+            "bring_gearbox_512", "Kiln Powerhouse", BTWBlocks.gearBox, 1, -4,
             "Bring 512 gearboxes.", BTWBlocks.gearBox.blockID, 0, false, 512,
             "+10% kiln speed.", SkillRewardActions.addKilnSpeed(0.10F), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_GEARBOX_64);
@@ -5034,7 +5127,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_ROPE_8);
 
     public static final SkillNode BRING_AXLE_64 = deferred(bring(
-            "bring_axle_64", "Cleaner Transmission", BTWBlocks.axle, -2, -4,
+            "bring_axle_64", "Cleaner Transmission", BTWBlocks.axle, 0, -4,
             "Bring 64 axles.", BTWBlocks.axle.blockID, 0, false, 64,
             "10% lower pollution generation worldwide.", SkillRewardActions.addGlobalPollutionReduction(0.10F), KNOWLEDGE, true),
             () -> NMSkillNodes.BRING_AXLE_1);
@@ -5064,73 +5157,73 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_STICKY_PISTON_1);
 
     public static final SkillNode BRING_TALLOW_64 = deferred(bring(
-            "bring_tallow_64", "Rendered Bounty", BTWItems.tallow, -5, -4,
+            "bring_tallow_64", "Rendered Bounty", BTWItems.tallow, -3, -6,
             "Bring 64 tallow.", BTWItems.tallow.itemID, 0, false, 64,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.03F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TALLOW_16, () -> NMSkillNodes.BRING_RAW_MUTTON_16, () -> NMSkillNodes.BRING_RAW_PORKCHOP_16, () -> NMSkillNodes.TAME_ANIMAL_8, () -> NMSkillNodes.BRING_HIBACHI_1, () -> NMSkillNodes.CRAFT_CAULDRON);
 
     public static final SkillNode BRING_ROAD_128 = deferred(bring(
-            "bring_road_128", "Industrial Thoroughfare", NMBlocks.blockRoad, -1, 6,
+            "bring_road_128", "Industrial Thoroughfare", NMBlocks.blockRoad, -3, 4,
             "Bring 128 road blocks.", NMBlocks.blockRoad.blockID, 0, false, 128,
             "+3% machine processing speed.", SkillRewardActions.addMachineSpeed(0.03F), MINING, false),
             () -> NMSkillNodes.BRING_ROAD_BLOCK_64);
 
     public static final SkillNode BRING_ASPHALT_8 = deferred(bring(
-            "bring_asphalt_8", "Cleaner Roads", NMBlocks.blockAsphalt, -2, 6,
+            "bring_asphalt_8", "Cleaner Roads", NMBlocks.blockAsphalt, -3, 3,
             "Bring 8 asphalt blocks.", NMBlocks.blockAsphalt.blockID, 0, false, 8,
             "2% lower pollution generation worldwide.", SkillRewardActions.addGlobalPollutionReduction(0.02F), MINING, true),
             () -> NMSkillNodes.BRING_PISTON_1, () -> NMSkillNodes.BRING_ROAD_128);
 
     public static final SkillNode BRING_ASPHALT_64 = deferred(bring(
-            "bring_asphalt_64", "Factory Paving", NMBlocks.blockAsphalt, -3, 4,
+            "bring_asphalt_64", "Factory Paving", NMBlocks.blockAsphalt, -3, 0,
             "Bring 64 asphalt blocks.", NMBlocks.blockAsphalt.blockID, 0, false, 64,
             "+3% machine processing speed.", SkillRewardActions.addMachineSpeed(0.03F), MINING, false),
             () -> NMSkillNodes.BRING_ASPHALT_8);
 
     public static final SkillNode BRING_ASPHALT_256 = deferred(bring(
-            "bring_asphalt_256", "Industrial Highway", NMBlocks.blockAsphalt, -3, 2,
+            "bring_asphalt_256", "Industrial Highway", NMBlocks.blockAsphalt, -3, -2,
             "Bring 256 asphalt blocks.", NMBlocks.blockAsphalt.blockID, 0, false, 256,
             "+5% machine processing speed.", SkillRewardActions.addMachineSpeed(0.05F), MINING, false),
             () -> NMSkillNodes.BRING_ASPHALT_64);
 
     public static final SkillNode BRING_COBWEB_4 = deferred(bring(
-            "bring_cobweb_4", "Web Collector", new ItemStack(BTWBlocks.web, 1, 0), -2, -4,
+            "bring_cobweb_4", "Web Collector", new ItemStack(BTWBlocks.web, 1, 0), -1, -4,
             "Bring 4 cobwebs.", BTWBlocks.web.blockID, 0, true, 4,
             "+1% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SHEARS_1, () -> NMSkillNodes.BRING_IRON_INGOT);
 
     public static final SkillNode BRING_COBWEB_64 = deferred(bring(
-            "bring_cobweb_64", "Silken Stockpile", new ItemStack(BTWBlocks.web, 1, 0), 3, 8,
+            "bring_cobweb_64", "Silken Stockpile", new ItemStack(BTWBlocks.web, 1, 0), -1, 8,
             "Bring 64 cobwebs.", BTWBlocks.web.blockID, 0, true, 64,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.03F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_COBWEB_4);
 
     public static final SkillNode BRING_PACKED_EARTH_64 = deferred(bring(
-            "bring_packed_earth_64", "Firm Ground", new ItemStack(BTWBlocks.aestheticEarth, 1, 6), -3, 6,
+            "bring_packed_earth_64", "Firm Ground", new ItemStack(BTWBlocks.aestheticEarth, 1, 6), -3, 2,
             "Bring 64 packed earth.", BTWBlocks.aestheticEarth.blockID, 6, true, 64,
             "+5% shovel digging speed.", SkillRewardActions.addShovelSpeed(0.05F), MINING, false),
             () -> NMSkillNodes.BRING_PISTON_1);
 
     public static final SkillNode BRING_PACKED_EARTH_256 = deferred(bring(
-            "bring_packed_earth_256", "Compacted Foundations", new ItemStack(BTWBlocks.aestheticEarth, 1, 6), 8, 8,
+            "bring_packed_earth_256", "Compacted Foundations", new ItemStack(BTWBlocks.aestheticEarth, 1, 6), 0, 8,
             "Bring 256 packed earth.", BTWBlocks.aestheticEarth.blockID, 6, true, 256,
             "+3% machine processing speed.", SkillRewardActions.addMachineSpeed(0.03F), MINING, false),
             () -> NMSkillNodes.BRING_PACKED_EARTH_64);
 
     public static final SkillNode BRING_SANDSTONE_64 = deferred(bring(
-            "bring_sandstone_64", "Desert Masonry", Block.sandStone, -4, 5,
+            "bring_sandstone_64", "Desert Masonry", Block.sandStone, -4, 1,
             "Bring 64 sandstone blocks.", Block.sandStone.blockID, 0, false, 64,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.03F), MINING, false),
             () -> NMSkillNodes.BRING_DIAMOND_INGOT_8);
 
     public static final SkillNode BRING_SANDSTONE_256 = deferred(bring(
-            "bring_sandstone_256", "Desert Bounty", Block.sandStone, -4, 4,
+            "bring_sandstone_256", "Desert Bounty", Block.sandStone, -4, 0,
             "Bring 256 sandstone blocks.", Block.sandStone.blockID, 0, false, 256,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.03F), MINING, false),
             () -> NMSkillNodes.BRING_SANDSTONE_64);
 
     public static final SkillNode BRING_SHEARS_1 = deferred(bring(
-            "bring_shears_1", "Careful Clipping", Item.shears, -3, -4,
+            "bring_shears_1", "Careful Clipping", Item.shears, -2, -4,
             "Bring 1 pair of iron shears.", Item.shears.itemID, 0, false, 1,
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_IRON_INGOT);
@@ -5157,19 +5250,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_TWIG_1);
 
     public static final SkillNode BRING_TWIG_256 = deferred(bring(
-            "bring_twig_256", "Kindling Country", NMItems.twig, -1, -4,
+            "bring_twig_256", "Kindling Country", NMItems.twig, 0, -4,
             "Bring 256 twigs.", NMItems.twig.itemID, 0, false, 256,
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TWIG_64);
 
     public static final SkillNode BRING_TWIG_1024 = deferred(bring(
-            "bring_twig_1024", "A Thousand Small Things", NMItems.twig, 0, 8,
+            "bring_twig_1024", "A Thousand Small Things", NMItems.twig, -4, 8,
             "Bring 1,024 twigs.", NMItems.twig.itemID, 0, false, 1024,
             "+3% XP gain; +5% carcass harvesting speed.", combine(SkillRewardActions.addXpGain(0.03F), SkillRewardActions.addCarcassHarvestSpeed(0.05F)), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TWIG_256, () -> NMSkillNodes.REACH_XP_LEVEL_30);
 
     public static final SkillNode BRING_TWIG_2048 = deferred(bring(
-            "bring_twig_2048", "Forest in Your Pocket", NMItems.twig, -2, -6,
+            "bring_twig_2048", "Forest in Your Pocket", NMItems.twig, 2, -6,
             "Bring 2,048 twigs.", NMItems.twig.itemID, 0, false, 2048,
             "+5% XP gain; +2% block breaking speed.", combine(SkillRewardActions.addXpGain(0.05F), SkillRewardActions.addBlockBreakSpeed(0.02F)), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TWIG_1024, () -> NMSkillNodes.REACH_XP_LEVEL_30);
@@ -5180,19 +5273,19 @@ public final class NMSkillNodes {
             "+4% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.04F), HUSBANDRY, false);
 
     public static final SkillNode BRING_LOG_256 = deferred(bringAny(
-            "bring_log_256", "Timber Ledger", Block.wood, 0, -4,
+            "bring_log_256", "Timber Ledger", Block.wood, 1, -4,
             "Bring 256 logs (any mixture of wood types).", 256, NMSkillNodes::getLogItems,
             "+10% millstone speed.", SkillRewardActions.addMillstoneSpeed(0.10F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LOG_64);
 
     public static final SkillNode BRING_LOG_1024 = deferred(bringAny(
-            "bring_log_1024", "Woodland Estate", Block.wood, -1, 8,
+            "bring_log_1024", "Woodland Estate", Block.wood, -5, 8,
             "Bring 1,024 logs (any mixture of wood types).", 1024, NMSkillNodes::getLogItems,
             "+5% block breaking speed, +5% double Nickel Rock Chance.", combine(SkillRewardActions.addBlockBreakSpeed(0.05F), SkillRewardActions.addDoubleNickelRockChance(0.05F)), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LOG_256, () -> NMSkillNodes.REACH_XP_LEVEL_30);
 
     public static final SkillNode BRING_LOG_2048 = deferred(bringAny(
-            "bring_log_2048", "Roots of an Empire", Block.wood, -1, -6,
+            "bring_log_2048", "Roots of an Empire", Block.wood, 3, -6,
             "Bring 2,048 logs (any mixture of wood types).", 2048, NMSkillNodes::getLogItems,
             "+20% Millstone and Cistern speed.", combine(SkillRewardActions.addMillstoneSpeed(0.20F), SkillRewardActions.addCisternSpeed(0.20F)), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LOG_1024, () -> NMSkillNodes.REACH_XP_LEVEL_30);
@@ -5209,31 +5302,31 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_LEAF_16);
 
     public static final SkillNode BRING_LEAF_256 = deferred(bring(
-            "bring_leaf_256", "Forest Floor", NMItems.leaf, 1, -4,
+            "bring_leaf_256", "Forest Floor", NMItems.leaf, 2, -4,
             "Bring 256 leaf items.", NMItems.leaf.itemID, 0, false, 256,
             "-5% Food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.95F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LEAF_64);
 
     public static final SkillNode BRING_LEAF_1024 = deferred(bring(
-            "bring_leaf_1024", "The Long Autumn", NMItems.leaf, -2, 8,
+            "bring_leaf_1024", "The Long Autumn", NMItems.leaf, -5, 7,
             "Bring 1,024 leaf items.", NMItems.leaf.itemID, 0, false, 1024,
             "+10% Cistern Speed; +1% movement speed.", combine(SkillRewardActions.addCisternSpeed(0.10F), SkillRewardActions.addMovementSpeed(0.01F)), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LEAF_256, () -> NMSkillNodes.REACH_XP_LEVEL_30);
 
     public static final SkillNode BRING_LEAVES_BLOCK_16 = deferred(bring(
-            "bring_leaves_block_16", "Borrowed Canopy", Block.leaves, 2, -4,
+            "bring_leaves_block_16", "Borrowed Canopy", Block.leaves, 3, -4,
             "Bring 16 leaf blocks.", Block.leaves.blockID, 0, false, 16,
             "+1% twig drop chance.", SkillRewardActions.addTwigDropChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SHEARS_1);
 
     public static final SkillNode BRING_LEAVES_BLOCK_64 = deferred(bring(
-            "bring_leaves_block_64", "Living Architecture", Block.leaves, 7, 7,
+            "bring_leaves_block_64", "Living Architecture", Block.leaves, 5, 7,
             "Bring 64 leaf blocks.", Block.leaves.blockID, 0, false, 64,
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LEAVES_BLOCK_16);
 
     public static final SkillNode BRING_LEAVES_BLOCK_256 = deferred(bring(
-            "bring_leaves_block_256", "A Forest Replanted", Block.leaves, -3, 8,
+            "bring_leaves_block_256", "A Forest Replanted", Block.leaves, -5, 6,
             "Bring 256 leaf blocks.", Block.leaves.blockID, 0, false, 256,
             "+10% shovel mining speed.", SkillRewardActions.addShovelSpeed(0.10F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_LEAVES_BLOCK_64);
@@ -5244,13 +5337,13 @@ public final class NMSkillNodes {
             "Unlock the Hamper crafting recipe (in addition to existing gates).", (player, world) -> {}, HUSBANDRY, true);
 
     public static final SkillNode BRING_WICKER_BASKET_4 = deferred(filteredBring(
-            "bring_wicker_basket_4", "Woven Order", BTWBlocks.wickerBasket, 3, -4,
+            "bring_wicker_basket_4", "Woven Order", BTWBlocks.wickerBasket, 4, -4,
             "Bring 4 empty wicker baskets.", 4, SkillHandIns.emptyContainer(BTWBlocks.wickerBasket.blockID),
             "+2% XP gain. Unlock for chest recipe", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_WICKER_BASKET_1);
 
     public static final SkillNode BRING_WICKER_BASKET_16 = deferred(filteredBring(
-            "bring_wicker_basket_16", "The Basket Weaver", BTWBlocks.wickerBasket, -4, 8,
+            "bring_wicker_basket_16", "The Basket Weaver", BTWBlocks.wickerBasket, -5, 5,
             "Bring 16 empty wicker baskets.", 16, SkillHandIns.emptyContainer(BTWBlocks.wickerBasket.blockID),
             "+10% carcass harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.10F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_WICKER_BASKET_4);
@@ -5268,7 +5361,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_HAMPER_1);
 
     public static final SkillNode BRING_HAMPER_64 = deferred(filteredBring(
-            "bring_hamper_64", "An Orderly Empire", BTWBlocks.hamper, 0, -4,
+            "bring_hamper_64", "An Orderly Empire", BTWBlocks.hamper, 2, -4,
             "Bring 64 empty hampers.", 64, SkillHandIns.emptyContainer(BTWBlocks.hamper.blockID),
             "+10% Cistern speed; +5% machine processing speed. +5% double nickel chance. +1% attack damage.", combine(SkillRewardActions.addCisternSpeed(0.10F), SkillRewardActions.addMachineSpeed(0.05F), SkillRewardActions.addDoubleNickelRockChance(0.05F), SkillRewardActions.addMeleeDamage(0.01F)), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_HAMPER_8);
@@ -5292,7 +5385,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_GOLD_ORE_CHUNK_32);
 
     public static final SkillNode BRING_GOLD_ORE_BLOCK_64 = deferred(bring(
-            "bring_gold_ore_block_64", "Gilded Foundations", BTWBlocks.goldOreChunkStorage, 4, 8,
+            "bring_gold_ore_block_64", "Gilded Foundations", BTWBlocks.goldOreChunkStorage, -4, 8,
             "Bring 64 packed gold ore blocks.", BTWBlocks.goldOreChunkStorage.blockID, 0, false, 64,
             "+3% block breaking speed; +2% XP gain.", combine(SkillRewardActions.addBlockBreakSpeed(0.03F), SkillRewardActions.addXpGain(0.02F)), MINING, false),
             () -> NMSkillNodes.BRING_GOLD_ORE_BLOCK_8, () -> NMSkillNodes.BRING_DIAMOND_8);
@@ -5309,7 +5402,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_RAW_BEEF_4);
 
     public static final SkillNode BRING_RAW_BEEF_64 = deferred(filteredBring(
-            "bring_raw_beef_64", "The Whole Herd", Item.beefRaw, 6, 7,
+            "bring_raw_beef_64", "The Whole Herd", Item.beefRaw, 4, 7,
             "Bring 64 raw beef (unspoiled).", 64, SkillHandIns.freshFood(Item.beefRaw.itemID),
             "+3% mob drops.", SkillRewardActions.addMobLootChance(0.03F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_RAW_BEEF_16);
@@ -5321,7 +5414,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_RAW_BEEF_4);
 
     public static final SkillNode BRING_COOKED_BEEF_32 = deferred(filteredBring(
-            "bring_cooked_beef_32", "Steakholder", Item.beefCooked, 5, 7,
+            "bring_cooked_beef_32", "Steakholder", Item.beefCooked, 3, 7,
             "Bring 32 cooked beef (unspoiled).", 32, SkillHandIns.freshFood(Item.beefCooked.itemID),
             "+10% Kiln speed.", SkillRewardActions.addKilnSpeed(0.10F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_COOKED_BEEF_8);
@@ -5350,19 +5443,19 @@ public final class NMSkillNodes {
             "+1% carcass harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.01F), HUSBANDRY, false);
 
     public static final SkillNode BRING_RAW_CHEVAL_16 = deferred(filteredBring(
-            "bring_raw_cheval_16", "Prairie Provisioner", BTWItems.rawCheval, 4, -4,
+            "bring_raw_cheval_16", "Prairie Provisioner", BTWItems.rawCheval, 5, -4,
             "Bring 16 raw cheval (unspoiled).", 16, SkillHandIns.freshFood(BTWItems.rawCheval.itemID),
             "+2% millstone speed.", SkillRewardActions.addMillstoneSpeed(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_RAW_CHEVAL_4);
 
     public static final SkillNode BRING_COOKED_CHEVAL_8 = deferred(filteredBring(
-            "bring_cooked_cheval_8", "Trail Rations", BTWItems.cookedCheval, 5, -4,
+            "bring_cooked_cheval_8", "Trail Rations", BTWItems.cookedCheval, 6, -4,
             "Bring 8 cooked cheval (unspoiled).", 8, SkillHandIns.freshFood(BTWItems.cookedCheval.itemID),
             "+1% machine speed.", SkillRewardActions.addMachineSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_RAW_CHEVAL_4);
 
     public static final SkillNode BRING_COOKED_CHEVAL_32 = deferred(filteredBring(
-            "bring_cooked_cheval_32", "The Long Ride Home", BTWItems.cookedCheval, 4, 7,
+            "bring_cooked_cheval_32", "The Long Ride Home", BTWItems.cookedCheval, 2, 7,
             "Bring 32 cooked cheval (unspoiled).", 32, SkillHandIns.freshFood(BTWItems.cookedCheval.itemID),
             "-3% food spoiling globally.", SkillRewardActions.multiplyFoodSpoilageRateGlobally(0.97F), HUSBANDRY, true),
             () -> NMSkillNodes.BRING_COOKED_CHEVAL_8);
@@ -5386,7 +5479,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_WOOD_CUP_1, () -> NMSkillNodes.BRING_DRILL_1);
 
     public static final SkillNode BRING_CUP_OF_SAP_16 = deferred(bring(
-            "bring_cup_of_sap_16", "The Trees Give Back", NMItems.cupOfSap, 6, -4,
+            "bring_cup_of_sap_16", "The Trees Give Back", NMItems.cupOfSap, 7, -4,
             "Bring 16 cups of sap.", NMItems.cupOfSap.itemID, 0, false, 16,
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_CUP_OF_SAP_4);
@@ -5428,7 +5521,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PILE_OF_STICKS_4);
 
     public static final SkillNode BRING_PILE_OF_STICKS_64 = deferred(bring(
-            "bring_pile_of_sticks_64", "Home Fires", NMItems.pileOfSticks, 3, 7,
+            "bring_pile_of_sticks_64", "Home Fires", NMItems.pileOfSticks, 1, 7,
             "Bring 64 piles of sticks.", NMItems.pileOfSticks.itemID, 0, false, 64,
             "+3% Carcass Harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.03F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_PILE_OF_STICKS_16);
@@ -5480,7 +5573,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_CACTUS_16);
 
     public static final SkillNode BRING_CACTUS_256 = deferred(bring(
-            "bring_cactus_256", "An Oasis Earned", Block.cactus, 2, 7,
+            "bring_cactus_256", "An Oasis Earned", Block.cactus, 0, 7,
             "Bring 256 cacti.", Block.cactus.blockID, 0, false, 256,
             "+5% additional nickel rock chance.", SkillRewardActions.addDoubleNickelRockChance(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_CACTUS_64);
@@ -5611,7 +5704,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_MACKEREL_32 = deferred(filteredBring(
-            "bring_mackerel_32", "Silver Shoals II", NMItems.mackerel, 1, 7,
+            "bring_mackerel_32", "Silver Shoals II", NMItems.mackerel, -1, 7,
             "Bring 32 mackerel (unspoiled).", 32, SkillHandIns.freshFood(NMItems.mackerel.itemID),
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_MACKEREL_8);
@@ -5623,7 +5716,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_COD_32 = deferred(filteredBring(
-            "bring_cod_32", "Cold Comfort II", NMItems.cod, 0, 7,
+            "bring_cod_32", "Cold Comfort II", NMItems.cod, -2, 7,
             "Bring 32 cod (unspoiled).", 32, SkillHandIns.freshFood(NMItems.cod.itemID),
             "+1% machine speed.", SkillRewardActions.addMachineSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_COD_8);
@@ -5635,19 +5728,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_TUNA_32 = deferred(filteredBring(
-            "bring_tuna_32", "Bluewater Bounty II", NMItems.tuna, -1, 7,
+            "bring_tuna_32", "Bluewater Bounty II", NMItems.tuna, -3, 7,
             "Bring 32 tuna (unspoiled).", 32, SkillHandIns.freshFood(NMItems.tuna.itemID),
             "+1% millstone speed.", SkillRewardActions.addMillstoneSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TUNA_8);
 
     public static final SkillNode BRING_SWORDFISH_1 = deferred(filteredBring(
-            "bring_swordfish_1", "Point Taken", NMItems.swordfish, 7, -4,
+            "bring_swordfish_1", "Point Taken", NMItems.swordfish, 8, -4,
             "Bring 1 swordfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.swordfish.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_SWORDFISH_4 = deferred(filteredBring(
-            "bring_swordfish_4", "Point Taken II", NMItems.swordfish, -5, 8,
+            "bring_swordfish_4", "Point Taken II", NMItems.swordfish, -5, 4,
             "Bring 4 swordfish (unspoiled).", 4, SkillHandIns.freshFood(NMItems.swordfish.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SWORDFISH_1);
@@ -5659,7 +5752,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_BASS_32 = deferred(filteredBring(
-            "bring_bass_32", "Low Notes II", NMItems.bass, -2, 7,
+            "bring_bass_32", "Low Notes II", NMItems.bass, -4, 7,
             "Bring 32 bass (unspoiled).", 32, SkillHandIns.freshFood(NMItems.bass.itemID),
             "-1% pollution globally.", SkillRewardActions.addGlobalPollutionReduction(0.01F), HUSBANDRY, true),
             () -> NMSkillNodes.BRING_BASS_8);
@@ -5671,7 +5764,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_TROUT_32 = deferred(filteredBring(
-            "bring_trout_32", "Against the Current II", NMItems.trout, -3, 7,
+            "bring_trout_32", "Against the Current II", NMItems.trout, -4, 6,
             "Bring 32 trout (unspoiled).", 32, SkillHandIns.freshFood(NMItems.trout.itemID),
             "+5% cistern speed.", SkillRewardActions.addCisternSpeed(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TROUT_8);
@@ -5683,19 +5776,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_CARP_32 = deferred(filteredBring(
-            "bring_carp_32", "Patient Waters II", NMItems.carp, -4, 7,
+            "bring_carp_32", "Patient Waters II", NMItems.carp, -4, 5,
             "Bring 32 carp (unspoiled).", 32, SkillHandIns.freshFood(NMItems.carp.itemID),
             "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_CARP_8);
 
     public static final SkillNode BRING_GOLDEN_CARP_1 = deferred(filteredBring(
-            "bring_golden_carp_1", "A Flash of Fortune", NMItems.goldenCarp, 8, -4,
+            "bring_golden_carp_1", "A Flash of Fortune", NMItems.goldenCarp, 8, -3,
             "Bring 1 golden carp (unspoiled).", 1, SkillHandIns.freshFood(NMItems.goldenCarp.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_GOLDEN_CARP_4 = deferred(filteredBring(
-            "bring_golden_carp_4", "A Flash of Fortune II", NMItems.goldenCarp, -5, 7,
+            "bring_golden_carp_4", "A Flash of Fortune II", NMItems.goldenCarp, -5, 3,
             "Bring 4 golden carp (unspoiled).", 4, SkillHandIns.freshFood(NMItems.goldenCarp.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_GOLDEN_CARP_1);
@@ -5707,7 +5800,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_MUDFISH_32 = deferred(filteredBring(
-            "bring_mudfish_32", "Mudlark II", NMItems.mudfish, -4, 6,
+            "bring_mudfish_32", "Mudlark II", NMItems.mudfish, -4, 4,
             "Bring 32 mudfish (unspoiled).", 32, SkillHandIns.freshFood(NMItems.mudfish.itemID),
             "+5% millstone speed.", SkillRewardActions.addMillstoneSpeed(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_MUDFISH_8);
@@ -5719,7 +5812,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_CATFISH_32 = deferred(filteredBring(
-            "bring_catfish_32", "Whiskered Wisdom II", NMItems.catfish, -4, 5,
+            "bring_catfish_32", "Whiskered Wisdom II", NMItems.catfish, -4, 3,
             "Bring 32 catfish (unspoiled).", 32, SkillHandIns.freshFood(NMItems.catfish.itemID),
             "-1% pollution globally.", SkillRewardActions.addGlobalPollutionReduction(0.01F), HUSBANDRY, true),
             () -> NMSkillNodes.BRING_CATFISH_8);
@@ -5731,19 +5824,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_SWAMP_EEL_32 = deferred(filteredBring(
-            "bring_swamp_eel_32", "Slippery Business II", NMItems.swampEel, -4, 4,
+            "bring_swamp_eel_32", "Slippery Business II", NMItems.swampEel, -4, 2,
             "Bring 32 swamp eel (unspoiled).", 32, SkillHandIns.freshFood(NMItems.swampEel.itemID),
             "+1% double nickel chance.", SkillRewardActions.addDoubleNickelRockChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SWAMP_EEL_8);
 
     public static final SkillNode BRING_ALLIGATOR_GAR_1 = deferred(filteredBring(
-            "bring_alligator_gar_1", "Living Fossil", NMItems.alligatorGar, 8, -3,
+            "bring_alligator_gar_1", "Living Fossil", NMItems.alligatorGar, 8, -2,
             "Bring 1 alligator gar (unspoiled).", 1, SkillHandIns.freshFood(NMItems.alligatorGar.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_ALLIGATOR_GAR_4 = deferred(filteredBring(
-            "bring_alligator_gar_4", "Living Fossil II", NMItems.alligatorGar, -5, 6,
+            "bring_alligator_gar_4", "Living Fossil II", NMItems.alligatorGar, -5, 2,
             "Bring 4 alligator gar (unspoiled).", 4, SkillHandIns.freshFood(NMItems.alligatorGar.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ALLIGATOR_GAR_1);
@@ -5755,7 +5848,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_PIRANHA_32 = deferred(filteredBring(
-            "bring_piranha_32", "Small Teeth II", NMItems.piranha, -4, 3,
+            "bring_piranha_32", "Small Teeth II", NMItems.piranha, -4, 1,
             "Bring 32 piranha (unspoiled).", 32, SkillHandIns.freshFood(NMItems.piranha.itemID),
             "+4% double nickel chance.", SkillRewardActions.addDoubleNickelRockChance(0.04F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_PIRANHA_8);
@@ -5767,7 +5860,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_NEON_TETRA_32 = deferred(filteredBring(
-            "bring_neon_tetra_32", "Living Lanterns II", NMItems.neonTetra, -4, 2,
+            "bring_neon_tetra_32", "Living Lanterns II", NMItems.neonTetra, -4, 0,
             "Bring 32 neon tetra (unspoiled).", 32, SkillHandIns.freshFood(NMItems.neonTetra.itemID),
             "+5% double nickel chance", SkillRewardActions.addDoubleNickelRockChance(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_NEON_TETRA_8);
@@ -5779,19 +5872,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_JUNGLE_CATFISH_32 = deferred(filteredBring(
-            "bring_jungle_catfish_32", "Under Green Water II", NMItems.jungleCatfish, -4, 1,
+            "bring_jungle_catfish_32", "Under Green Water II", NMItems.jungleCatfish, -4, -1,
             "Bring 32 jungle catfish (unspoiled).", 32, SkillHandIns.freshFood(NMItems.jungleCatfish.itemID),
             "+3% double nickel chance.", SkillRewardActions.addDoubleNickelRockChance(0.03F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_JUNGLE_CATFISH_8);
 
     public static final SkillNode BRING_ARAPAIMA_1 = deferred(filteredBring(
-            "bring_arapaima_1", "River Giant", NMItems.arapaima, 8, -2,
+            "bring_arapaima_1", "River Giant", NMItems.arapaima, 8, -1,
             "Bring 1 arapaima (unspoiled).", 1, SkillHandIns.freshFood(NMItems.arapaima.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_ARAPAIMA_4 = deferred(filteredBring(
-            "bring_arapaima_4", "River Giant II", NMItems.arapaima, -5, 5,
+            "bring_arapaima_4", "River Giant II", NMItems.arapaima, -5, 1,
             "Bring 4 arapaima (unspoiled).", 4, SkillHandIns.freshFood(NMItems.arapaima.itemID),
             "+2% double nickel chance.", SkillRewardActions.addDoubleNickelRockChance(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ARAPAIMA_1);
@@ -5803,7 +5896,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_SALMON_32 = deferred(filteredBring(
-            "bring_salmon_32", "Homeward Bound II", NMItems.salmon, -4, 0,
+            "bring_salmon_32", "Homeward Bound II", NMItems.salmon, -4, -2,
             "Bring 32 salmon (unspoiled).", 32, SkillHandIns.freshFood(NMItems.salmon.itemID),
             "+5% millstone speed.", SkillRewardActions.addMillstoneSpeed(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SALMON_8);
@@ -5815,7 +5908,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_PERCH_32 = deferred(filteredBring(
-            "bring_perch_32", "Winter Watch II", NMItems.perch, -4, -1,
+            "bring_perch_32", "Winter Watch II", NMItems.perch, -4, -3,
             "Bring 32 perch (unspoiled).", 32, SkillHandIns.freshFood(NMItems.perch.itemID),
             "+5% carcass harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_PERCH_8);
@@ -5827,19 +5920,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_ICEFISH_32 = deferred(filteredBring(
-            "bring_icefish_32", "Beneath the Ice II", NMItems.icefish, -4, -2,
+            "bring_icefish_32", "Beneath the Ice II", NMItems.icefish, -4, -4,
             "Bring 32 icefish (unspoiled).", 32, SkillHandIns.freshFood(NMItems.icefish.itemID),
             "+1% movement speed.", SkillRewardActions.addMovementSpeed(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ICEFISH_8);
 
     public static final SkillNode BRING_FROSTFISH_1 = deferred(filteredBring(
-            "bring_frostfish_1", "The Frozen Prize", NMItems.frostfish, 8, -1,
+            "bring_frostfish_1", "The Frozen Prize", NMItems.frostfish, 8, 0,
             "Bring 1 frostfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.frostfish.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_FROSTFISH_4 = deferred(filteredBring(
-            "bring_frostfish_4", "The Frozen Prize II", NMItems.frostfish, -5, 4,
+            "bring_frostfish_4", "The Frozen Prize II", NMItems.frostfish, -5, 0,
             "Bring 4 frostfish (unspoiled).", 4, SkillHandIns.freshFood(NMItems.frostfish.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_FROSTFISH_1);
@@ -5851,7 +5944,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_DESERT_MINNOW_32 = deferred(filteredBring(
-            "bring_desert_minnow_32", "Little Oasis II", NMItems.desertMinnow, -4, -3,
+            "bring_desert_minnow_32", "Little Oasis II", NMItems.desertMinnow, -4, -5,
             "Bring 32 desert minnow (unspoiled).", 32, SkillHandIns.freshFood(NMItems.desertMinnow.itemID),
             "+5% heat resistance.", SkillRewardActions.addHeatDamageReduction(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_DESERT_MINNOW_8);
@@ -5863,7 +5956,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_SANDFISH_32 = deferred(filteredBring(
-            "bring_sandfish_32", "Shifting Shoals II", NMItems.sandfish, -4, -4,
+            "bring_sandfish_32", "Shifting Shoals II", NMItems.sandfish, -3, -5,
             "Bring 32 sandfish (unspoiled).", 32, SkillHandIns.freshFood(NMItems.sandfish.itemID),
             "+2% double nickel chance.", SkillRewardActions.addDoubleNickelRockChance(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SANDFISH_8);
@@ -5875,19 +5968,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_TILAPIA_32 = deferred(filteredBring(
-            "bring_tilapia_32", "Warmwater Welcome II", NMItems.tilapia, -4, -5,
+            "bring_tilapia_32", "Warmwater Welcome II", NMItems.tilapia, -2, -5,
             "Bring 32 tilapia (unspoiled).", 32, SkillHandIns.freshFood(NMItems.tilapia.itemID),
             "+5% cistern speed.", SkillRewardActions.addCisternSpeed(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_TILAPIA_8);
 
     public static final SkillNode BRING_DUNE_KOI_1 = deferred(filteredBring(
-            "bring_dune_koi_1", "Mirage Made Real", NMItems.duneKoi, 8, 0,
+            "bring_dune_koi_1", "Mirage Made Real", NMItems.duneKoi, 8, 1,
             "Bring 1 dune koi (unspoiled).", 1, SkillHandIns.freshFood(NMItems.duneKoi.itemID),
             "+1% rare fish chance.", SkillRewardActions.addRareFishChance(0.01F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8);
 
     public static final SkillNode BRING_DUNE_KOI_4 = deferred(filteredBring(
-            "bring_dune_koi_4", "Mirage Made Real II", NMItems.duneKoi, -5, 3,
+            "bring_dune_koi_4", "Mirage Made Real II", NMItems.duneKoi, -5, -1,
             "Bring 4 dune koi (unspoiled).", 4, SkillHandIns.freshFood(NMItems.duneKoi.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_DUNE_KOI_1);
@@ -6233,79 +6326,79 @@ public final class NMSkillNodes {
 
     // optional catches from the fishing depths.
     public static final SkillNode BRING_JELLYFISH_2 = deferred(filteredBring(
-            "bring_jellyfish_2", "Drifting Lanterns", NMItems.jellyfish, 8, 1,
+            "bring_jellyfish_2", "Drifting Lanterns", NMItems.jellyfish, 8, 2,
             "Bring 2 jellyfish (unspoiled).", 2, SkillHandIns.freshFood(NMItems.jellyfish.itemID),
             "+2% oxygen conservation.", SkillRewardActions.addOxygenLossReduction(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_BABY_SQUID_3 = deferred(filteredBring(
-            "bring_baby_squid_3", "Little White Arms", NMItems.babySquid, 8, 2,
+            "bring_baby_squid_3", "Little White Arms", NMItems.babySquid, 8, 3,
             "Bring 3 baby squid (unspoiled).", 3, SkillHandIns.freshFood(NMItems.babySquid.itemID),
             "Food spoils 5% more slowly.", SkillRewardActions.slowFoodSpoilage(), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_PUFFERFISH_2 = deferred(filteredBring(
-            "bring_pufferfish_2", "Handle With Care", NMItems.pufferfish, 8, 3,
+            "bring_pufferfish_2", "Handle With Care", NMItems.pufferfish, 8, 4,
             "Bring 2 pufferfish (unspoiled).", 2, SkillHandIns.freshFood(NMItems.pufferfish.itemID),
             "+2% oxygen conservation.", SkillRewardActions.addOxygenLossReduction(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_ELECTRIC_EEL_2 = deferred(filteredBring(
-            "bring_electric_eel_2", "River Current", NMItems.electricEel, 8, 4,
+            "bring_electric_eel_2", "River Current", NMItems.electricEel, 8, 5,
             "Bring 2 electric eel (unspoiled).", 2, SkillHandIns.freshFood(NMItems.electricEel.itemID),
             "+2% melee damage.", SkillRewardActions.addMeleeDamage(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_STONEFISH_2 = deferred(filteredBring(
-            "bring_stonefish_2", "Stones That Swim", NMItems.stonefish, 8, 5,
+            "bring_stonefish_2", "Stones That Swim", NMItems.stonefish, 8, 6,
             "Bring 2 stonefish (unspoiled).", 2, SkillHandIns.freshFood(NMItems.stonefish.itemID),
             "+2% mob loot chance.", SkillRewardActions.addMobLootChance(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_LIONFISH_2 = deferred(filteredBring(
-            "bring_lionfish_2", "Striped Warning", NMItems.lionfish, 8, 6,
+            "bring_lionfish_2", "Striped Warning", NMItems.lionfish, 8, 7,
             "Bring 2 lionfish (unspoiled).", 2, SkillHandIns.freshFood(NMItems.lionfish.itemID),
             "+2% melee damage.", SkillRewardActions.addMeleeDamage(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BONE_FISH_HOOK_8, () -> NMSkillNodes.BRING_RAW_FISH_16);
 
     public static final SkillNode BRING_SUNFISH_1 = deferred(filteredBring(
-            "bring_sunfish_1", "A Heavy Sun", NMItems.sunfish, -2, -5,
+            "bring_sunfish_1", "A Heavy Sun", NMItems.sunfish, 0, -5,
             "Bring 1 sunfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.sunfish.itemID),
             "+2% carcass harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SWORDFISH_1);
 
     public static final SkillNode BRING_BLOBFISH_1 = deferred(filteredBring(
-            "bring_blobfish_1", "Under Pressure", NMItems.blobfish, -5, 2,
+            "bring_blobfish_1", "Under Pressure", NMItems.blobfish, -5, -2,
             "Bring 1 blobfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.blobfish.itemID),
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_SUNFISH_1);
 
     public static final SkillNode BRING_ANGLERFISH_1 = deferred(filteredBring(
-            "bring_anglerfish_1", "Light In The Dark", NMItems.anglerfish, -5, 1,
+            "bring_anglerfish_1", "Light In The Dark", NMItems.anglerfish, -5, -3,
             "Bring 1 anglerfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.anglerfish.itemID),
             "+2% mob loot chance.", SkillRewardActions.addMobLootChance(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BLOBFISH_1);
 
     public static final SkillNode BRING_OARFISH_1 = deferred(filteredBring(
-            "bring_oarfish_1", "Silver Ribbon", NMItems.oarfish, 0, -6,
+            "bring_oarfish_1", "Silver Ribbon", NMItems.oarfish, 4, -6,
             "Bring 1 oarfish (unspoiled).", 1, SkillHandIns.freshFood(NMItems.oarfish.itemID),
             "+2% movement speed.", SkillRewardActions.addMovementSpeed(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_ANGLERFISH_1);
 
     public static final SkillNode BRING_PEARL_1 = deferred(bring(
-            "bring_pearl_1", "A Quiet Treasure", NMItems.pearl, 1, -6,
+            "bring_pearl_1", "A Quiet Treasure", NMItems.pearl, 5, -6,
             "Bring 1 pearl.", NMItems.pearl.itemID, 0, false, 1,
             "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_OARFISH_1);
 
     public static final SkillNode BRING_GIANT_SQUID_MANTLE_1 = deferred(filteredBring(
-            "bring_giant_squid_mantle_1", "Crimson Depths", NMItems.giantSquidMantle, 2, -6,
+            "bring_giant_squid_mantle_1", "Crimson Depths", NMItems.giantSquidMantle, 6, -6,
             "Bring 1 giant squid mantle (unspoiled).", 1, SkillHandIns.freshFood(NMItems.giantSquidMantle.itemID),
             "+5% oxygen conservation.", SkillRewardActions.addOxygenLossReduction(0.05F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_OARFISH_1, () -> NMSkillNodes.CATCH_BLUE_SQUID_1);
 
     public static final SkillNode CATCH_BLUE_SQUID_1 = deferred(counter(
-            "catch_blue_squid_1", "A Rather Lively Catch", NMItems.calamari, -3, -5,
+            "catch_blue_squid_1", "A Rather Lively Catch", NMItems.calamari, -1, -5,
             "Reel in 1 living blue squid.", (player, world) -> SkillHandler.getPlayerData(player).blueSquidCaught >= 1,
             "+2% carcass harvesting speed.", SkillRewardActions.addCarcassHarvestSpeed(0.02F), HUSBANDRY, false),
             () -> NMSkillNodes.BRING_BABY_SQUID_3);

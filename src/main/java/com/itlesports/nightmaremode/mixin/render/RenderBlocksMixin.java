@@ -33,6 +33,13 @@ public class RenderBlocksMixin {
         this.nightmareMode$renderingCauldron = null;
     }
 
+    @Redirect(method = "renderBlockCauldron", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/src/BlockCauldron;getCauldronIcon(Ljava/lang/String;)Lnet/minecraft/src/Icon;"))
+    private Icon useCisternInterior(String part) {
+        return nightmareMode$renderingCauldron instanceof CisternBlock cistern
+                ? cistern.getInnerIcon() : BlockCauldron.getCauldronIcon(part);
+    }
+
     @ModifyArgs(method = "renderBlockCauldron", at = @At(value = "INVOKE", target = "Lnet/minecraft/src/Tessellator;setColorOpaque_F(FFF)V", ordinal = 2))
     private void clearCisternFluidTint(Args args) {
         if (!(this.nightmareMode$renderingCauldron instanceof CisternBlock) || this.blockAccess == null) {
@@ -44,7 +51,13 @@ public class RenderBlocksMixin {
             return;
         }
 
-        if (((CisternTileEntity) tile).getFluid() != CisternTileEntity.FLUID_WATER) {
+        CisternTileEntity cistern = (CisternTileEntity) tile;
+        if (cistern.getFluid() == CisternTileEntity.FLUID_EMPTY && !cistern.getWaitingCompound().isEmpty()) {
+            int rgb = com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe.tint(cistern.getWaitingCompound());
+            args.set(0, (rgb >> 16 & 255) / 255F);
+            args.set(1, (rgb >> 8 & 255) / 255F);
+            args.set(2, (rgb & 255) / 255F);
+        } else if (cistern.getFluid() != CisternTileEntity.FLUID_WATER) {
             args.set(0, 1.0F);
             args.set(1, 1.0F);
             args.set(2, 1.0F);

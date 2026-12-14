@@ -275,6 +275,7 @@ public abstract class NMInitializer implements AchievementExt {
         validateItemRegistration("Twin Hook Upgrade", NMItems.twinHookUpgrade);
         validateItemRegistration("Depth Winch Upgrade", NMItems.depthWinchUpgrade);
         validateItemRegistration("Wide Hook Upgrade", NMItems.wideHookUpgrade);
+        validateItemRegistration("Fishing Skimmer", NMItems.fishingSkimmerUpgrade);
         validateItemRegistration("Fishing Essence", NMItems.fishingEssence);
         validateItemRegistration("Nickel Fishing Rod", NMItems.nickelFishingPole);
         validateItemRegistration("Baited Nickel Fishing Rod", NMItems.nickelFishingPoleBaited);
@@ -365,8 +366,8 @@ public abstract class NMInitializer implements AchievementExt {
 
 
     public static void initMobSpawning(){
-
-
+        addMobToEnd(com.itlesports.nightmaremode.entity.variants.EntityVoidShade.class, 2, 1, 2);
+        addMobToEnd(com.itlesports.nightmaremode.entity.variants.EntityEnderScuttler.class, 3, 1, 2);
 
         finishRecipes("Mob Biome Spawning");
     }
@@ -1177,6 +1178,7 @@ public abstract class NMInitializer implements AchievementExt {
 
     private static void addTierOneNetherPostTrades() {
         int profession = EntityTier1NetherVillager.PROFESSION_ID;
+        sell("ifhy:cinder_seed", profession, 2, NMItems.cinderStalkSeeds.itemID, 0, 2, 3, 1.1F, false, 2, 3);
 
         buy("nmNetherTier1TungstenDust", profession, 1, NMItems.tungstenDust.itemID, 0, 8, 16, 1.0F);
         buy("nmNetherTier1TungstenChunk", profession, 1, NMItems.tungstenChunk.itemID, 0, 16, 32, 0.8F);
@@ -1247,7 +1249,12 @@ public abstract class NMInitializer implements AchievementExt {
 
     private static void addTierTwoNetherPostTrades() {
         int profession = EntityTier2NetherVillager.PROFESSION_ID;
+        sell("ifhy:soul_bulb_seed", profession, 2, NMItems.soulBulbSeeds.itemID, 0, 2, 3, 1.1F, false, 3, 4);
 
+        convert("ifhy:post_graphite", profession, 3, TradeItem.fromID(NMItems.denseNetherrackCore.itemID, 12),
+                TradeItem.fromID(BTWItems.brimstone.itemID, 8), TradeItem.fromID(NMItems.graphite.itemID, 8), 0.95F);
+        convert("ifhy:post_carbon_plate", profession, 4, TradeItem.fromID(BTWItems.soulUrn.itemID),
+                TradeItem.fromID(NMItems.denseNetherrackCore.itemID, 8), TradeItem.fromID(NMItems.carbonPlate.itemID, 4), 0.95F);
 
         buy("nmNetherTier2DenseCore", profession, 1, NMItems.denseNetherrackCore.itemID, 0, 8, 16, 1.2F);
         buy("nmNetherTier2RedstoneCrystal", profession, 1, NMItems.redstoneCrystal.itemID, 0, 4, 12, 0.9F);
@@ -1315,6 +1322,12 @@ public abstract class NMInitializer implements AchievementExt {
 
     private static void addTierThreeNetherPostTrades() {
         int profession = EntityTier3NetherVillager.PROFESSION_ID;
+
+        convert("ifhy:post_platinum_flux", profession, 4, TradeItem.fromID(Item.blazeRod.itemID, 6),
+                TradeItem.fromID(BTWItems.brimstone.itemID, 16), TradeItem.fromID(NMItems.platinumFlux.itemID, 4), 1.0F);
+        convert("ifhy:post_tempersteel_flux", profession, 5, TradeItem.fromID(BTWItems.soulUrn.itemID),
+                TradeItem.fromID(Item.blazeRod.itemID, 4), TradeItem.fromID(NMItems.tempersteelFlux.itemID, 2),
+                1.0F, false, true);
 //
 //        buy("nmNetherTier3Level1", profession, 1, NMBlocks.netherProgressionGems.blockID,
 //                NMBlocks.META_PURPLE_GEM, 1, 1, 1.0F, true, 1, 1);
@@ -2031,7 +2044,7 @@ public abstract class NMInitializer implements AchievementExt {
                 new ItemStack[]{new ItemStack(NMItems.stabilizedDiamondSlurry), new ItemStack(NMItems.crystalPolishedShard)},
                 CisternTileEntity.FLUID_SLURRY, 2, 6, 420,
                 new ItemStack[]{new ItemStack(NMItems.seededDiamondMatrix)})
-                .addRandomOutput(new ItemStack(NMItems.failedDiamondRefinement), 0.12F)
+                .addFailureOutput(new ItemStack(NMItems.failedDiamondRefinement), 0.12F)
                 .setConsumesFluid());
 
         manager.addRecipe(new CisternRecipe(
@@ -2039,7 +2052,7 @@ public abstract class NMInitializer implements AchievementExt {
                 CisternTileEntity.FLUID_BRINE, 3, 8, 600,
                 new ItemStack[]{new ItemStack(NMItems.diamondBearingMaterial)})
                 .addRandomOutput(new ItemStack(NMItems.refinementWaste), 0.35F)
-                .addRandomOutput(new ItemStack(NMItems.failedDiamondRefinement), 0.08F)
+                .addFailureOutput(new ItemStack(NMItems.failedDiamondRefinement), 0.08F)
                 .setConsumesFluid());
 
         manager.addRecipe(new CisternRecipe(
@@ -3438,6 +3451,31 @@ public abstract class NMInitializer implements AchievementExt {
                 Character.valueOf('S'), NMItems.stoneStick,
                 Character.valueOf('L'), BTWItems.glue});
 
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.cobaltHammer), new Object[]{
+                "III", "ISI", "BTB", 'I', NMItems.cobaltIngot, 'S', NMItems.ironStick,
+                'B', NMItems.pighideString, 'T', NMItems.nickelMachinePart}),
+                NMSkillNodes.BRING_COBALT_INGOT_8, NMSkillNodes.BRING_NETHER_STICK_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.platinumHammer), new Object[]{
+                "IPI", "ICI", " S ", 'I', NMItems.platinumIngot, 'P', NMItems.platinumCatalyst,
+                'C', NMItems.nickelMachinePart, 'S', NMItems.netherStick}),
+                NMSkillNodes.BRING_PLATINUM_INGOT_8, NMSkillNodes.BRING_NETHER_STICK_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.coresteelHammer), new Object[]{
+                "CCC", "CSC", "PTP", 'C', NMItems.coresteelIngot, 'P', NMItems.coresteelPlate,
+                'S', NMItems.netherStick, 'T', NMItems.pighideString}),
+                NMSkillNodes.BRING_CORESTEEL_PLATE_8, NMSkillNodes.BRING_NETHER_STICK_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.tempersteelHammer), new Object[]{
+                "TTT", "TST", "PSP", 'T', NMItems.tempersteelIngot, 'P', NMItems.nickelMachinePart,
+                'S', NMItems.netherStick}),
+                NMSkillNodes.BRING_TEMPERSTEEL_INGOT_4, NMSkillNodes.BRING_NETHER_STICK_16);
+        RecipeManager.addSoulforgeRecipe(new ItemStack(NMItems.deadzoneHammer), new Object[]{
+                "DDD", "DSD", "BSB", 'D', NMItems.deadzoneAlloyPlate, 'B', NMItems.bloodIngot,
+                'S', NMItems.diamondStick});
+        SkillRecipeGates.soulforge(NMItems.deadzoneHammer.itemID, NMSkillNodes.BRING_DEADZONE_ALLOY_PLATE_8);
+        RecipeManager.addSoulforgeRecipe(new ItemStack(NMItems.phaseSteelHammer), new Object[]{
+                "PPP", "PSP", "ESE", 'P', NMItems.phaseSteelPlate, 'E', NMItems.enderMechanism,
+                'S', NMItems.diamondStick});
+        SkillRecipeGates.soulforge(NMItems.phaseSteelHammer.itemID, NMSkillNodes.BRING_PHASE_STEEL_PLATE_8);
+
         RecipeManager.addRecipe(new ItemStack(NMItems.tungstenHammer), new Object[]{
                 "III", "ISI", "TST",
                 Character.valueOf('I'), NMItems.tungstenIngot,
@@ -3496,6 +3534,10 @@ public abstract class NMInitializer implements AchievementExt {
                 BTWItems.boneFishHook, Item.silk});
         CraftingManager.getInstance().getRecipeList().add(new FishingRodUpgradeRecipe(
                 "wide_hook_upgrade", NMItems.wideHookUpgrade, "IfhyWideHook"));
+        RecipeManager.addShapelessRecipe(new ItemStack(NMItems.fishingSkimmerUpgrade), new Object[]{
+                NMItems.platinumMesh, NMItems.insulatedSeal, NMItems.nickelBinding});
+        CraftingManager.getInstance().getRecipeList().add(new FishingRodUpgradeRecipe(
+                "fishing_skimmer_upgrade", NMItems.fishingSkimmerUpgrade, "IfhyFishingSkimmer"));
         CraftingManager.getInstance().getRecipeList().add(new FishingRodUpgradeRecipe(
                 "depth_winch_upgrade", NMItems.depthWinchUpgrade, "IfhyDepthWinch"));
         RecipeManager.addRecipe(new ItemStack(NMItems.twinHookUpgrade), new Object[]{
@@ -4211,6 +4253,22 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.removeVanillaRecipe(new ItemStack(Item.plateLeather), new Object[]{"# #", "###", "###", Character.valueOf('#'), BTWTags.rawLeathers});
         RecipeManager.removeVanillaRecipe(new ItemStack(Item.legsLeather), new Object[]{"###", "# #", "# #", Character.valueOf('#'), BTWTags.rawLeathers});
         RecipeManager.removeVanillaRecipe(new ItemStack(Item.bootsLeather), new Object[]{"# #", "# #", Character.valueOf('#'), BTWTags.rawLeathers});
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.linedHelmet), new Object[]{
+                "WWW", "L L", "L L", 'L', BTWTags.rawLeathers, 'W', new ItemStack(BTWItems.woolKnit, 1, Short.MAX_VALUE)}),
+                NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16, NMSkillNodes.BRING_WOOL_KNIT_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.linedChestplate), new Object[]{
+                "L L", "WWW", "LLL", 'L', BTWTags.rawLeathers, 'W', new ItemStack(BTWItems.woolKnit, 1, Short.MAX_VALUE)}),
+                NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16, NMSkillNodes.BRING_WOOL_KNIT_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.linedLeggings), new Object[]{
+                "LLL", "W W", "L L", 'L', BTWTags.rawLeathers, 'W', new ItemStack(BTWItems.woolKnit, 1, Short.MAX_VALUE)}),
+                NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16, NMSkillNodes.BRING_WOOL_KNIT_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.linedBoots), new Object[]{
+                "W W", "L L", 'L', BTWTags.rawLeathers, 'W', new ItemStack(BTWItems.woolKnit, 1, Short.MAX_VALUE)}),
+                NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16, NMSkillNodes.BRING_WOOL_KNIT_16);
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.linedChestplate), new Object[]{
+                "L L", "WBW", "LLL", 'L', BTWTags.rawLeathers, 'W', new ItemStack(BTWItems.woolKnit, 1, Short.MAX_VALUE),
+                'B', NMItems.thermalBalm}), NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16, NMSkillNodes.BRING_WOOL_KNIT_16);
+
         SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(Item.helmetLeather), new Object[]{"###", "# #", Character.valueOf('#'), BTWTags.rawLeathers}), NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16);
         SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(Item.plateLeather), new Object[]{"# #", "###", "###", Character.valueOf('#'), BTWTags.rawLeathers}), NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16);
         SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(Item.legsLeather), new Object[]{"###", "# #", "# #", Character.valueOf('#'), BTWTags.rawLeathers}), NMSkillNodes.TAME_ANIMAL_8, NMSkillNodes.BRING_LEATHER_16);
@@ -5099,6 +5157,8 @@ public abstract class NMInitializer implements AchievementExt {
         SkillRecipeGates.crafting(NMItems.twinHookUpgrade.itemID, NMSkillNodes.BRING_BONE_FISH_HOOK_8);
         SkillRecipeGates.crafting(NMItems.depthWinchUpgrade.itemID, NMSkillNodes.BRING_BONE_FISH_HOOK_8);
         SkillRecipeGates.crafting(NMItems.wideHookUpgrade.itemID, NMSkillNodes.BRING_BONE_FISH_HOOK_8);
+        SkillRecipeGates.crafting(NMItems.fishingSkimmerUpgrade.itemID,
+                NMSkillNodes.BRING_BREW_POWDER_8, NMSkillNodes.BRING_PLATINUM_INGOT_4);
         SkillRecipeGates.crafting(NMItems.moistureFertilizer.itemID, NMSkillNodes.CRAFT_BOOK_64);
         SkillRecipeGates.crafting(NMItems.glassBatch.itemID,
                 NMSkillNodes.BRING_ACID_CRYSTAL_16, NMSkillNodes.BRING_POROSITY_AGGREGATE_16);

@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
 import btw.block.tileentity.HopperTileEntity;
+import com.itlesports.nightmaremode.item.items.WorkshopFilter;
 import com.itlesports.nightmaremode.util.interfaces.IChuteTransferFilter;
 import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
 import com.itlesports.nightmaremode.crafting.manager.BrewingStandRecipeManager;
@@ -66,9 +67,9 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
     }
 
     private boolean moveFirstAvailableItem(IInventory source, IInventory target) {
-        int sourceLimit = source == this ? 18 : source instanceof CisternInterfaceTileEntity
+        int sourceLimit = source instanceof HopperTileEntity ? 18 : source instanceof CisternInterfaceTileEntity
                 ? CisternInterfaceTileEntity.OUTPUT_SLOTS : source.getSizeInventory();
-        int targetLimit = target == this ? 18 : target.getSizeInventory();
+        int targetLimit = target instanceof HopperTileEntity ? 18 : target.getSizeInventory();
 
         for (int sourceSlot = 0; sourceSlot < sourceLimit; ++sourceSlot) {
             ItemStack sourceStack = source.getStackInSlot(sourceSlot);
@@ -94,6 +95,9 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
     }
 
     private boolean canExtractFrom(IInventory source, int sourceSlot, ItemStack stack) {
+        if (source instanceof com.itlesports.nightmaremode.expansion.IndustrialPorts ports) {
+            return ports.canExtractItem(sourceSlot, stack, 0);
+        }
         if (source instanceof CompoundBrewingAccess stand) {
             return stand.nm$isFinishedOutput(sourceSlot);
         }
@@ -104,6 +108,10 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
     }
 
     private boolean insertSingleItem(IInventory target, ItemStack transferStack, int targetLimit) {
+        if (target instanceof HopperTileEntity hopper && !WorkshopFilter.accepts(hopper, transferStack)) return false;
+        if (target instanceof com.itlesports.nightmaremode.expansion.IndustrialPorts ports) {
+            return com.itlesports.nightmaremode.expansion.IndustrialPorts.insert(ports, 1, transferStack, 1) == 1;
+        }
         for (int targetSlot = 0; targetSlot < targetLimit; ++targetSlot) {
             ItemStack targetStack = target.getStackInSlot(targetSlot);
             if (targetStack != null
@@ -139,17 +147,18 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
 
     @Override
     public boolean canCurrentFilterProcessItem(ItemStack itemStack) {
-        return true;
+        return WorkshopFilter.accepts(this, itemStack);
     }
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return slot != 18;
+        return slot == 18 ? stack != null && stack.getItem() instanceof WorkshopFilter
+                : slot >= 0 && slot < 18 && WorkshopFilter.accepts(this, stack);
     }
 
     @Override
     public void setInventorySlotContents(int slot, ItemStack stack) {
-        if (slot == 18 && stack != null) {
+        if (slot == 18 && stack != null && !(stack.getItem() instanceof WorkshopFilter)) {
             return;
         }
         super.setInventorySlotContents(slot, stack);

@@ -39,7 +39,7 @@ public final class EmiFishingAttachmentRecipe extends EmiPatternCraftingRecipe {
         EmiIngredient ingredient = getInputs().get(1);
         List<EmiStack> choices = new ArrayList<>(ingredient.getEmiStacks());
         Collections.rotate(choices, -random.nextInt(choices.size()));
-        // native tag tooltips retain all seven choices while its first icon matches the example output.
+        // native tag tooltips retain all choices while its first icon matches the example output.
         if (ingredient instanceof TagEmiIngredient tag) return new TagEmiIngredient(tag.key, choices, 1);
         return EmiIngredient.of(choices);
     }

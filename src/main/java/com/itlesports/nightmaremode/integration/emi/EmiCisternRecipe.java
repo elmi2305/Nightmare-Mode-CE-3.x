@@ -32,6 +32,8 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
     private final CisternRecipe recipe;
     private final ResourceLocation id;
     private final List<EmiIngredient> inputs;
+    private final int itemInputCount;
+    private final EmiStack fluidInput;
     private final List<EmiStack> outputs;
     private final int requiredFluid;
     private final int resultingFluid;
@@ -54,6 +56,18 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         this.requiredFluid = recipe.getRequiredFluid();
         this.resultingFluid = recipe.getResultingFluid();
         this.consumesFluid = recipe.consumesFluid();
+        this.itemInputCount = this.inputs.size();
+        this.fluidInput = EmiCompoundStack.basicFluid(this.requiredFluid);
+        boolean converts = !this.consumesFluid && this.resultingFluid >= 0 && this.resultingFluid != this.requiredFluid;
+        if (!this.fluidInput.isEmpty()) {
+            // emi counts an input returned unchanged only once across repeated runs.
+            if (!this.consumesFluid && !converts) this.fluidInput.setRemainder(this.fluidInput.copy());
+            this.inputs.add(this.fluidInput);
+        }
+        if (converts) {
+            EmiStack result = EmiCompoundStack.basicFluid(this.resultingFluid);
+            if (!result.isEmpty()) this.outputs.add(result);
+        }
         this.requiredHeat = recipe.getRequiredHeat();
         this.requiredStir = recipe.getRequiredStir();
         this.duration = recipe.getDuration();
@@ -94,14 +108,14 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        boolean compact = this.inputs.size() < 4;
+        boolean compact = this.itemInputCount < 4;
         int displayedSlots = compact ? 4 : 9;
         int columns = compact ? 2 : 3;
         int offset = compact ? 9 : 0;
         for (int i = 0; i < displayedSlots; ++i) {
             int x = offset + i % columns * 18;
             int y = offset + i / columns * 18;
-            if (i < this.inputs.size()) {
+            if (i < this.itemInputCount) {
                 widgets.addSlot(this.inputs.get(i), x, y);
             } else {
                 widgets.addSlot(x, y);
@@ -115,7 +129,7 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
                 widgets.addSlot(100 + i % 2 * 18, 9 + i / 2 * 18);
             }
         }
-        addRequirementIcons(widgets, 58, this.requiredFluid, this.resultingFluid, this.consumesFluid,
+        addRequirementIcons(widgets, 58, this.fluidInput, this.requiredFluid, this.resultingFluid, this.consumesFluid,
                 this.requiredHeat, this.requiredStir, this.duration);
         EmiIconHelper.addSkillRequirements(
                 widgets,
@@ -142,17 +156,23 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         return merged.toArray(new ItemStack[merged.size()]);
     }
 
-    static void addRequirementIcons(WidgetHolder widgets, int y, int requiredFluid, int resultingFluid,
+    static void addRequirementIcons(WidgetHolder widgets, int y, EmiStack fluidInput, int requiredFluid, int resultingFluid,
                                     boolean consumesFluid, int requiredHeat, int requiredStir, int duration) {
         int x = 0;
 
-        EmiIconHelper.addIcon(
-                widgets,
-                x,
-                y,
-                () -> getFluidIcon(requiredFluid),
-                CisternTileEntity.getFluidDisplayName(requiredFluid));
-        x += 18;
+        // prepared baths already occupy an input slot; empty is not the water fallback.
+        if (!fluidInput.isEmpty()) {
+            widgets.addSlot(fluidInput, x, y).drawBack(false);
+            x += 18;
+        } else if (requiredFluid > CisternTileEntity.FLUID_EMPTY) {
+            EmiIconHelper.addIcon(
+                    widgets,
+                    x,
+                    y,
+                    () -> getFluidIcon(requiredFluid),
+                    CisternTileEntity.getFluidDisplayName(requiredFluid));
+            x += 18;
+        }
 
         if (consumesFluid || resultingFluid >= 0 && resultingFluid != requiredFluid) {
             widgets.addTexture(EmiTexture.EMPTY_ARROW, x, y);
@@ -195,7 +215,7 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         widgets.addText(EmiPort.literal(formatTime(duration)), x, y + 4, 0x404040, false);
     }
 
-    private static Icon getFluidIcon(int fluid) {
+    static Icon getFluidIcon(int fluid) {
         return switch (fluid) {
             case CisternTileEntity.FLUID_BRINE -> NMFields.ICON_BRINE;
             case CisternTileEntity.FLUID_SLURRY -> NMFields.ICON_SLURRY;

@@ -18,7 +18,8 @@ public final class FishingAttachmentTooltip {
             {"IfhyRareFishLure", "ifhyRareFishLureUpgrade"},
             {"IfhyTwinHook", "ifhyTwinHookUpgrade"},
             {"IfhyDepthWinch", "ifhyDepthWinchUpgrade"},
-            {"IfhyWideHook", "ifhyWideHookUpgrade"}
+            {"IfhyWideHook", "ifhyWideHookUpgrade"},
+            {"IfhyFishingSkimmer", "ifhyFishingSkimmerUpgrade"}
     };
 
     private FishingAttachmentTooltip() {}

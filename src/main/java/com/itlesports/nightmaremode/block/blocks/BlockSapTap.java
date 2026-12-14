@@ -13,6 +13,8 @@ import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.IBlockAccess;
 import net.minecraft.src.Icon;
 import net.minecraft.src.IconRegister;
+import net.minecraft.src.Item;
+import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.Material;
 import net.minecraft.src.RenderBlocks;
@@ -72,7 +74,8 @@ public class BlockSapTap extends Block {
             logType = 0;
         }
 
-        return (logType == BLOOD_WOOD_TYPE ? 0 : logType) | (this.getAttachmentIndexForFacing(facing) << 2);
+        // Keep the attachment in bits 2..3. The live trunk selects the product, not two spare metadata bits.
+        return (logType >= BLOOD_WOOD_TYPE ? 0 : logType) | (this.getAttachmentIndexForFacing(facing) << 2);
     }
 
     @Override
@@ -102,16 +105,25 @@ public class BlockSapTap extends Block {
             return false;
         }
 
+        int type = this.getAttachedLogType(world, x, y, z,
+                this.getPlacementFacingFromAttachment(this.getAttachmentFromMetadata(world.getBlockMetadata(x, y, z))));
+        if (type < 0) return false;
         if (!world.isRemote) {
-            if (!player.capabilities.isCreativeMode) {
+            boolean specialty = type > BLOOD_WOOD_TYPE;
+            if (specialty && (world.isUpdateScheduledForBlock(x, y, z, blockID)
+                    || world.isUpdatePendingThisTickForBlock(x, y, z, blockID))) {
+                player.addChatMessage("The tap is still gathering resin.");
+                return true;
+            }
+            if (!specialty && !player.capabilities.isCreativeMode) {
                 --heldStack.stackSize;
                 if (heldStack.stackSize <= 0) {
                     player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
                 }
             }
 
-            ItemStack sapStack = new ItemStack(NMItems.cupOfSap, 1, this.getAttachedLogType(world, x, y, z,
-                    this.getPlacementFacingFromAttachment(this.getAttachmentFromMetadata(world.getBlockMetadata(x, y, z)))));
+            ItemStack sapStack = specialty ? new ItemStack(product(type)) : new ItemStack(NMItems.cupOfSap, 1, type);
+            if (specialty) world.scheduleBlockUpdate(x, y, z, blockID, 1200);
             if (!player.inventory.addItemStackToInventory(sapStack)) {
                 player.dropPlayerItem(sapStack);
             }
@@ -151,7 +163,7 @@ public class BlockSapTap extends Block {
         int logType = this.getAttachedLogType(renderer.blockAccess, x, y, z,
                 this.getPlacementFacingFromAttachment(this.getAttachmentFromMetadata(renderer.blockAccess.getBlockMetadata(x, y, z))));
         if (logType >= 0) {
-            renderer.setOverrideBlockTexture(this.icons[logType]);
+            renderer.setOverrideBlockTexture(this.icons[logType > BLOOD_WOOD_TYPE ? 0 : logType]);
         }
         boolean rendered = renderer.renderStandardBlock(this, x, y, z);
         renderer.clearOverrideBlockTexture();
@@ -219,11 +231,33 @@ public class BlockSapTap extends Block {
             return BlockLog.limitToValidMetadata(world.getBlockMetadata(logX, y, logZ));
         }
 
-        if (world.getBlockId(logX, y, logZ) == BTWBlocks.bloodWoodLog.blockID) {
-            return BLOOD_WOOD_TYPE;
-        }
+        int id = world.getBlockId(logX, y, logZ);
+        if (id == BTWBlocks.bloodWoodLog.blockID) return BLOOD_WOOD_TYPE;
+        return specialtyType(id);
+    }
 
+    public static Item resin(int blockId) {
+        return product(specialtyType(blockId));
+    }
+
+    private static int specialtyType(int id) {
+        if (log(JourneyBiome.RIVER_MEADOW, id) || log(JourneyBiome.BOG, id)) return 5;
+        if (log(JourneyBiome.MISTY_JUNGLE, id) || log(JourneyBiome.CHALK_HILLS, id)) return 6;
+        if (log(JourneyBiome.SNOWY_VALLEY, id) || log(JourneyBiome.DRY_FLATS, id)) return 7;
         return -1;
+    }
+
+    private static boolean log(JourneyBiome biome, int id) {
+        return biome.logBlock() != null && biome.logBlock().blockID == id;
+    }
+
+    private static Item product(int type) {
+        return switch (type) {
+            case 5 -> NMItems.paleSap;
+            case 6 -> NMItems.amberResin;
+            case 7 -> NMItems.frostGum;
+            default -> null;
+        };
     }
 
     private int getAttachmentIndexForFacing(int facing) {

@@ -30,6 +30,11 @@ public class BTWContainersMixin {
     @Environment(EnvType.CLIENT)
     @Inject(method = "getAssociatedGui", at = @At("HEAD"),cancellable = true)
     private static void registerAnvilGuiUsingBTWMod(EntityClientPlayerMP p, int containerID, CallbackInfoReturnable<GuiContainer> cir){
+        if (containerID == com.itlesports.nightmaremode.nmgui.ContainerColumn.ID) {
+            cir.setReturnValue(new com.itlesports.nightmaremode.nmgui.GuiColumn(p.inventory,
+                    new com.itlesports.nightmaremode.block.tileEntities.AlchemicalColumnTileEntity()));
+            return;
+        }
         if(containerID == ContainerDisenchantment.ID){
             cir.setReturnValue(new ContainerDisenchantmentGui(p.inventory, new TileEntityDisenchantmentTable()));
         }

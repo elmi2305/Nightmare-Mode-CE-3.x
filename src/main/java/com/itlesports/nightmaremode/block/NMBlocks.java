@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.block;
 
 import api.block.blocks.MouldingAndDecorativeWallBlock;
 import api.item.items.PlaceAsBlockItem;
+import com.itlesports.nightmaremode.item.items.ItemStation;
 import btw.block.BTWBlocks;
 import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.block.blocks.*;
@@ -156,6 +157,7 @@ public class NMBlocks {
     public static Block cisternInterface;
     public static Block brewingInterface;
     public static Block graphiteBlock;
+    public static Block refractoryGraphiteBricks;
     public static BlockMetaMultiTextured netherProgressionGems;
     public static Block fertileNetherrack;
     public static Block netherFarmland;
@@ -194,6 +196,50 @@ public class NMBlocks {
     public static Block voidExtractor;
     public static Block ziggurathBrick;
     public static Block platinumOre;
+    public static Block batchGovernor;
+    public static Block expeditionAirPump;
+    public static Block solarCabinet;
+    public static Block diamondSolarCabinet;
+
+    public static ReinforcedGearBoxBlock reinforcedGearBox;
+    public static SafetyClutchBlock safetyClutch;
+    public static SafetyClutchBlock safetyClutchTripped;
+    public static AlloyMillstoneBlock platinumMillstone;
+    public static AlloyMillstoneBlock refinedPrismaticMillstone;
+    public static AlloyMillstoneBlock enderMillstone;
+    public static AlloySawBlock platinumSaw;
+    public static AlloySawBlock diamondSaw;
+    public static AlloyBloodSawBlock steelSaw;
+    public static AlloyBloodSawBlock deadzoneSaw;
+    public static AlloyBloodSawBlock enderSaw;
+    public static AlloyCisternBlock platinumCistern;
+    public static AlloyCisternBlock refinedDiamondCistern;
+    public static AlloyCisternBlock bloodCistern;
+    public static AlloyCisternBlock steelCistern;
+    public static AlloyCisternBlock phaseSteelCistern;
+    public static AlloyCauldronBlock coresteelCauldron;
+    public static AlloyCauldronBlock soulforgedCauldron;
+    public static AlloyCauldronBlock phaseSteelCauldron;
+    public static AlloyAnvilBlock coresteelAnvil;
+    public static AlloyAnvilBlock platinumAnvil;
+    public static AlloyForgeBlock deadzoneForge;
+    public static AlloyForgeBlock enderForge;
+    public static AlloyCrucibleBlock soulforgedCrucible;
+    public static AlloyCrucibleBlock enderCrucible;
+    public static DeepCoreExtractorBlock deepCoreExtractor;
+    public static BlockEventCondenser bloodCondenser;
+    public static BlockEventCondenser steelBloodCondenser;
+    public static BlockEventCondenser darkBloodCondenser;
+    public static BlockEventCondenser eclipseCondenser;
+    public static BlockEventCondenser quicksilverEclipseCondenser;
+    public static BlockEventCondenser phaseEclipseCondenser;
+    public static AlchemicalColumnBlock alchemicalColumn;
+    public static Block cinderStalk;
+    public static Block soulBulb;
+    public static Block vulcaniteOre;
+    public static Block borealiteOre;
+    public static Block charredVent;
+    public static Block packedGlacialIce;
 
 
 
@@ -220,8 +266,22 @@ public class NMBlocks {
         woodenRainBarrel = new BlockRainBarrel(2472, "ifhyWoodenRainBarrel", 64, Material.wood);
         stoneRainBarrel = new BlockRainBarrel(2473, "ifhyStoneRainBarrel", 4, Material.rock);
         ironRainBarrel = new BlockRainBarrel(2474, "ifhyIronRainBarrel", 512, Material.iron);
-        for (Block barrel : new Block[]{woodenRainBarrel, stoneRainBarrel, ironRainBarrel}) {
-            Item.itemsList[barrel.blockID] = new NMItemBlock(barrel.blockID - 256);
+        batchGovernor = new BlockBatchGovernor(2540).setCreativeTab(null).hideFromEMI();
+        Item.itemsList[batchGovernor.blockID] = new NMItemBlock(batchGovernor.blockID - 256).hideFromEMI();
+        // reserve the retired prototype id for existing stacks and saved emi entries.
+        Block retired = new NMBlock(2541, Material.rock) {
+            { initBlockBounds(0.1875, 0, 0.1875, 0.8125, 0.4375, 0.8125); }
+            @Override public boolean isOpaqueCube() { return false; }
+            @Override public boolean renderAsNormalBlock() { return false; }
+        }.setUnlocalizedName("ifhyInactive")
+                .setTextureName("nightmare:ifhyInactive").setHardness(1.5F).setCreativeTab(null).hideFromEMI();
+        Item.itemsList[retired.blockID] = new NMItemBlock(retired.blockID - 256).hideFromEMI();
+        expeditionAirPump = new BlockExpeditionAirPump(2543);
+        solarCabinet = new BlockSolarCabinet(2544);
+
+        for (Block block : new Block[]{woodenRainBarrel, stoneRainBarrel, ironRainBarrel,
+                expeditionAirPump, solarCabinet}) {
+            Item.itemsList[block.blockID] = new NMItemBlock(block.blockID - 256);
         }
         for (com.itlesports.nightmaremode.agriculture.JourneyFlower flower
                 : com.itlesports.nightmaremode.agriculture.JourneyFlower.values()) {
@@ -232,6 +292,25 @@ public class NMBlocks {
         }
         platinumOre = new BlockPlatinumOre(2500);
         Item.itemsList[platinumOre.blockID] = new NMItemBlock(platinumOre.blockID - 256);
+        for (int id = 2626; id <= 2638; id++) {
+            if (id == 2636) continue; // reserved by JourneyAlloys.TEMPERSTEEL storage block
+            if (Block.blocksList[id] != null || Item.itemsList[id] != null)
+                throw new IllegalStateException("occupied expedition block id " + id);
+        }
+        vulcaniteOre = new BlockExpeditionOre(2634, "ifhyVulcaniteOre", NMItems.rawVulcanite);
+        borealiteOre = new BlockExpeditionOre(2635, "ifhyBorealiteOre", NMItems.rawBorealite);
+        charredVent = new NMBlock(2637, Material.rock).setHardness(2.0F).setResistance(5.0F)
+                .setPicksEffectiveOn().setStepSound(Block.soundStoneFootstep).setLightValue(0.5F)
+                .setUnlocalizedName("ifhyCharredVent").setTextureName("nightmare:ifhyCharredVent")
+                .setCreativeTab(CreativeTabs.tabBlock);
+        packedGlacialIce = new NMBlock(2638, Material.rock).setHardness(1.2F).setResistance(4.0F)
+                .setPicksEffectiveOn().setStepSound(Block.soundGlassFootstep)
+                .setUnlocalizedName("ifhyPackedGlacialIce").setTextureName("nightmare:ifhyPackedGlacialIce")
+                .setCreativeTab(CreativeTabs.tabBlock);
+        packedGlacialIce.slipperiness = 0.98F;
+        for (Block block : new Block[]{vulcaniteOre, borealiteOre, charredVent, packedGlacialIce}) {
+            Item.itemsList[block.blockID] = new NMItemBlock(block.blockID - 256);
+        }
         com.itlesports.nightmaremode.worldgen.JourneyBiome.registerBlocks();
 
 
@@ -354,6 +433,13 @@ public class NMBlocks {
                 .setStepSound(Block.soundStoneFootstep).setCreativeTab(CreativeTabs.tabBlock)
                 .setUnlocalizedName("ifhyGraphiteBlock").setTextureName("nightmare:ifhyGraphiteBlock");
         Item.itemsList[graphiteBlock.blockID] = new NMItemBlock(graphiteBlock.blockID - 256);
+        if (Block.blocksList[2649] != null || Item.itemsList[2649] != null)
+            throw new IllegalStateException("occupied refractory brick id 2649");
+        refractoryGraphiteBricks = new NMBlock(2649, Material.rock).setHardness(3.5F).setResistance(18.0F)
+                .setPicksEffectiveOn().setStepSound(Block.soundStoneFootstep).setFireProperties(0, 0)
+                .setCreativeTab(CreativeTabs.tabBlock)
+                .setUnlocalizedName("ifhyRefractoryGraphiteBricks").setTextureName("nightmare:ifhyRefractoryGraphiteBricks");
+        Item.itemsList[refractoryGraphiteBricks.blockID] = new NMItemBlock(refractoryGraphiteBricks.blockID - 256);
         brewingInterface = new BlockBrewingInterface(2487);
         Item.itemsList[brewingInterface.blockID] = new NMNetherItemBlock(brewingInterface.blockID - 256);
         cisternInterface = new BlockCisternInterface(2430);
@@ -383,6 +469,83 @@ public class NMBlocks {
         terrainExtractor = new BlockTerrainExtractor(NMFields.BLOCK_TERRAIN_EXTRACTOR);
         Item.itemsList[terrainExtractor.blockID] = new ItemBlockTerrainExtractor(terrainExtractor.blockID - 256);
 
+        reinforcedGearBox = new ReinforcedGearBoxBlock(2546);
+        Item.itemsList[reinforcedGearBox.blockID] = new NMItemBlock(reinforcedGearBox.blockID - 256);
+        safetyClutch = new SafetyClutchBlock(2547, false);
+        Item.itemsList[safetyClutch.blockID] = new NMItemBlock(safetyClutch.blockID - 256);
+        safetyClutchTripped = new SafetyClutchBlock(2652, true);
+        Item.itemsList[safetyClutchTripped.blockID] = new NMItemBlock(safetyClutchTripped.blockID - 256).hideFromEMI();
+
+        platinumMillstone = new AlloyMillstoneBlock(2549, AlloyMillstoneBlock.Tier.PLATINUM);
+        Item.itemsList[platinumMillstone.blockID] = new NMItemBlock(platinumMillstone.blockID - 256);
+        refinedPrismaticMillstone = new AlloyMillstoneBlock(2550, AlloyMillstoneBlock.Tier.REFINED_PRISMATIC);
+        Item.itemsList[refinedPrismaticMillstone.blockID] = new NMNetherItemBlock(refinedPrismaticMillstone.blockID - 256);
+        enderMillstone = new AlloyMillstoneBlock(2653, AlloyMillstoneBlock.Tier.ENDER);
+        Item.itemsList[enderMillstone.blockID] = new NMNetherItemBlock(enderMillstone.blockID - 256);
+
+        platinumSaw = new AlloySawBlock(2640, AlloySawBlock.Tier.PLATINUM);
+        Item.itemsList[platinumSaw.blockID] = new NMItemBlock(platinumSaw.blockID - 256);
+        diamondSaw = new AlloySawBlock(2654, AlloySawBlock.Tier.DIAMOND);
+        Item.itemsList[diamondSaw.blockID] = new NMItemBlock(diamondSaw.blockID - 256);
+        steelSaw = new AlloyBloodSawBlock(2655, AlloyBloodSawBlock.Tier.STEEL);
+        Item.itemsList[steelSaw.blockID] = new NMNetherItemBlock(steelSaw.blockID - 256);
+        deadzoneSaw = new AlloyBloodSawBlock(2780, AlloyBloodSawBlock.Tier.DEADZONE);
+        Item.itemsList[deadzoneSaw.blockID] = new NMNetherItemBlock(deadzoneSaw.blockID - 256);
+        enderSaw = new AlloyBloodSawBlock(2781, AlloyBloodSawBlock.Tier.ENDER);
+        Item.itemsList[enderSaw.blockID] = new NMNetherItemBlock(enderSaw.blockID - 256);
+
+        platinumCistern = new AlloyCisternBlock(2641, AlloyCisternBlock.Tier.PLATINUM);
+        ItemStation.register(platinumCistern, false);
+        refinedDiamondCistern = new AlloyCisternBlock(2642, AlloyCisternBlock.Tier.REFINED_DIAMOND);
+        ItemStation.register(refinedDiamondCistern, true);
+        bloodCistern = new AlloyCisternBlock(2658, AlloyCisternBlock.Tier.BLOOD);
+        ItemStation.register(bloodCistern, true);
+        steelCistern = new AlloyCisternBlock(2659, AlloyCisternBlock.Tier.STEEL);
+        ItemStation.register(steelCistern, true);
+        phaseSteelCistern = new AlloyCisternBlock(2782, AlloyCisternBlock.Tier.PHASE_STEEL);
+        ItemStation.register(phaseSteelCistern, true);
+
+        coresteelCauldron = new AlloyCauldronBlock(2643, AlloyCauldronBlock.Tier.CORESTEEL);
+        Item.itemsList[coresteelCauldron.blockID] = new NMNetherItemBlock(coresteelCauldron.blockID - 256);
+        soulforgedCauldron = new AlloyCauldronBlock(2644, AlloyCauldronBlock.Tier.SOULFORGED);
+        Item.itemsList[soulforgedCauldron.blockID] = new NMNetherItemBlock(soulforgedCauldron.blockID - 256);
+        phaseSteelCauldron = new AlloyCauldronBlock(2783, AlloyCauldronBlock.Tier.PHASE_STEEL);
+        Item.itemsList[phaseSteelCauldron.blockID] = new NMNetherItemBlock(phaseSteelCauldron.blockID - 256);
+
+        coresteelAnvil = new AlloyAnvilBlock(2645, false);
+        Item.itemsList[coresteelAnvil.blockID] = new NMNetherItemBlock(coresteelAnvil.blockID - 256);
+        platinumAnvil = new AlloyAnvilBlock(2646, true);
+        Item.itemsList[platinumAnvil.blockID] = new NMNetherItemBlock(platinumAnvil.blockID - 256);
+
+        diamondSolarCabinet = new BlockSolarCabinet(2784, true);
+        Item.itemsList[diamondSolarCabinet.blockID] = new NMItemBlock(diamondSolarCabinet.blockID - 256);
+
+        deadzoneForge = new AlloyForgeBlock(2785, AlloyForgeBlock.Tier.DEADZONE);
+        Item.itemsList[deadzoneForge.blockID] = new NMNetherItemBlock(deadzoneForge.blockID - 256);
+        enderForge = new AlloyForgeBlock(2786, AlloyForgeBlock.Tier.ENDER);
+        Item.itemsList[enderForge.blockID] = new NMNetherItemBlock(enderForge.blockID - 256);
+        soulforgedCrucible = new AlloyCrucibleBlock(2787, AlloyCrucibleBlock.Tier.SOULFORGED);
+        Item.itemsList[soulforgedCrucible.blockID] = new NMNetherItemBlock(soulforgedCrucible.blockID - 256);
+        enderCrucible = new AlloyCrucibleBlock(2788, AlloyCrucibleBlock.Tier.ENDER);
+        Item.itemsList[enderCrucible.blockID] = new NMNetherItemBlock(enderCrucible.blockID - 256);
+
+        deepCoreExtractor = new DeepCoreExtractorBlock(2660);
+        Item.itemsList[deepCoreExtractor.blockID] = new ItemBlockTerrainExtractor(deepCoreExtractor.blockID - 256);
+
+        bloodCondenser = new BlockEventCondenser(2789, BlockEventCondenser.Tier.BLOOD_BASE);
+        steelBloodCondenser = new BlockEventCondenser(2790, BlockEventCondenser.Tier.BLOOD_STEEL);
+        darkBloodCondenser = new BlockEventCondenser(2791, BlockEventCondenser.Tier.BLOOD_DARK);
+        eclipseCondenser = new BlockEventCondenser(2792, BlockEventCondenser.Tier.ECLIPSE_BASE);
+        quicksilverEclipseCondenser = new BlockEventCondenser(2793, BlockEventCondenser.Tier.ECLIPSE_QUICKSILVER);
+        phaseEclipseCondenser = new BlockEventCondenser(2794, BlockEventCondenser.Tier.ECLIPSE_PHASE);
+        for (Block condenser : new Block[]{bloodCondenser, steelBloodCondenser, darkBloodCondenser,
+                eclipseCondenser, quicksilverEclipseCondenser, phaseEclipseCondenser}) {
+            Item.itemsList[condenser.blockID] = new NMNetherItemBlock(condenser.blockID - 256);
+        }
+
+        alchemicalColumn = new AlchemicalColumnBlock(2676);
+        ItemStation.register(alchemicalColumn, true);
+
         dualInputGearBox = new DualInputGearBoxBlock(2439);
         Item.itemsList[dualInputGearBox.blockID] = new NMItemBlock(dualInputGearBox.blockID - 256);
 
@@ -399,6 +562,10 @@ public class NMBlocks {
         Item.itemsList[endFarmland.blockID] = new NMItemBlock(endFarmland.blockID - 256);
 
         paleRootCrop = new BlockPaleRootCrop(2443);
+        cinderStalk = new BlockFrontierCrop(2682, "ifhyCinderStalk", -1, () -> netherFarmland,
+                () -> NMItems.cinderStalkSeeds, () -> NMItems.cinderGrain);
+        soulBulb = new BlockFrontierCrop(2683, "ifhySoulBulb", -1, () -> fertileNetherrack,
+                () -> NMItems.soulBulbSeeds, () -> NMItems.soulPetals);
 
         enderCeramic = new BlockEnderCeramic(2444);
         Item.itemsList[enderCeramic.blockID] = new NMItemBlockMeta(enderCeramic.blockID - 256, enderCeramic);

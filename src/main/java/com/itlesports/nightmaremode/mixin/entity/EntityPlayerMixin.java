@@ -496,6 +496,12 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Inject(method = "doesStatusPreventSprinting", at = @At("HEAD"),cancellable = true)
     private void allowSprintingOnLowHealth(CallbackInfoReturnable<Boolean> cir){
+        EntityPlayer player = (EntityPlayer) (Object) this;
+        if (player.worldObj != null && !player.capabilities.disableDamage && !player.capabilities.isCreativeMode
+                && com.itlesports.nightmaremode.util.JourneyThirst.level(player) <= 0) {
+            cir.setReturnValue(true);
+            return;
+        }
         if(noHit || nite){
             cir.setReturnValue(false);
         }
@@ -605,6 +611,11 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         double mult = NMUtils.getFirstSevenDaysMultiplier(worldObj);
         return (float) (constant * mult);
     }
+    @ModifyConstant(method = "addMovementStat", constant = @Constant(floatValue = 0.1F))
+    private float conserveGroundSprintEnergy(float cost) {
+        return com.itlesports.nightmaremode.item.JourneyAlloys.GRAPHITE.wornBy(this) ? cost * 0.5F : cost;
+    }
+
     @ModifyConstant(method = "addMovementStat", constant = @Constant(floatValue = 0.025f))
     private float scaleSwimmingExhaustion(float constant) {
         return (float)(constant * 0.5F * NMUtils.getFirstSevenDaysMultiplier(worldObj));
@@ -1027,7 +1038,10 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Inject(method = "onLivingUpdate", at = @At("TAIL"))
     private void updateJourneyThirst(CallbackInfo ci) {
+        com.itlesports.nightmaremode.expansion.CobaltField.tick((EntityPlayer)(Object)this);
+        com.itlesports.nightmaremode.expansion.ExpeditionInfusions.tick((EntityPlayer)(Object)this);
         com.itlesports.nightmaremode.util.JourneyThirst.tick((EntityPlayer)(Object)this);
+        com.itlesports.nightmaremode.util.JourneyTemperature.tick((EntityPlayer)(Object)this);
     }
 
     @Inject(method = "onLivingUpdate", at = @At("TAIL"))
@@ -1221,6 +1235,9 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
             if (ArmorSetHelper.isWearingCompleteRefinedPrismaSet(this)) damageAmount *= 0.80F;
         }
         if (damageSource == DamageSource.fall) {
+            if (com.itlesports.nightmaremode.expansion.ExpeditionInfusions.lightStep((EntityPlayer)(Object)this)) {
+                damageAmount *= 0.8F;
+            }
             ItemStack boots = this.getCurrentArmor(0);
             if (boots != null && boots.itemID == NMItems.sunBoots.itemID && ArmorSetHelper.isIntact(boots)) {
                 damageAmount *= 0.6F;
@@ -1288,7 +1305,8 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
             this.attackEntityFrom(DamageSource.magic, 1.0F);
         }
 
-        if (region == OverworldTierHelper.Region.FROZEN_WASTES) {
+        if (region == OverworldTierHelper.Region.FROZEN_WASTES
+                && !com.itlesports.nightmaremode.util.JourneyTemperature.insulated(this)) {
             int x = MathHelper.floor_double(this.posX);
             int y = MathHelper.floor_double(this.posY + this.getEyeHeight());
             int z = MathHelper.floor_double(this.posZ);
@@ -1444,6 +1462,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         for (int x = centerX - 4; x <= centerX + 4; ++x) {
             for (int y = centerY - 2; y <= centerY + 2; ++y) {
                 for (int z = centerZ - 4; z <= centerZ + 4; ++z) {
+                    if (!this.worldObj.blockExists(x, y, z)) continue;
                     int blockId = this.worldObj.getBlockId(x, y, z);
                     if (blockId == Block.fire.blockID || blockId == Block.lavaStill.blockID || blockId == Block.lavaMoving.blockID
                             || blockId == BTWBlocks.smallCampfire.blockID || blockId == BTWBlocks.mediumCampfire.blockID

@@ -22,6 +22,8 @@ public class BTWRenderMapperMixin {
     private static void doNightmareEntityRenderMapping(CallbackInfo ci){
         RenderManager.addEntityRenderer(EntityFireCreeper.class, new RenderCreeperVariant());
         RenderManager.addEntityRenderer(EntityShadowZombie.class, new RenderZombieVariant());
+        RenderManager.addEntityRenderer(EntityKitStand.class, new RenderKitStand());
+        RenderManager.addEntityRenderer(EntityVoidShade.class, new RenderVoidShade());
         RenderManager.addEntityRenderer(EntityBloodZombie.class, new RenderZombieVariant());
         RenderManager.addEntityRenderer(EntityNightmareGolem.class, new RenderNightmareGolem());
         RenderManager.addEntityRenderer(EntityObsidianCreeper.class, new RenderCreeperVariant());
@@ -59,6 +61,7 @@ public class BTWRenderMapperMixin {
         RenderManager.addEntityRenderer(EntityWalker.class, new RenderWalker());
         RenderManager.addEntityRenderer(EntityNetherFish.class, new RenderSilverfish());
         RenderManager.addEntityRenderer(EntityEnderSkeleton.class, new RenderSkeleton());
+        RenderManager.addEntityRenderer(EntityEnderScuttler.class, new RenderEnderScuttler());
         RenderManager.addEntityRenderer(EntityWitherSkeletonOuter.class, new RenderSkeleton());
         RenderManager.addEntityRenderer(EntityInfernoSkeleton.class, new RenderSkeleton());
         RenderManager.addEntityRenderer(EntityIceSkeletonOuter.class, new RenderSkeleton());
@@ -66,6 +69,8 @@ public class BTWRenderMapperMixin {
         RenderManager.addEntityRenderer(EntityCinderBlaze.class, new RenderBlaze());
         RenderManager.addEntityRenderer(EntityMummyZombie.class, new RenderOuterZombie());
         RenderManager.addEntityRenderer(EntityIceZombie.class, new RenderOuterZombie());
+        RenderManager.addEntityRenderer(EntityCinderSkeleton.class, new RenderSkeleton());
+        RenderManager.addEntityRenderer(EntityFrostWalkerZombie.class, new RenderOuterZombie());
         RenderManager.addEntityRenderer(EntityIceGolem.class, new RenderIceGolem());
         RenderManager.addEntityRenderer(EntityAngelSquid.class, new RenderOuterSquid());
         RenderManager.addEntityRenderer(EntityAcidSquid.class, new RenderOuterSquid(new ModelAcidSquid()));
