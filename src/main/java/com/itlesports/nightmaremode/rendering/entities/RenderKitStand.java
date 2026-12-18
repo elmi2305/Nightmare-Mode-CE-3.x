@@ -22,7 +22,9 @@ public final class RenderKitStand extends RenderBiped {
 
         @Override
         public void setRotationAngles(float swing, float amount, float time, float yaw, float pitch, float scale, Entity entity) {
+            bipedRightArm.rotateAngleX = heldItemRight != 0 ? -0.31415927F : 0.0F;
             bipedRightArm.rotateAngleZ = 0.10F;
+            bipedLeftArm.rotateAngleX = 0.0F;
             bipedLeftArm.rotateAngleZ = -0.10F;
         }
     }
@@ -44,6 +46,7 @@ public final class RenderKitStand extends RenderBiped {
 
         @Override
         public void render(Entity entity, float swing, float amount, float time, float yaw, float pitch, float scale) {
+            setRotationAngles(swing, amount, time, yaw, pitch, scale, entity);
             frame.render(scale);
         }
     }

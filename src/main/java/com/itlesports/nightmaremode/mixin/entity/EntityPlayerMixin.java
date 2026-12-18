@@ -1098,7 +1098,12 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Inject(method = "onUpdate", at = @At("TAIL"))
     private void manageDeepCaveOxygenLoss(CallbackInfo ci) {
-        if (this.worldObj.isRemote || !this.shouldLoseOxygenInDeepCave()) {
+        if (this.worldObj.isRemote) {
+            this.deepCaveOxygenDrainProgress = 0.0D;
+            return;
+        }
+        com.itlesports.nightmaremode.block.tileEntities.ExpeditionAirPumpTileEntity.refillWornTankInField((EntityPlayer)(Object)this);
+        if (!this.shouldLoseOxygenInDeepCave()) {
             this.deepCaveOxygenDrainProgress = 0.0D;
             return;
         }

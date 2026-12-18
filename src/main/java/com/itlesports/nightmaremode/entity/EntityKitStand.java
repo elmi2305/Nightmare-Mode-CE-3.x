@@ -1,9 +1,18 @@
 package com.itlesports.nightmaremode.entity;
 
+import api.entity.EntityWithCustomPacket;
+import api.item.items.FireStarterItem;
+import api.item.items.ToolItem;
+import btw.item.items.ClubItem;
+import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.items.ItemAR;
+import com.itlesports.nightmaremode.item.items.ItemDrill;
+import com.itlesports.nightmaremode.item.items.ItemHandBellows;
+import com.itlesports.nightmaremode.item.items.ItemMechanicalWrench;
+import com.itlesports.nightmaremode.item.items.ItemRPG;
+import com.itlesports.nightmaremode.item.items.template.ItemKnife;
 import com.itlesports.nightmaremode.util.NMInventoryLocks;
 import net.minecraft.src.*;
-import api.entity.EntityWithCustomPacket;
-import com.itlesports.nightmaremode.item.NMItems;
 
 // 18-slot kit & armor stand: row 1 (slots 0..8) swaps with unlocked hotbar; row 2 (slots 9..17) swaps worn armor.
 public final class EntityKitStand extends EntityLiving implements IInventory, EntityWithCustomPacket {
@@ -38,9 +47,11 @@ public final class EntityKitStand extends EntityLiving implements IInventory, En
     @Override
     public void onInventoryChanged() {
         if (worldObj.isRemote) return;
+        int heldSlot = findHeldGearSlot();
+        setCurrentItemOrArmor(0, heldSlot < 0 ? null : slots[heldSlot].copy());
         for (int type = 0; type < 4; type++) {
             int slot = findArmorSlot(type);
-            setCurrentItemOrArmor(4 - type, slot < 0 ? null : slots[slot]);
+            setCurrentItemOrArmor(4 - type, slot < 0 ? null : slots[slot].copy());
         }
     }
 
@@ -48,12 +59,69 @@ public final class EntityKitStand extends EntityLiving implements IInventory, En
     protected boolean interact(EntityPlayer player) {
         if (worldObj.isRemote || !isUseableByPlayer(player)) return true;
         if (!player.isSneaking()) {
+            ItemStack held = player.getCurrentEquippedItem();
+            if (held != null && tryEquipFromHand(player, held)) {
+                playSound("random.pop", 0.6F, 1.1F);
+                return true;
+            }
             player.displayGUIChest(this);
         } else {
             boolean changed = swapKitWith(player);
             if (changed) playSound("random.pop", 0.6F, 1.1F);
             player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(
                     changed ? "armorstand.swapped" : "armorstand.empty"));
+        }
+        return true;
+    }
+
+    private boolean tryEquipFromHand(EntityPlayer player, ItemStack held) {
+        int handSlot = player.inventory.currentItem;
+        if (handSlot < 0 || handSlot >= 9
+                || !NMInventoryLocks.isMainInventorySlotUnlocked(player, handSlot)
+                || player.inventory.mainInventory[handSlot] != held) {
+            return false;
+        }
+        if (held.getItem() instanceof ItemArmor armor) {
+            int targetSlot = findArmorSlot(armor.armorType);
+            if (targetSlot < 0) targetSlot = findEmptyArmorHome(armor.armorType);
+            if (targetSlot < 0) return false;
+            return equipIntoSlot(player, handSlot, held, targetSlot);
+        }
+        if (isHandGear(held)) {
+            int targetSlot = findHeldGearSlot();
+            if (targetSlot < 0) {
+                if (this.slots[0] == null) {
+                    targetSlot = 0;
+                } else {
+                    for (int i = 1; i < 9; i++) {
+                        if (this.slots[i] == null) {
+                            targetSlot = i;
+                            break;
+                        }
+                    }
+                    if (targetSlot < 0) targetSlot = 0;
+                }
+            }
+            return equipIntoSlot(player, handSlot, held, targetSlot);
+        }
+        return false;
+    }
+
+    private boolean equipIntoSlot(EntityPlayer player, int handSlot, ItemStack held, int targetSlot) {
+        ItemStack existing = this.slots[targetSlot];
+        if (held.stackSize == 1) {
+            this.slots[targetSlot] = held;
+            player.inventory.mainInventory[handSlot] = existing;
+        } else {
+            this.slots[targetSlot] = held.splitStack(1);
+            if (existing != null && !player.inventory.addItemStackToInventory(existing)) {
+                player.dropPlayerItem(existing);
+            }
+        }
+        this.onInventoryChanged();
+        player.inventory.onInventoryChanged();
+        if (player instanceof EntityPlayerMP mp && mp.inventoryContainer != null) {
+            mp.inventoryContainer.detectAndSendChanges();
         }
         return true;
     }
@@ -145,6 +213,36 @@ public final class EntityKitStand extends EntityLiving implements IInventory, En
 
     private static boolean isMatchingArmor(ItemStack stack, int armorType) {
         return stack != null && stack.stackSize == 1 && stack.getItem() instanceof ItemArmor armor && armor.armorType == armorType;
+    }
+
+    private int findHeldGearSlot() {
+        if (isHandGear(this.slots[0])) return 0;
+        for (int i = 1; i < 9; i++) {
+            if (isHandGear(this.slots[i])) return i;
+        }
+        return -1;
+    }
+
+    private static boolean isHandGear(ItemStack stack) {
+        if (stack == null || stack.stackSize <= 0) return false;
+        Item item = stack.getItem();
+        if (item == null || item instanceof ItemArmor) return false;
+        return item instanceof ItemSword
+                || item instanceof ToolItem
+                || item instanceof ItemTool
+                || item instanceof ItemHoe
+                || item instanceof ItemShears
+                || item instanceof ItemBow
+                || item instanceof ItemFishingRod
+                || item instanceof ClubItem
+                || item instanceof ItemKnife
+                || item instanceof ItemMechanicalWrench
+                || item instanceof ItemFlintAndSteel
+                || item instanceof FireStarterItem
+                || item instanceof ItemDrill
+                || item instanceof ItemHandBellows
+                || item instanceof ItemAR
+                || item instanceof ItemRPG;
     }
 
     @Override

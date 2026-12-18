@@ -18,6 +18,7 @@ public final class ExpeditionAirPumpTileEntity extends TileEntity {
     public static final int DOSE = 600;
     public static final int MAX = 4 * DOSE;
     public static final int PER_SECOND = 20;
+    public static final int FIELD_AUTO_FILL_PER_SECOND = 120;
     public static final int OXYGEN_FIELD_RADIUS = 16;
     private static final double OXYGEN_FIELD_RADIUS_SQ = OXYGEN_FIELD_RADIUS * OXYGEN_FIELD_RADIUS;
 
@@ -114,6 +115,35 @@ public final class ExpeditionAirPumpTileEntity extends TileEntity {
                 && (!n.hasKey("tag") || (n.getTag("tag") instanceof NBTTagCompound tags && validAirTag(tags)));
     }
 
+    public static void refillWornTankInField(EntityPlayer player) {
+        if (player == null || player.worldObj == null || player.worldObj.isRemote || !player.isEntityAlive()) return;
+        if (player.ticksExisted % 20 != 0) return;
+        ItemStack worn = player.inventory.armorInventory[2];
+        if (worn == null || !safeTank(worn)) return;
+        ItemDivingGear gear = DivingTankAttachment.getGear(worn);
+        if (gear == null) return;
+        int room = gear.getAirCapacity() - DivingTankAttachment.getAir(worn);
+        if (room <= 0) return;
+        if (!hasOxygenField(player.worldObj, player.posX, player.posY + player.getEyeHeight(), player.posZ)) return;
+        int added = Math.min(FIELD_AUTO_FILL_PER_SECOND, room);
+        if (added <= 0 || !DivingTankAttachment.fill(worn, added)) return;
+        player.inventory.onInventoryChanged();
+        syncChestplate(player);
+    }
+
+    private static void syncChestplate(EntityPlayer player) {
+        if (!(player instanceof EntityPlayerMP mp) || mp.inventoryContainer == null || mp.playerNetServerHandler == null) return;
+        Slot slot = mp.inventoryContainer.getSlotFromInventory(mp.inventory, mp.inventory.mainInventory.length + 2);
+        if (slot != null) {
+            ItemStack stack = slot.getStack();
+            if (slot.slotNumber >= 0 && slot.slotNumber < mp.inventoryContainer.inventoryItemStacks.size()) {
+                mp.inventoryContainer.inventoryItemStacks.set(slot.slotNumber, stack == null ? null : stack.copy());
+            }
+            mp.playerNetServerHandler.sendPacketToPlayer(
+                    new Packet103SetSlot(mp.inventoryContainer.windowId, slot.slotNumber, stack));
+        }
+    }
+
     public int dispense(EntityPlayer player) {
         if (this.pressure <= 0) return 0;
         int slot = player.inventory.currentItem;
@@ -133,6 +163,7 @@ public final class ExpeditionAirPumpTileEntity extends TileEntity {
             this.pressure -= debit;
             this.onInventoryChanged();
             player.inventory.onInventoryChanged();
+            syncChestplate(player);
             return debit;
         }
         if (held != player.getHeldItem() || held.stackSize != 1) return 0;
