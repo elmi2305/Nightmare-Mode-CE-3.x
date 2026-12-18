@@ -36,6 +36,7 @@ public class SkillTreeData {
     public int nickelOreMined;
     public int strataOneStoneMined;
     public int dirtMined;
+    public int glassAnvilsBroken;
     public int leavesMined;
     public int saplingsPlanted;
     public int cropsPlanted;
@@ -254,6 +255,7 @@ public class SkillTreeData {
         data.strataOneStoneMined = tag.hasKey("StrataOneStoneMined")
                 ? tag.getInteger("StrataOneStoneMined") : tag.getInteger("StrataOneCobblestoneMined");
         data.dirtMined = tag.getInteger("DirtMined");
+        data.glassAnvilsBroken = tag.getInteger("GlassAnvilsBroken");
         data.leavesMined = tag.getInteger("LeavesMined");
         data.saplingsPlanted = tag.getInteger("SaplingsPlanted");
         data.cropsPlanted = tag.getInteger("CropsPlanted");
@@ -374,6 +376,7 @@ public class SkillTreeData {
         tag.setInteger("NickelOreMined", data.nickelOreMined);
         tag.setInteger("StrataOneStoneMined", data.strataOneStoneMined);
         tag.setInteger("DirtMined", data.dirtMined);
+        tag.setInteger("GlassAnvilsBroken", data.glassAnvilsBroken);
         tag.setInteger("LeavesMined", data.leavesMined);
         tag.setInteger("SaplingsPlanted", data.saplingsPlanted);
         tag.setInteger("CropsPlanted", data.cropsPlanted);

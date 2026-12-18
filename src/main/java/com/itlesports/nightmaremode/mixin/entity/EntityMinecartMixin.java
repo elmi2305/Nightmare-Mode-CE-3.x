@@ -136,6 +136,16 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
         return this.nightmareMode$isApproachingCurveOrIncline() ? original : original * 3.0D;
     }
 
+    @ModifyConstant(method = "updateOnTrack", constant = @Constant(doubleValue = 0.06D))
+    private double poweredRailAcceleration(double original) {
+        // a ridden cart travels 75% of its motion each tick. about five straight rails
+        // take a rolling cart from rider speed to the high-speed travel limit.
+        if (this.nightmareMode$isHighSpeed()) {
+            return this.getMinecartType() == 2 ? 0.21D : 0.19D;
+        }
+        return this.getMinecartType() == 2 ? 0.10D : original;
+    }
+
     @Inject(method = "writeEntityToNBT", at = @At("TAIL"))
     private void writeHighSpeedState(NBTTagCompound tag, CallbackInfo ci) {
         tag.setBoolean("nmHighSpeed", this.nightmareMode$highSpeed);
@@ -242,8 +252,12 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             return;
         }
 
-        if (cart.getMinecartType() == 2 && cart.riddenByEntity instanceof EntityPlayer) {
-            this.nightmareMode$attachAdjacentCarts(cart);
+        if (cart.getMinecartType() == 2) {
+            // keep idle engines from scanning every loaded entity on every tick.
+            if (this.nightmareMode$derailTicks == 0 && this.nightmareMode$fluidTicks == 0
+                    && (cart.ticksExisted % 5 == 0 || cart.motionX != 0 || cart.motionZ != 0)) {
+                this.nightmareMode$attachAdjacentCarts(cart);
+            }
         } else if (this.nightmareMode$trainEngineId != null) {
             this.nightmareMode$followPreviousCart(cart);
         }
@@ -271,31 +285,20 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
     private void improvePlayerCartControl(int x, int y, int z, double maxSpeed, double slopeAcceleration,
                                           int railId, int railMeta, CallbackInfo ci) {
         EntityMinecart cart = (EntityMinecart) (Object) this;
-        if (!(cart.riddenByEntity instanceof EntityPlayer driver)) {
-            if (cart.getMinecartType() == 2) {
-                // An unmanned engine is deliberately unable to coast or run from
-                // powered rails; leaving the seat brings the whole train to rest.
-                cart.motionX *= 0.45D;
-                cart.motionZ *= 0.45D;
+        boolean engineCart = cart.getMinecartType() == 2;
+        boolean limitRiderPush = this.nightmareMode$isHighSpeed() || engineCart;
+        if (limitRiderPush) {
+            // vanilla can multiply motion when crossing two block boundaries in a tick.
+            double limit = cart.riddenByEntity == null ? maxSpeed : maxSpeed / 0.75D;
+            double motion = Math.sqrt(cart.motionX * cart.motionX + cart.motionZ * cart.motionZ);
+            if (motion > limit) {
+                cart.motionX *= limit / motion;
+                cart.motionZ *= limit / motion;
             }
-            return;
         }
-
-        if (cart.getMinecartType() == 2
-                && (!(cart instanceof IFurnaceMinecartEngine engine) || !engine.nightmareMode$hasEngineFuel())) {
-            cart.motionX *= 0.45D;
-            cart.motionZ *= 0.45D;
-            return;
-        }
-
+        if (!(cart.riddenByEntity instanceof EntityPlayer driver)) return;
         double input = driver.moveForward;
-        if (Math.abs(input) < 0.01D) {
-            if (cart.getMinecartType() == 2) {
-                cart.motionX *= 0.45D;
-                cart.motionZ *= 0.45D;
-            }
-            return;
-        }
+        if (Math.abs(input) < 0.01D) return;
 
         double forwardX = -Math.sin(driver.rotationYaw * Math.PI / 180.0D);
         double forwardZ = Math.cos(driver.rotationYaw * Math.PI / 180.0D);
@@ -312,7 +315,9 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             return;
         }
 
-        boolean limitRiderPush = this.nightmareMode$isHighSpeed() || cart.getMinecartType() == 2;
+        // fuel powers driver input. rails, coasting and braking work without it.
+        if (engineCart && (!(cart instanceof IFurnaceMinecartEngine engine)
+                || !engine.nightmareMode$hasEngineFuel())) return;
         if (limitRiderPush && speed >= 0.4D) return;
 
         double acceleration = 0.12D;
@@ -396,6 +401,13 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             last = next;
         }
 
+        int x = MathHelper.floor_double(last.posX);
+        int y = MathHelper.floor_double(last.posY);
+        int z = MathHelper.floor_double(last.posZ);
+        if (BlockRailBase.isRailBlockAt(last.worldObj, x, y - 1, z)) --y;
+        if (!BlockRailBase.isRailBlockAt(last.worldObj, x, y, z)) return;
+        int shape = last.worldObj.getBlockMetadata(x, y, z);
+        if (((BlockRailBase) Block.blocksList[last.worldObj.getBlockId(x, y, z)]).isPowered()) shape &= 7;
         EntityMinecart candidate = null;
         double bestDistance = 1.7D * 1.7D;
         for (Object object : engine.worldObj.loadedEntityList) {
@@ -409,6 +421,9 @@ public abstract class EntityMinecartMixin implements IHighSpeedMinecart, ITrainM
             double dx = other.posX - last.posX;
             double dy = other.posY - last.posY;
             double dz = other.posZ - last.posZ;
+            // a cart on the next parallel line can be closer than the next car in this train.
+            if ((shape == 0 || shape == 4 || shape == 5) && Math.abs(dx) > 0.5D) continue;
+            if ((shape == 1 || shape == 2 || shape == 3) && Math.abs(dz) > 0.5D) continue;
             double distance = dx * dx + dz * dz;
             if (Math.abs(dy) <= 1.25D && distance < bestDistance) {
                 bestDistance = distance;

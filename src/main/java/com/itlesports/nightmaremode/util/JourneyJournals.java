@@ -42,13 +42,13 @@ public final class JourneyJournals {
             {
                     "The Wither is not called by a bare T of bone. Prepare a clear 11 by 11 site in the Overworld. The rite rises five blocks above its floor. Keep the space around it empty.",
                     "Set forty obsidian blocks in the pattern shown on the next page. Add four glowstone, four dragon vessels, four purple gems, four red gems and one black gem in their marked positions.",
-                    "At the center, make the T from four bone blocks. Set three wither skeleton skulls across its top. The skulls must be between Y 60 and Y 200. Turn the entire design together if the ground demands it.",
+                    "At the center, make the T from four bone blocks. Set three wither skeleton skulls across its top. Build near sea level or on higher ground, well below the sky limit. Turn the entire design together if the ground demands it.",
                     "Every block and every required opening must match the diagram. Place the final skull only after the surrounding rite is ready."
             },
             {
                     "The Blood Wither requires a greater foundation: a clear 19 by 19 site in the Overworld, five blocks high. This rite has its own pattern; the smaller Wither foundation will not serve.",
                     "Set 149 soulforged steel blocks as shown. The diagram also calls for twenty black gems, eight red gems, eight purple gems and four beacons.",
-                    "Form the central T from four blood bone blocks and crown it with three wither skeleton skulls. Keep the skulls between Y 60 and Y 200.",
+                    "Form the central T from four blood bone blocks and crown it with three wither skeleton skulls. Choose ground near or above sea level, well below the sky limit.",
                     "Leave the spaces shown in the drawing clear. The entire pattern can be rotated in quarter turns. Complete the foundation before placing the last skull."
             }
     };

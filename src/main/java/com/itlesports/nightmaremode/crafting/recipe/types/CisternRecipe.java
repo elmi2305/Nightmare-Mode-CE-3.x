@@ -34,39 +34,36 @@ public class CisternRecipe {
         if (heat < this.requiredHeat || stir < this.requiredStir) {
             return false;
         }
-        boolean[] used = new boolean[inventory.length];
-        for (ItemStack input : this.inputs) {
-            boolean matched = false;
-            for (int i = CisternTileEntity.FIRST_INPUT_SLOT; i <= CisternTileEntity.LAST_INPUT_SLOT; ++i) {
-                ItemStack stack = inventory[i];
-                if (!used[i] && stack != null && stack.stackSize >= input.stackSize && stack.isItemEqual(input)) {
-                    used[i] = true;
-                    matched = true;
-                    break;
-                }
-            }
-            if (!matched) {
-                return false;
-            }
-        }
-        return true;
+        return this.allocateInputs(inventory, false);
     }
 
     public void consumeInputs(ItemStack[] inventory) {
-        boolean[] used = new boolean[inventory.length];
+        this.allocateInputs(inventory, true);
+    }
+
+    private boolean allocateInputs(ItemStack[] inventory, boolean consume) {
+        // a batch can require more than one stack of a material, e.g. 32 bones.
+        int[] used = new int[CisternTileEntity.LAST_INPUT_SLOT + 1];
         for (ItemStack input : this.inputs) {
+            int remaining = input.stackSize;
             for (int i = CisternTileEntity.FIRST_INPUT_SLOT; i <= CisternTileEntity.LAST_INPUT_SLOT; ++i) {
                 ItemStack stack = inventory[i];
-                if (!used[i] && stack != null && stack.stackSize >= input.stackSize && stack.isItemEqual(input)) {
-                    stack.stackSize -= input.stackSize;
-                    if (stack.stackSize <= 0) {
-                        inventory[i] = null;
-                    }
-                    used[i] = true;
-                    break;
-                }
+                if (stack == null || !stack.isItemEqual(input)) continue;
+                int take = Math.min(remaining, stack.stackSize - used[i]);
+                used[i] += take;
+                remaining -= take;
+                if (remaining == 0) break;
+            }
+            if (remaining > 0) return false;
+        }
+        if (consume) {
+            for (int i = CisternTileEntity.FIRST_INPUT_SLOT; i <= CisternTileEntity.LAST_INPUT_SLOT; ++i) {
+                if (used[i] == 0) continue;
+                inventory[i].stackSize -= used[i];
+                if (inventory[i].stackSize == 0) inventory[i] = null;
             }
         }
+        return true;
     }
 
     public ItemStack[] getOutputs(Random random) {

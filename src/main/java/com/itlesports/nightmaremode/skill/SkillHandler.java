@@ -211,6 +211,10 @@ public class SkillHandler {
         return (block instanceof api.block.blocks.CropsBlock || block instanceof BlockCrops) && (metadata & 7) >= 7;
     }
 
+    public static void incrementGlassAnvilsBroken(EntityPlayer player) {
+        increment(player, 1, data -> data.glassAnvilsBroken++);
+    }
+
     public static void incrementMatureCropsHarvested(EntityPlayer player) {
         increment(player, 1, data -> data.fullyGrownCropsHarvested++);
     }

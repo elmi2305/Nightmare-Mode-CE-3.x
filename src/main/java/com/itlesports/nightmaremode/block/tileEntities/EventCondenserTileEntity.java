@@ -2,6 +2,8 @@ package com.itlesports.nightmaremode.block.tileEntities;
 
 import com.itlesports.nightmaremode.block.blocks.BlockEventCondenser;
 import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.NMTags;
+import com.itlesports.nightmaremode.item.items.bloodItems.ItemBloodOrb;
 import com.itlesports.nightmaremode.util.NMUtils;
 import net.minecraft.src.*;
 
@@ -65,8 +67,7 @@ public final class EventCondenserTileEntity extends TileEntity implements com.it
         if (!tier.eclipse) {
             return NMItems.bloodOrb != null && id == NMItems.bloodOrb.itemID;
         }
-        return (NMItems.darksunFragment != null && id == NMItems.darksunFragment.itemID)
-                || (NMItems.shadowRod != null && id == NMItems.shadowRod.itemID)
+        return NMTags.eclipseDrops.test(stack)
                 || (NMItems.starOfTheBloodGod != null && id == NMItems.starOfTheBloodGod.itemID);
     }
 
@@ -104,12 +105,17 @@ public final class EventCondenserTileEntity extends TileEntity implements com.it
         }
 
         if (bestBlood != null && NMItems.bloodOrb != null
-                && world.rand.nextFloat() < bestBlood.tier().extractChance) {
+                && world.rand.nextFloat() < bestBlood.tier().extractChance * ItemBloodOrb.dropRate(world)) {
             bestBlood.insert(new ItemStack(NMItems.bloodOrb, 1));
         }
         if (bestEclipse != null && NMItems.darksunFragment != null
                 && world.rand.nextFloat() < bestEclipse.tier().extractChance) {
-            bestEclipse.insert(new ItemStack(NMItems.darksunFragment, 1));
+            // keep the shard roll intact and supply the other eclipse ingredients
+            // even when the farm kills without a player. boss stars stay pickup-only.
+            if (bestEclipse.insert(new ItemStack(NMItems.darksunFragment, 1)) > 0) {
+                List<ItemStack> drops = NMTags.eclipseDrops.getItems();
+                bestEclipse.insert(drops.get(world.rand.nextInt(drops.size())).copy());
+            }
         }
     }
 

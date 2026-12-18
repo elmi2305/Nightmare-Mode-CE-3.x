@@ -9,6 +9,7 @@ import com.itlesports.nightmaremode.block.NMBlocks;
 import com.itlesports.nightmaremode.crafting.manager.BrewingStandRecipeManager;
 import com.itlesports.nightmaremode.crafting.manager.CisternRecipeManager;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
+import com.itlesports.nightmaremode.crafting.recipe.types.CisternRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.CompoundBrewingRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.WaterVesselInfusionRecipe;
 import com.itlesports.nightmaremode.item.NMItems;
@@ -122,6 +123,12 @@ public final class JourneyRecipes {
         CisternRecipeManager cistern = CisternRecipeManager.instance;
         cistern.addRecipe(new ItemStack[]{new ItemStack(NMItems.quartzDust, 2), new ItemStack(Item.dyePowder, 1, 15)},
                 FLUID_WATER, 1, 4, 400, new ItemStack[]{new ItemStack(NMItems.brewPowder, 4)});
+
+        // keep dilution at the acid crystal thresholds so a complete crystal batch takes priority.
+        SkillLockedCrafting.requireWorldSkills(cistern.addRecipe(new CisternRecipe(
+                new ItemStack[]{new ItemStack(NMItems.hydrochloricAcid)}, FLUID_WATER, 2, 32, 1200,
+                new ItemStack[]{new ItemStack(Item.glassBottle)}).setResultingFluid(FLUID_ACIDIC_WASH)),
+                NMSkillNodes.BRING_BREW_POWDER_8);
 
         compound(POTION_BASE, FLUID_WATER, 1, 4, 600, new ItemStack(JourneyFlower.WHITEBELL.flower, 2));
         compound(NIGHT_BASE, FLUID_WATER, 1, 8, 900,

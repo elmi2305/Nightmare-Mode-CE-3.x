@@ -4,6 +4,7 @@ import com.itlesports.nightmaremode.NightmareModeAddon;
 import com.itlesports.nightmaremode.block.blocks.templates.BlockHammerAnvil;
 import com.itlesports.nightmaremode.block.tileEntities.TileEntityHammerAnvil;
 import com.itlesports.nightmaremode.crafting.manager.HammerCraftingManager;
+import com.itlesports.nightmaremode.skill.SkillHandler;
 import net.minecraft.src.Block;
 import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.ItemStack;
@@ -35,7 +36,9 @@ public class BlockGlassAnvil extends BlockHammerAnvil {
             world.playAuxSFX(2001, x, y, z, this.blockID | world.getBlockMetadata(x, y, z) << 12);
             world.playAuxSFX(2001, x, y, z, this.blockID | world.getBlockMetadata(x, y, z) << 12);
             world.playAuxSFX(2001, x, y, z, this.blockID | world.getBlockMetadata(x, y, z) << 12);
-            world.setBlockToAir(x, y, z);
+            if (world.setBlockToAir(x, y, z)) {
+                SkillHandler.incrementGlassAnvilsBroken(player);
+            }
         }
         return true;
     }

@@ -248,10 +248,10 @@ public final class ScaryEvents {
         if (!force && (!NightmareMode.scaryEvents || !synchronizedState)) return "disabled.";
         if (blocked()) return "death, sleep, a boss or a locked sequence is active.";
         if (player.hurtTime > 0 || player.isBurning()) return "the player is in danger.";
-        if ((event == ScaryEvent.FOOTSTEPS || event == ScaryEvent.FIGURE) && !cave()) return "requires an overworld cave below Y 60.";
-        if (event.isSky() && !cave()) return "start underground in the overworld, below Y 60 with a ceiling overhead.";
+        if ((event == ScaryEvent.FOOTSTEPS || event == ScaryEvent.FIGURE) && !cave()) return "requires an overworld cave below sea level.";
+        if (event.isSky() && !cave()) return "start underground in the overworld, below sea level with a ceiling overhead.";
         if (event.isSky() && !night()) return "requires night (world time 13000–22999); it then stays until morning.";
-        if (event == ScaryEvent.CHAT_TIME && (!cave() || player.posY >= 40)) return "requires a deep cave below Y 40.";
+        if (event == ScaryEvent.CHAT_TIME && (!cave() || player.posY >= 40)) return "requires a deep cave.";
         Achievement chatAchievement = event == ScaryEvent.CHAT_ACHIEVEMENT ? ScaryAchievements.pick(RANDOM) : null;
         if (event == ScaryEvent.CHAT_ACHIEVEMENT && chatAchievement == null) return "no achievements in BTW's registered tabs.";
         if ((event == ScaryEvent.BLINK || event == ScaryEvent.FIGURE)

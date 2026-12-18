@@ -41,7 +41,7 @@ public final class WitherRitualTemplate {
         if (template == null) throw new IllegalStateException("wither ritual template could not be loaded");
         int skullY = floorY + template.skullY;
         if (floorY < 0 || floorY + template.topY >= world.getHeight() || skullY < 60 || skullY > 200) {
-            throw new IllegalArgumentException("ritual skulls must be between Y 60 and 200, with room for the whole structure");
+            throw new IllegalArgumentException("place the skulls near or above sea level, well below the sky limit, with room for the whole structure");
         }
         return template.build(world, x, floorY, z, rotation);
     }

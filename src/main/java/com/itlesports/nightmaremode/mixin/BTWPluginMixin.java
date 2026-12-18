@@ -211,6 +211,12 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMItems.bloodLeggings, 0, "nm.bloodarmor.info");
         this.info(registry, NMItems.bloodBoots, 0, "nm.bloodarmor.info");
         this.info(registry, NMItems.darksunFragment, 0, "nm.eclipseshard.info");
+        this.info(registry, NMItems.magicFeather, 0, "nm.magicFeather.info");
+        this.info(registry, NMItems.elementalRod, 0, "nm.elementalRod.info");
+        this.info(registry, NMItems.highSpeedMinecart, 0, "nm.highSpeedCart.info");
+        this.info(registry, NMItems.highSpeedChestMinecart, 0, "nm.highSpeedCart.info");
+        this.info(registry, Item.minecartPowered, 0, "nm.furnaceCart.info");
+        this.info(registry, NMItems.highSpeedFurnaceMinecart, 0, "nm.highSpeedEngine.info");
         this.info(registry, NMItems.bloodMilk, 0, "nm.bloodMilk.info");
         this.info(registry, NMItems.creeperChop, 0, "nm.creeperChop.info");
         this.info(registry, NMItems.voidSack, 0, "nm.voidSack.info");

@@ -31,6 +31,7 @@ public class WorldSkillData {
     public float globalFoodSpoilageRateMultiplier = 1.0F;
     public float globalVillagerHungerDrainRateMultiplier = 1.0F;
     public float globalMobLootChanceBonus;
+    public float globalBloodOrbRateBonus;
     public float globalXpGainBonus;
     public float globalPollutionReduction;
     private final Set<String> unlockedWorldNodes = new HashSet<>();
@@ -100,6 +101,7 @@ public class WorldSkillData {
         this.globalFoodSpoilageRateMultiplier = defaults.globalFoodSpoilageRateMultiplier;
         this.globalVillagerHungerDrainRateMultiplier = defaults.globalVillagerHungerDrainRateMultiplier;
         this.globalMobLootChanceBonus = defaults.globalMobLootChanceBonus;
+        this.globalBloodOrbRateBonus = defaults.globalBloodOrbRateBonus;
         this.globalXpGainBonus = defaults.globalXpGainBonus;
         this.globalPollutionReduction = defaults.globalPollutionReduction;
     }
@@ -127,6 +129,7 @@ public class WorldSkillData {
         data.globalFoodSpoilageRateMultiplier = tag.hasKey("GlobalFoodSpoilageRateMultiplier") ? tag.getFloat("GlobalFoodSpoilageRateMultiplier") : 1.0F;
         data.globalVillagerHungerDrainRateMultiplier = tag.hasKey("GlobalVillagerHungerDrainRateMultiplier") ? tag.getFloat("GlobalVillagerHungerDrainRateMultiplier") : 1.0F;
         data.globalMobLootChanceBonus = tag.getFloat("GlobalMobLootChanceBonus");
+        data.globalBloodOrbRateBonus = tag.getFloat("GlobalBloodOrbRateBonus");
         data.globalXpGainBonus = tag.getFloat("GlobalXpGainBonus");
         data.globalPollutionReduction = tag.getFloat("GlobalPollutionReduction");
         NBTTagList unlocked = tag.getTagList("UnlockedWorldNodes");
@@ -177,6 +180,7 @@ public class WorldSkillData {
         tag.setFloat("GlobalFoodSpoilageRateMultiplier", data.globalFoodSpoilageRateMultiplier);
         tag.setFloat("GlobalVillagerHungerDrainRateMultiplier", data.globalVillagerHungerDrainRateMultiplier);
         tag.setFloat("GlobalMobLootChanceBonus", data.globalMobLootChanceBonus);
+        tag.setFloat("GlobalBloodOrbRateBonus", data.globalBloodOrbRateBonus);
         tag.setFloat("GlobalXpGainBonus", data.globalXpGainBonus);
         tag.setFloat("GlobalPollutionReduction", data.globalPollutionReduction);
         NBTTagList unlocked = new NBTTagList("UnlockedWorldNodes");

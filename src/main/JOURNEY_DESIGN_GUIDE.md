@@ -255,6 +255,22 @@ Use the case studies to challenge a proposal before presenting it. A large syste
 - Can this material power a new tier of an existing workhorse machine that creates an interesting tradeoff (e.g., speed and low pollution vs. higher mechanical stress)?
 - Are every referenced material and every EMI-visible parameter verified against the live codebase?
 
+## Event farms and the late alloy chain
+
+**The player problem.** A Blood Moon hunt can supply a first tool. Once a condenser can turn repeated hostile deaths into stockpiles, a handful of orbs per recipe gives players little reason to keep the farm running. The designer asked for two kinds of demand. Every new batch of late metal should draw on earlier production, and a player with a large farm should have meaningful goals beyond the next unlock.
+
+**Accepted direction.** Keep hunting useful before a farm exists. Feed Blood Ingots into Dark Ingots, use Dark in the former steel slots of Deadzone Alloy, then use Deadzone in Phase Steel Charges alongside Eclipse Shards. Sealed Quicksilver and Endstone Ceramic should also carry earlier alloys into Phase Steel. A player building a portal now has a reason to maintain the earlier foundry and both event farms.
+
+**Two branches, one final melt.** We chose Coresteel for Sealed Quicksilver, then added Quicksilver to Endstone Clay. Smelt the clay and combine the resulting ceramic with the Deadzone-based charge in the crucible. That keeps all six assembler inputs and avoids charging a second Deadzone Ingot for the same melt. Check what the same change would cost someone making 32 clay for the skill tree or a full suit of ceramic armor.
+
+**Where the cost belongs.** Put recurring costs in the metal itself. Reserve the 2,048-orb and 2,048-shard offerings for optional stat rewards. Making a 32-stack offering the only way into the next tier would turn a measure of farm output into a one-time inventory test. A shared drop-rate reward can improve unattended production as well as hand hunting. The exact percentages, ingredient amounts and reward values are tuning choices. See the [progression reference](JOURNEY_PROGRESSION_REFERENCE.md) for current values.
+
+**Checks for another tier.**
+- Trace a first batch from mined or dropped inputs. Exclude unpacking and smelting gear made from the target metal. Check which hand-ins and stations must already be available.
+- Price an entire build in basic drops, including duplicate ingredients hidden inside earlier alloys. If the first condenser is too slow to earn, tune its bootstrap cost before raising every farm's yield.
+- Kill credit and pickup are separate. A chest that collects player-only loot cannot supply a bulk offering unattended. Verify the death roll, event window, available inventory, and hopper extraction. Overlapping collectors must not multiply the same roll.
+- For long rail supply lines, reward the track investment. A short stretch of powered rails should do the acceleration work. Rider input alone should leave a reason to build that stretch, and freight should be able to couple without a seated driver.
+
 ## The Great Journey, Railroads, and Phase Steel Portals
 
 **The premise.** The Stronghold sits ~51,024 blocks from spawn behind five concentric outer Overworld rings (`Deadzone -> Cruel Desert -> Great Void -> Lost Ocean -> Frozen Wastes`), with Nether portals blocked past 20,000 blocks in the Overworld (2,500 in the Nether). The intended first crossing is a slow, one-time logistics expedition: building a huge railroad and pushing minecart chests stocked with rails, blocks, food, water, and gear through hostile territory. Death returns the player to world spawn so they cannot get deathlooped out in the rings. [Outer ring boundaries](java/com/itlesports/nightmaremode/worldgen/OverworldTierHelper.java) · [Outer biomes](java/com/itlesports/nightmaremode/worldgen/OverworldOuterBiomes.java)

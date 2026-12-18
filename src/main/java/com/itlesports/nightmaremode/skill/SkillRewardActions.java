@@ -54,6 +54,10 @@ public final class SkillRewardActions {
         return playerReward(data -> data.mobLootChanceBonus += amount);
     }
 
+    public static SkillUnlockAction addGlobalBloodOrbRate(float amount) {
+        return worldReward(data -> data.globalBloodOrbRateBonus += amount);
+    }
+
     public static SkillUnlockAction addGlobalMobLootChance(float amount) {
         return worldReward(data -> data.globalMobLootChanceBonus += amount);
     }

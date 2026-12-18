@@ -28,7 +28,7 @@ public final class ExpeditionInfusions {
         hot("magma_blossom", JourneyFlower.MAGMA_BLOSSOM.flower);
         add("rime_relief", RIME, POTION_BASE, JourneyFlower.RIME_BELL.flower, new ItemStack(Item.snowball), null);
         add("wayfarer", WAYFARER, POTION_BASE, JourneyFlower.WATERLEAF.flower,
-                new ItemStack(JourneyFlower.PINKBELL.flower), new ItemStack(Item.sugar));
+                new ItemStack(JourneyFlower.PINKBELL.flower), new ItemStack(Item.feather));
     }
 
     private static void hot(String suffix, Item herb) {

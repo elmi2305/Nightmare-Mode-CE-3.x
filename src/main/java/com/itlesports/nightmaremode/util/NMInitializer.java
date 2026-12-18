@@ -1456,7 +1456,7 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.bloodIngot), new ItemStack[]{
                 new ItemStack(NMItems.refinedDiamondIngot),
                 new ItemStack(NMItems.platinumCatalyst),
-                new ItemStack(NMItems.bloodOrb, 8),
+                new ItemStack(NMItems.bloodOrb, 16),
                 new ItemStack(NMItems.deadzoneShard, 4),
                 new ItemStack(NMItems.nickelBinding, 4),
                 new ItemStack(NMItems.lithiumHeatCompound, 2),
@@ -1476,7 +1476,7 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addStokedCrucibleRecipe(new ItemStack(NMItems.darkIngot), new ItemStack[]{
                 new ItemStack(BTWItems.soulforgedSteelIngot), new ItemStack(NMItems.coresteelIngot, 3),
                 new ItemStack(BTWItems.soulFlux, 2), new ItemStack(BTWItems.coalDust, 16),
-                new ItemStack(Item.ingotIron, 4), new ItemStack(NMItems.bloodOrb, 8)
+                new ItemStack(Item.ingotIron, 4), new ItemStack(NMItems.bloodIngot)
         });
 
         addCustomArmorRecoveryCrucibleRecipes(crucible);
@@ -1484,8 +1484,8 @@ public abstract class NMInitializer implements AchievementExt {
         // The fired ceramic liner is a reusable crucible insert, not a consumable shortcut.
         RecipeManager.addStokedCrucibleRecipe(
                 new ItemStack[]{new ItemStack(NMItems.phaseSteelIngot, 2), new ItemStack(NMItems.firedCrucibleLiner)},
-                new ItemStack[]{new ItemStack(NMItems.phaseSteelCharge), new ItemStack(NMItems.firedCrucibleLiner),
-                        new ItemStack(BTWItems.soulFlux, 2)});
+                new ItemStack[]{new ItemStack(NMItems.phaseSteelCharge), new ItemStack(NMItems.endstoneIngot),
+                        new ItemStack(NMItems.firedCrucibleLiner), new ItemStack(BTWItems.soulFlux, 2)});
 
         int[] chunks = {ItemLateGameMaterial.GRAVITITE_CHUNK, ItemLateGameMaterial.SOLAR_QUARTZ_CHUNK,
                 ItemLateGameMaterial.ABYSS_CHUNK, ItemLateGameMaterial.CRYOLITE_CHUNK};
@@ -1965,7 +1965,8 @@ public abstract class NMInitializer implements AchievementExt {
                 new ItemStack[]{new ItemStack(NMItems.setCrystalLattice)})
                 .setConsumesFluid());
         manager.addRecipe(new CisternRecipe(
-                new ItemStack[]{new ItemStack(NMItems.endstonePowder), new ItemStack(NMItems.paleRootResin)},
+                new ItemStack[]{new ItemStack(NMItems.endstonePowder), new ItemStack(NMItems.paleRootResin),
+                        new ItemStack(NMItems.sealedQuicksilverIngot)},
                 CisternTileEntity.FLUID_ACIDIC_WASH, 3, 92, 780,
                 new ItemStack[]{new ItemStack(NMItems.endstoneClay)}));
 
@@ -2596,6 +2597,7 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addMillStoneRecipe(new ItemStack(NMItems.emeraldGrit, 4), new ItemStack(NMItems.crackedEmerald));
         RecipeManager.addMillStoneRecipe(new ItemStack(NMItems.endstonePowder, 2), new ItemStack(Block.whiteStone));
         RecipeManager.addMillStoneRecipe(new ItemStack(NMItems.quartzDust, 2), new ItemStack(Item.netherQuartz));
+        RecipeManager.addMillStoneRecipe(new ItemStack(NMItems.tungstenDust, 2), new ItemStack(NMItems.tungstenChunk));
         RecipeManager.addMillStoneRecipe(new ItemStack(BTWItems.diamondPile, 4), new ItemStack(Item.diamond));
         RecipeManager.addMillStoneRecipe(new ItemStack(NMPostItems.stompedCrushedIronStoneMix), new ItemStack(BTWItems.ironOreChunk));
 
@@ -2813,7 +2815,7 @@ public abstract class NMInitializer implements AchievementExt {
                 Character.valueOf('D'), NMItems.deadzoneShard,
                 Character.valueOf('I'), NMItems.blackglassIngot,
                 Character.valueOf('Y'), NMItems.reinforcedIronIngot,
-                Character.valueOf('S'), BTWItems.soulforgedSteelIngot});
+                Character.valueOf('S'), NMItems.darkIngot});
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.solarCloth), new Object[]{
                 NMItems.deadzoneShard, NMItems.refinedRedstone, NMItems.refractoryCloth});
 
@@ -3520,7 +3522,7 @@ public abstract class NMInitializer implements AchievementExt {
 
         RecipeManager.addRecipe(new ItemStack(NMItems.crystalPrecisionGear), new Object[]{" C ", "CNC", " C ", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('N'), NMItems.nickelMachinePart});
 
-        RecipeManager.addRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{" C ", "CDC", " C ", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry});
+        RecipeManager.addRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{"C", "D", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry});
         RecipeManager.addRecipe(new ItemStack(NMItems.nickelBoundDiamondMatrix), new Object[]{" N ", "NDN", " S ", Character.valueOf('N'), NMItems.nickelBinding, Character.valueOf('D'), NMItems.seededDiamondMatrix, Character.valueOf('S'), NMItems.lithiumStabilizer});
 
 
@@ -4153,8 +4155,8 @@ public abstract class NMInitializer implements AchievementExt {
         SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.crystalPrecisionGear), new Object[]{" C ", "CNC", " C ", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('N'), NMItems.nickelMachinePart}),
                 NMSkillNodes.BRING_GLASS_64, NMSkillNodes.BRING_REDSTONE_256);
 
-        RecipeManager.removeVanillaRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{" C ", "CDC", " C ", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry});
-        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{" C ", "CDC", " C ", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry}),
+        RecipeManager.removeVanillaRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{"C", "D", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry});
+        SkillLockedCrafting.requireSkills(RecipeManager.addRecipe(new ItemStack(NMItems.seededDiamondMatrix), new Object[]{"C", "D", Character.valueOf('C'), NMItems.crystalPolishedShard, Character.valueOf('D'), NMItems.stabilizedDiamondSlurry}),
                 NMSkillNodes.BRING_POLISHED_CRYSTAL_SHARD_4, NMSkillNodes.CRAFT_CAULDRON);
 
         RecipeManager.removeVanillaRecipe(new ItemStack(NMItems.nickelBoundDiamondMatrix), new Object[]{" N ", "NDN", " S ", Character.valueOf('N'), NMItems.nickelBinding, Character.valueOf('D'), NMItems.seededDiamondMatrix, Character.valueOf('S'), NMItems.lithiumStabilizer});
@@ -5474,9 +5476,9 @@ public abstract class NMInitializer implements AchievementExt {
     private static void addEnderAssemblerRecipes() {
         EnderAssemblerRecipeManager manager = EnderAssemblerRecipeManager.instance;
         manager.addRecipe(new ItemStack(NMItems.phaseSteelCharge), 300,
-                new ItemStack(BTWItems.soulforgedSteelIngot, 1), new ItemStack(NMItems.mercuryAmalgam, 8),
+                new ItemStack(NMItems.deadzoneAlloyIngot), new ItemStack(NMItems.mercuryAmalgam, 8),
                 new ItemStack(NMItems.enderDust, 4), new ItemStack(NMItems.enderShellPowder, 1),
-                new ItemStack(NMItems.paleRootResin, 4), new ItemStack(NMItems.darksunFragment, 3));
+                new ItemStack(NMItems.paleRootResin, 4), new ItemStack(NMItems.darksunFragment, 16));
         manager.addRecipe(new ItemStack(NMItems.enderMechanism), 700,
                 new ItemStack(NMItems.phaseSteelPlate, 4), new ItemStack(NMItems.crystalPrecisionGear),
                 new ItemStack(NMItems.enderCrystal, 8), new ItemStack(NMItems.nickelMachinePart, 2),
@@ -5496,7 +5498,7 @@ public abstract class NMInitializer implements AchievementExt {
         manager.addRecipe(new ItemStack(NMItems.sealedQuicksilverIngot), 300,
                 new ItemStack(NMItems.mercuryAmalgam), new ItemStack(NMItems.tungstenNugget, 4),
                 new ItemStack(NMItems.waxedGasket), new ItemStack(NMItems.enderDust, 2),
-                new ItemStack(Item.ingotIron));
+                new ItemStack(NMItems.coresteelIngot));
         addEndArmorRecipes(manager);
     }
 

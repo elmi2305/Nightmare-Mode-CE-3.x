@@ -99,7 +99,9 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
         if (r.modifier()!=null) groups=Math.min(groups,inventory[7].stackSize);
         if (r.reagent()!=null) groups=Math.min(groups,inventory[8].stackSize);
         if (!hasFuel()) groups=Math.min(groups,charges);
-        int count=0, potions=0, limit=r.cost()==0 ? 3*groups : Math.min(doses,3*groups);
+        // each group pays the same cost as one stand run, even if only partly filled.
+        if (r.cost()>0) groups=Math.min(groups,doses/r.cost());
+        int count=0, potions=0, limit=3*groups;
         for (int i:OUTPUTS) {
             if (count>=limit || nm$isFinishedOutput(i) || inventory[i]==null || inventory[i].stackSize!=1
                     || !r.matchesBottleInput(inventory[i])) continue;
@@ -115,7 +117,7 @@ public final class AlchemicalColumnTileEntity extends IndustrialTile implements 
         decrStackSize(6,used);
         if (r.modifier()!=null) decrStackSize(7,used);
         if (r.reagent()!=null) decrStackSize(8,used);
-        doses-=count*r.cost();
+        doses-=used*r.cost();
         if (doses==0) compound="";
         if (potions!=0) SkillHandler.incrementPotionsBrewed(worldObj.getClosestPlayer(
                 xCoord+.5,yCoord+.5,zCoord+.5,8),potions);

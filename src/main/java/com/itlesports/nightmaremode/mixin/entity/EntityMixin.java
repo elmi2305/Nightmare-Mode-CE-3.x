@@ -3,6 +3,8 @@ package com.itlesports.nightmaremode.mixin.entity;
 import api.entity.mob.KickingAnimal;
 import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.block.NMBlocks;
+import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.items.bloodItems.ItemBloodOrb;
 import com.itlesports.nightmaremode.util.NMUtils;
 import com.itlesports.nightmaremode.util.interfaces.PhaseTransitEntity;
 import com.itlesports.nightmaremode.worldgen.OverworldTierHelper;
@@ -23,6 +25,18 @@ public abstract class EntityMixin implements PhaseTransitEntity {
                 && entity instanceof EntityMinecartContainer
                 && !com.itlesports.nightmaremode.util.NetherPostProgress.worldData(entity.worldObj).netherVillagerTier1Complete) {
             ci.cancel();
+        }
+    }
+
+    // event mobs roll one orb at a time. filter before easy-mode duplication,
+    // leaving inventory drops and condenser pickup alone.
+    @Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
+    private void rollBloodOrbDrop(int id, int count, CallbackInfoReturnable<EntityItem> cir) {
+        Entity entity = (Entity)(Object)this;
+        if (NMItems.bloodOrb != null && id == NMItems.bloodOrb.itemID && entity instanceof EntityLivingBase
+                && !(entity instanceof EntityPlayer) && !entity.worldObj.isRemote
+                && entity.worldObj.rand.nextFloat() >= ItemBloodOrb.dropRate(entity.worldObj)) {
+            cir.setReturnValue(null);
         }
     }
 

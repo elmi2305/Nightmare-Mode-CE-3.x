@@ -40,10 +40,7 @@ public abstract class EntityMinecartFurnaceMixin implements IFurnaceMinecartEngi
         return this.fuel > 0;
     }
 
-    /**
-     * The vanilla furnace cart is an autonomous pusher.  An engine only accepts
-     * power from its driver, so clear that push before its superclass moves it.
-     */
+    // suppress the vanilla coal push without cancelling momentum from powered rails.
     @Inject(method = "onUpdate", at = @At("HEAD"))
     private void preparePlayerDrivenEngine(CallbackInfo ci) {
         this.nightmareMode$hadFuel = this.fuel > 0;

@@ -823,20 +823,20 @@ public final class NMSkillNodes {
             "Bring 8 Dark Ingots.", NMItems.darkIngot.itemID, 0, false, 8,
             "Unlocks Additional Recipes. 1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), RITUAL, false);
     public static final SkillNode BRING_SEALED_QUICKSILVER_INGOT_4 = bring(
-            "mercury_sealing", "Mercury Sealing", NMItems.sealedQuicksilverIngot, 8, -1,
+            "mercury_sealing", "Mercury Sealing", NMItems.sealedQuicksilverIngot, 8, 1,
             "Bring 4 Sealed Quicksilver ingots.", NMItems.sealedQuicksilverIngot.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false);
     public static final SkillNode BRING_SEALED_QUICKSILVER_PLATE_4 = bring(
-            "mercury_lamination", "Quicksilver Lamination", NMItems.sealedQuicksilverPlate, 8, 1,
+            "mercury_lamination", "Quicksilver Lamination", NMItems.sealedQuicksilverPlate, 8, 3,
             "Bring 4 Sealed Quicksilver plates.", NMItems.sealedQuicksilverPlate.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false,
             BRING_SEALED_QUICKSILVER_INGOT_4);
     public static final SkillNode BRING_ENDSTONE_CERAMIC_PLATE_8 = bring(
-            "endstone_ceramic_lamination", "Endstone Ceramic Lamination", NMItems.endstonePlate, 8, 3,
+            "endstone_ceramic_lamination", "Endstone Ceramic Lamination", NMItems.endstonePlate, 8, 5,
             "Bring 8 Endstone Ceramic plates.", NMItems.endstonePlate.itemID, 0, false, 8,
             "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), KNOWLEDGE, false);
     public static final SkillNode BRING_ENDSTONE_ANCHOR_ARMOR = itemSet(
-            "endstone_anchor", "Endstone Anchor Wardrobe", NMItems.endstoneChest, 8, 4,
+            "endstone_anchor", "Endstone Anchor Wardrobe", NMItems.endstoneChest, 8, 6,
             "Bring a full Endstone Anchor armor set.", new Item[]{
                     NMItems.endstoneHelmet, NMItems.endstoneChest,
                     NMItems.endstoneLeggings, NMItems.endstoneBoots},
@@ -2478,6 +2478,20 @@ public final class NMSkillNodes {
             "Unlocks Additional Recipes. +2% cistern processing speed. +1 to Nether Access unlock", combine(SkillRewardActions.addCisternSpeed(0.02F), SkillRewardActions.addNetherAccessProgress()),
             KNOWLEDGE, true);
 
+    public static final SkillNode BREAK_GLASS_ANVIL_10 = counter(
+            "break_glass_anvil_10", "Stress Test", NMBlocks.glassAnvil, 3, -4,
+            "Shatter 10 Glass Anvils by right-clicking them with a hammer recipe input.",
+            (p, w) -> SkillHandler.getPlayerData(p).glassAnvilsBroken >= 10,
+            "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F),
+            KNOWLEDGE, false, BRING_GLASS_64);
+
+    public static final SkillNode BREAK_GLASS_ANVIL_100 = counter(
+            "break_glass_anvil_100", "Shattered Expectations", NMBlocks.glassAnvil, 4, -4,
+            "Shatter 100 Glass Anvils by right-clicking them with a hammer recipe input.",
+            (p, w) -> SkillHandler.getPlayerData(p).glassAnvilsBroken >= 100,
+            "+1 to Wither Summoning unlock.", SkillRewardActions.addWitherSummonProgress(),
+            KNOWLEDGE, true, BREAK_GLASS_ANVIL_10);
+
     public static final SkillNode BRING_PRECISION_CRYSTAL_GEAR_4 = deferred(bring(
             "calibrated_cistern",
             "Calibrated Hydraulics",
@@ -3982,19 +3996,165 @@ public final class NMSkillNodes {
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_ENDER_CRYSTAL_16 = bring(
-            "ender_crystal_16", "Automated Endermen", NMItems.enderCrystal, 2, 6,
+            "ender_crystal_16", "Automated Endermen", NMItems.enderCrystal, -1, 6,
             "Bring 16 Ender Crystals.", NMItems.enderCrystal.itemID, 0, false, 16,
             "+0.5% melee damage.", SkillRewardActions.addMeleeDamage(0.005F), COMBAT, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_ENDER_SHELL_16 = bring(
-            "ender_shell_16", "Nest Breaker", NMItems.enderShell, 0, 6,
+            "ender_shell_16", "Nest Breaker", NMItems.enderShell, -3, 6,
             "Bring 16 Ender Shells.", NMItems.enderShell.itemID, 0, false, 16,
             "+0.5% melee damage.", SkillRewardActions.addMeleeDamage(0.005F), COMBAT, false, BRING_EYE_OF_ENDER_ECLIPSE);
 
     public static final SkillNode BRING_DARKSUN_FRAGMENT_16 = bring(
-            "darksun_fragment_16", "Eclipse Cull", NMItems.darksunFragment, 4, 6,
-            "Bring 16 Darksun Fragments.", NMItems.darksunFragment.itemID, 0, false, 16,
+            "darksun_fragment_16", "Eclipse Cull", NMItems.darksunFragment, 1, 6,
+            "Bring 16 Eclipse Shards.", NMItems.darksunFragment.itemID, 0, false, 16,
             "+0.5% melee damage.", SkillRewardActions.addMeleeDamage(0.005F), COMBAT, false, BRING_EYE_OF_ENDER_ECLIPSE);
+
+    public static final SkillNode BRING_BLOOD_ORB_256 = deferred(bring(
+            "event_blood_orb_256", "Blood Harvest", NMItems.bloodOrb, 4, 6,
+            "Bring 256 Blood Orbs.", NMItems.bloodOrb.itemID, 0, false, 256,
+            "+25% Blood Orb drop and extraction rate worldwide.", SkillRewardActions.addGlobalBloodOrbRate(0.25F), COMBAT, true),
+            () -> NMSkillNodes.BRING_BLOOD_ORB_64,
+            () -> NMSkillNodes.BRING_NETHERRACK_TIER_TWO_64);
+
+    public static final SkillNode BRING_BLOOD_ORB_512 = deferred(bring(
+            "event_blood_orb_512", "Blood Reserve", NMItems.bloodOrb, 3, 6,
+            "Bring 512 Blood Orbs.", NMItems.bloodOrb.itemID, 0, false, 512,
+            "+2% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_BLOOD_ORB_256,
+            () -> NMSkillNodes.BRING_NETHERRACK_TIER_THREE_64);
+
+    public static final SkillNode BRING_BLOOD_ORB_2048 = deferred(bring(
+            "event_blood_orb_2048", "Blood Tide", NMItems.bloodOrb, 2, 6,
+            "Bring 2048 Blood Orbs.", NMItems.bloodOrb.itemID, 0, false, 2048,
+            "+5% melee damage.", SkillRewardActions.addMeleeDamage(0.05F), COMBAT, false),
+            () -> NMSkillNodes.BRING_BLOOD_ORB_512);
+
+    public static final SkillNode BRING_ECLIPSE_SHARD_128 = deferred(bring(
+            "event_eclipse_shard_128", "Long Eclipse", NMItems.darksunFragment, -3, 5,
+            "Bring 128 Eclipse Shards.", NMItems.darksunFragment.itemID, 0, false, 128,
+            "+2% ranged damage.", SkillRewardActions.addRangedDamage(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_DARKSUN_FRAGMENT_16);
+
+    public static final SkillNode BRING_ECLIPSE_SHARD_512 = deferred(bring(
+            "event_eclipse_shard_512", "Totality", NMItems.darksunFragment, -2, -4,
+            "Bring 512 Eclipse Shards.", NMItems.darksunFragment.itemID, 0, false, 512,
+            "+2% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_ECLIPSE_SHARD_2048 = deferred(bring(
+            "event_eclipse_shard_2048", "Endless Eclipse", NMItems.darksunFragment, 8, -4,
+            "Bring 2048 Eclipse Shards.", NMItems.darksunFragment.itemID, 0, false, 2048,
+            "+8% XP gain.", SkillRewardActions.addXpGain(0.08F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_DECAYED_FLESH_128 = deferred(bring(
+            "event_decayed_flesh_128", "Rot and Ruin", NMItems.decayedFlesh, -3, 4,
+            "Bring 128 Decayed Flesh.", NMItems.decayedFlesh.itemID, 0, false, 128,
+            "+1% melee damage.", SkillRewardActions.addMeleeDamage(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_WITHERED_BONE_128 = deferred(bring(
+            "event_withered_bone_128", "Bone Marrow", NMItems.witheredBone, -3, 3,
+            "Bring 128 Withered Bones.", NMItems.witheredBone.itemID, 0, false, 128,
+            "+2% armor durability preservation.", SkillRewardActions.addArmorDurabilitySaveChance(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_SPIDER_FANGS_128 = deferred(bring(
+            "event_spider_fangs_128", "Venomous Bite", NMItems.spiderFangs, -3, 2,
+            "Bring 128 Spider Fangs.", NMItems.spiderFangs.itemID, 0, false, 128,
+            "+1% ranged damage.", SkillRewardActions.addRangedDamage(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_SULFUR_128 = deferred(bring(
+            "event_sulfur_128", "Powder Keg", NMItems.sulfur, -3, 1,
+            "Bring 128 Sulfur.", NMItems.sulfur.itemID, 0, false, 128,
+            "+1% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_SILVER_LUMP_64 = deferred(bring(
+            "event_silver_lump_64", "Silver Vein", NMItems.silverLump, -3, 0,
+            "Bring 64 Silver Lumps.", NMItems.silverLump.itemID, 0, false, 64,
+            "+2% hammer durability preservation.", SkillRewardActions.addHammerDurabilitySaveChance(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_MAGIC_FEATHER_64 = deferred(bring(
+            "event_magic_feather_64", "Light Step", NMItems.magicFeather, -3, -1,
+            "Bring 64 Magic Feathers.", NMItems.magicFeather.itemID, 0, false, 64,
+            "+1% movement speed.", SkillRewardActions.addMovementSpeed(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_SPEED_COIL_64 = deferred(bring(
+            "event_speed_coil_64", "Quick Step", NMItems.speedCoil, -3, -2,
+            "Bring 64 Speed Coils.", NMItems.speedCoil.itemID, 0, false, 64,
+            "+1% movement speed.", SkillRewardActions.addMovementSpeed(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_CREEPER_CHOP_64 = deferred(bring(
+            "event_creeper_chop_64", "Explosive Appetite", NMItems.creeperChop, -3, -3,
+            "Bring 64 Creeper Chops.", NMItems.creeperChop.itemID, 0, false, 64,
+            "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_BLOOD_MILK_16 = deferred(bring(
+            "event_blood_milk_16", "Blood Offering", NMItems.bloodMilk, -3, -4,
+            "Bring 16 Blood Milk.", NMItems.bloodMilk.itemID, 0, false, 16,
+            "+2% brewing speed.", SkillRewardActions.addBrewingSpeed(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_128);
+
+    public static final SkillNode BRING_ENDER_FLESH_64 = deferred(bring(
+            "event_ender_flesh_64", "Ender Feast", NMItems.charredFlesh, -1, -4,
+            "Bring 64 Ender Flesh.", NMItems.charredFlesh.itemID, 0, false, 64,
+            "+2% XP gain.", SkillRewardActions.addXpGain(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_VOID_SACK_64 = deferred(bring(
+            "event_void_sack_64", "Held Breath", NMItems.voidSack, 0, -4,
+            "Bring 64 Void Sacks.", NMItems.voidSack.itemID, 0, false, 64,
+            "2% slower oxygen loss.", SkillRewardActions.addOxygenLossReduction(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_VOID_MEMBRANE_64 = deferred(bring(
+            "event_void_membrane_64", "Thin Veil", NMItems.voidMembrane, 1, -4,
+            "Bring 64 Void Membranes.", NMItems.voidMembrane.itemID, 0, false, 64,
+            "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_GHAST_TENTACLE_64 = deferred(bring(
+            "event_ghast_tentacle_64", "Ghost Reach", NMItems.ghastTentacle, 2, -4,
+            "Bring 64 Ghast Tentacles.", NMItems.ghastTentacle.itemID, 0, false, 64,
+            "+1% ranged damage.", SkillRewardActions.addRangedDamage(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_CREEPER_TEAR_64 = deferred(bring(
+            "event_creeper_tear_64", "Bitter Tears", NMItems.creeperTear, 3, -4,
+            "Bring 64 Creeper Tears.", NMItems.creeperTear.itemID, 0, false, 64,
+            "+2% brewing speed.", SkillRewardActions.addBrewingSpeed(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_HELLFIRE_ROD_64 = deferred(bring(
+            "event_hellfire_rod_64", "Hellfire", NMItems.fireRod, 4, -4,
+            "Bring 64 Hellfire Rods.", NMItems.fireRod.itemID, 0, false, 64,
+            "2% less heat damage.", SkillRewardActions.addHeatDamageReduction(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_WATER_ROD_64 = deferred(bring(
+            "event_water_rod_64", "Undertow", NMItems.waterRod, 5, -4,
+            "Bring 64 Water Rods.", NMItems.waterRod.itemID, 0, false, 64,
+            "+2% cistern speed.", SkillRewardActions.addCisternSpeed(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_SHADOW_ROD_64 = deferred(bring(
+            "event_shadow_rod_64", "Shadow Binding", NMItems.shadowRod, 6, -4,
+            "Bring 64 Shadow Rods.", NMItems.shadowRod.itemID, 0, false, 64,
+            "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
+
+    public static final SkillNode BRING_ELEMENTAL_ROD_64 = deferred(bring(
+            "event_elemental_rod_64", "Elemental Power", NMItems.elementalRod, 7, -4,
+            "Bring 64 Elemental Rods.", NMItems.elementalRod.itemID, 0, false, 64,
+            "+2% machine speed.", SkillRewardActions.addMachineSpeed(0.02F), COMBAT, false),
+            () -> NMSkillNodes.BRING_ECLIPSE_SHARD_512);
 
     public static final SkillNode BRING_PALE_ROOT_SEEDS_8 = bring(
             "pale_root_seeds_8", "Endstone Cultivation", NMItems.paleRootSeeds, 10, -6,
@@ -4012,12 +4172,12 @@ public final class NMSkillNodes {
             "+1% cistern processing speed.", SkillRewardActions.addCisternSpeed(0.01F), MINING, false, BRING_RAW_MERCURY_16);
 
     public static final SkillNode BRING_ENDER_DUST_16 = bring(
-            "ender_dust_16", "Crystal Milling", NMItems.enderDust, 5, -4,
+            "ender_dust_16", "Crystal Milling", NMItems.enderDust, 7, -4,
             "Bring 16 Ender Dust.", NMItems.enderDust.itemID, 0, false, 16,
             "+10% XP gain. +20% millstone processing speed.", combine(SkillRewardActions.addXpGain(0.10F), SkillRewardActions.addMillstoneSpeed(0.20F)), KNOWLEDGE, false, BRING_ENDER_CRYSTAL_16);
 
     public static final SkillNode BRING_ENDER_SHELL_POWDER_16 = bring(
-            "ender_shell_powder_16", "Shell Milling", NMItems.enderShellPowder, 7, -4,
+            "ender_shell_powder_16", "Shell Milling", NMItems.enderShellPowder, 8, -3,
             "Bring 16 Ender Shell Powder.", NMItems.enderShellPowder.itemID, 0, false, 16,
             "+10% XP gain.", SkillRewardActions.addXpGain(0.10F), KNOWLEDGE, false, BRING_ENDER_SHELL_16);
 
@@ -4037,12 +4197,12 @@ public final class NMSkillNodes {
             "1% slower food spoilage.", SkillRewardActions.multiplyFoodSpoilageRate(0.99F), HUSBANDRY, false, BRING_PALE_ROOT_PULP_16);
 
     public static final SkillNode BRING_FIRED_CRUCIBLE_LINER = bring(
-            "fired_crucible_liner", "Ender Ceramics", NMItems.firedCrucibleLiner, 8, -2,
+            "fired_crucible_liner", "Ender Ceramics", NMItems.firedCrucibleLiner, 8, 0,
             "Bring 1 fired Crucible Liner.", NMItems.firedCrucibleLiner.itemID, 0, false, 1,
             "1% lower enchanting cost.", SkillRewardActions.addEnchantCostReduction(0.01F), KNOWLEDGE, false, BRING_ENDER_SHELL_POWDER_16);
 
     public static final SkillNode BRING_PHASE_STEEL_CHARGE_4 = bring(
-            "phase_steel_charge_4", "Ender Assembly", NMItems.phaseSteelCharge, 8, 0,
+            "phase_steel_charge_4", "Ender Assembly", NMItems.phaseSteelCharge, 8, 2,
             "Bring 4 Phase Steel Charges.", NMItems.phaseSteelCharge.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false,
             BRING_MERCURY_AMALGAM_8, BRING_ENDER_DUST_16, BRING_PALE_ROOT_RESIN_8, BRING_FIRED_CRUCIBLE_LINER);
@@ -4053,7 +4213,7 @@ public final class NMSkillNodes {
             "Unlocks Additional Recipes. +2% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.02F), MINING, false, BRING_PHASE_STEEL_CHARGE_4);
 
     public static final SkillNode BRING_ENDER_MECHANISM_4 = bring(
-            "ender_mechanism_4", "Ender Mechanisms", NMItems.enderMechanism, 8, 2,
+            "ender_mechanism_4", "Ender Mechanisms", NMItems.enderMechanism, 8, 4,
             "Bring 4 Ender Mechanisms.", NMItems.enderMechanism.itemID, 0, false, 4,
             "+2% machine processing speed.", SkillRewardActions.addMachineSpeed(0.02F), KNOWLEDGE, false, BRING_PHASE_STEEL_8);
 
@@ -4443,85 +4603,85 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_GRAVITITE_INGOT_8);
 
     public static final SkillNode BRING_SHADOW_DUST_64 = deferred(bring(
-            "bring_shadow_dust_64", "In Shadow's Wake", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SHADOW_DUST), -3, 6,
+            "bring_shadow_dust_64", "In Shadow's Wake", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SHADOW_DUST), 8, -1,
             "Bring 64 shadow dust.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SHADOW_DUST, true, 64,
             "+3% melee damage.", SkillRewardActions.addMeleeDamage(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_SHADOW_DUST_256 = deferred(bring(
-            "bring_shadow_dust_256", "Midnight Reaper", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SHADOW_DUST), 5, -4,
+            "bring_shadow_dust_256", "Midnight Reaper", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.SHADOW_DUST), -2, 7,
             "Bring 256 shadow dust.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.SHADOW_DUST, true, 256,
             "+5% melee damage.", SkillRewardActions.addMeleeDamage(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_SHADOW_DUST_64);
 
     public static final SkillNode BRING_ENDER_BONE_32 = deferred(bring(
-            "bring_ender_bone_32", "Beyond the Bow", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ENDER_BONE), -3, 5,
+            "bring_ender_bone_32", "Beyond the Bow", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ENDER_BONE), 8, 0,
             "Bring 32 ender bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ENDER_BONE, true, 32,
             "+3% ranged damage.", SkillRewardActions.addRangedDamage(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_ENDER_BONE_128 = deferred(bring(
-            "bring_ender_bone_128", "Rift Marksman", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ENDER_BONE), 1, -4,
+            "bring_ender_bone_128", "Rift Marksman", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ENDER_BONE), 2, 7,
             "Bring 128 ender bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ENDER_BONE, true, 128,
             "+5% ranged damage.", SkillRewardActions.addRangedDamage(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_ENDER_BONE_32);
 
     public static final SkillNode BRING_VERTEBRAE_16 = deferred(bring(
-            "bring_vertebrae_16", "Spine of Steel", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VERTEBRAE), -3, 4,
+            "bring_vertebrae_16", "Spine of Steel", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VERTEBRAE), 8, 1,
             "Bring 16 vertebrae.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.VERTEBRAE, true, 16,
             "+3% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_VERTEBRAE_64 = deferred(bring(
-            "bring_vertebrae_64", "Unyielding Backbone", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VERTEBRAE), 2, -4,
+            "bring_vertebrae_64", "Unyielding Backbone", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VERTEBRAE), 1, 7,
             "Bring 64 vertebrae.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.VERTEBRAE, true, 64,
             "+5% armor durability preservation chance.", SkillRewardActions.addArmorDurabilitySaveChance(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_VERTEBRAE_16);
 
     public static final SkillNode BRING_BLACKWIDOW_GLAND_16 = deferred(bring(
-            "bring_blackwidow_gland_16", "Widow's Alchemy", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.BLACKWIDOW_GLAND), -1, 6,
+            "bring_blackwidow_gland_16", "Widow's Alchemy", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.BLACKWIDOW_GLAND), 8, -3,
             "Bring 16 blackwidow gland.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.BLACKWIDOW_GLAND, true, 16,
             "+5% brewing speed.", SkillRewardActions.addBrewingSpeed(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_BLACKWIDOW_GLAND_64 = deferred(bring(
-            "bring_blackwidow_gland_64", "Venomous Mastery", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.BLACKWIDOW_GLAND), 8, -4,
+            "bring_blackwidow_gland_64", "Venomous Mastery", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.BLACKWIDOW_GLAND), -4, 6,
             "Bring 64 blackwidow gland.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.BLACKWIDOW_GLAND, true, 64,
             "+10% brewing speed.", SkillRewardActions.addBrewingSpeed(0.100F), COMBAT, false),
             () -> NMSkillNodes.BRING_BLACKWIDOW_GLAND_16);
 
     public static final SkillNode BRING_DEADZONE_TEAR_8 = deferred(bring(
-            "bring_deadzone_tear_8", "Tears of the Fallen", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DEADZONE_TEAR), -3, -4,
+            "bring_deadzone_tear_8", "Tears of the Fallen", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DEADZONE_TEAR), 6, 7,
             "Bring 8 deadzone tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DEADZONE_TEAR, true, 8,
             "+5% XP gain.", SkillRewardActions.addXpGain(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_DEADZONE_TEAR_32 = deferred(bring(
-            "bring_deadzone_tear_32", "Lessons from the Dead", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DEADZONE_TEAR), 8, 1,
+            "bring_deadzone_tear_32", "Lessons from the Dead", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DEADZONE_TEAR), -4, 1,
             "Bring 32 deadzone tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DEADZONE_TEAR, true, 32,
             "+10% XP gain.", SkillRewardActions.addXpGain(0.100F), COMBAT, false),
             () -> NMSkillNodes.BRING_DEADZONE_TEAR_8);
 
     public static final SkillNode BRING_VOID_POWDER_32 = deferred(bring(
-            "bring_void_powder_32", "Hollow Excavation", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VOID_POWDER), -3, 1,
+            "bring_void_powder_32", "Hollow Excavation", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VOID_POWDER), 8, 4,
             "Bring 32 void powder.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.VOID_POWDER, true, 32,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_VOID_POWDER_128 = deferred(bring(
-            "bring_void_powder_128", "Matter Unmade", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VOID_POWDER), 7, -4,
+            "bring_void_powder_128", "Matter Unmade", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.VOID_POWDER), -4, 7,
             "Bring 128 void powder.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.VOID_POWDER, true, 128,
             "+5% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_VOID_POWDER_32);
 
     public static final SkillNode BRING_DISPLACED_PEARL_8 = deferred(bring(
-            "bring_displaced_pearl_8", "A Step Between", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DISPLACED_PEARL), -3, 2,
+            "bring_displaced_pearl_8", "A Step Between", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DISPLACED_PEARL), 8, 3,
             "Bring 8 displaced pearl.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DISPLACED_PEARL, true, 8,
             "+2% movement speed.", SkillRewardActions.addMovementSpeed(0.020F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_DISPLACED_PEARL_32 = deferred(bring(
-            "bring_displaced_pearl_32", "Beyond the Horizon", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DISPLACED_PEARL), 8, -2,
+            "bring_displaced_pearl_32", "Beyond the Horizon", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.DISPLACED_PEARL), -4, 4,
             "Bring 32 displaced pearl.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.DISPLACED_PEARL, true, 32,
             "+3% movement speed.", SkillRewardActions.addMovementSpeed(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_DISPLACED_PEARL_8);
@@ -4551,25 +4711,25 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_SOLAR_QUARTZ_INGOT_8);
 
     public static final SkillNode BRING_CHARRED_STRING_64 = deferred(bring(
-            "bring_charred_string_64", "Threads of War", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CHARRED_STRING), -3, -1,
+            "bring_charred_string_64", "Threads of War", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CHARRED_STRING), 8, 6,
             "Bring 64 charred string.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CHARRED_STRING, true, 64,
             "+3% ranged damage.", SkillRewardActions.addRangedDamage(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_CHARRED_STRING_256 = deferred(bring(
-            "bring_charred_string_256", "Flamebound Archer", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CHARRED_STRING), 4, -4,
+            "bring_charred_string_256", "Flamebound Archer", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CHARRED_STRING), -1, 7,
             "Bring 256 charred string.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CHARRED_STRING, true, 256,
             "+5% ranged damage.", SkillRewardActions.addRangedDamage(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_CHARRED_STRING_64);
 
     public static final SkillNode BRING_CINDER_BONE_32 = deferred(bring(
-            "bring_cinder_bone_32", "Cinderfury", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CINDER_BONE), -3, 0,
+            "bring_cinder_bone_32", "Cinderfury", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CINDER_BONE), 8, 5,
             "Bring 32 cinder bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CINDER_BONE, true, 32,
             "+3% melee damage.", SkillRewardActions.addMeleeDamage(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_CINDER_BONE_128 = deferred(bring(
-            "bring_cinder_bone_128", "Inferno Veteran", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CINDER_BONE), 8, -1,
+            "bring_cinder_bone_128", "Inferno Veteran", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CINDER_BONE), -4, 3,
             "Bring 128 cinder bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CINDER_BONE, true, 128,
             "+5% melee damage.", SkillRewardActions.addMeleeDamage(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_CINDER_BONE_32);
@@ -4587,31 +4747,31 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_DESICCATED_FLESH_64);
 
     public static final SkillNode BRING_LUMINOUS_INK_SAC_16 = deferred(bring(
-            "bring_luminous_ink_sac_16", "Light Beneath the Waves", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.LUMINOUS_INK_SAC), -3, -3,
+            "bring_luminous_ink_sac_16", "Light Beneath the Waves", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.LUMINOUS_INK_SAC), 7, 7,
             "Bring 16 luminous ink sac.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.LUMINOUS_INK_SAC, true, 16,
             "+3% rare-fish chance.", SkillRewardActions.addRareFishChance(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_LUMINOUS_INK_SAC_64 = deferred(bring(
-            "bring_luminous_ink_sac_64", "Treasures of the Deep", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.LUMINOUS_INK_SAC), 8, -3,
+            "bring_luminous_ink_sac_64", "Treasures of the Deep", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.LUMINOUS_INK_SAC), -4, 5,
             "Bring 64 luminous ink sac.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.LUMINOUS_INK_SAC, true, 64,
             "+5% rare-fish chance.", SkillRewardActions.addRareFishChance(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_LUMINOUS_INK_SAC_16);
 
     public static final SkillNode BRING_HALO_TEAR_8 = deferred(bring(
-            "bring_halo_tear_8", "Heaven's Bargain", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.HALO_TEAR), -2, -4,
+            "bring_halo_tear_8", "Heaven's Bargain", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.HALO_TEAR), 5, 7,
             "Bring 8 halo tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.HALO_TEAR, true, 8,
             "3% lower enchanting costs.", SkillRewardActions.addEnchantCostReduction(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_HALO_TEAR_32 = deferred(bring(
-            "bring_halo_tear_32", "Grace at a Price", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.HALO_TEAR), 0, -4,
+            "bring_halo_tear_32", "Grace at a Price", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.HALO_TEAR), 3, 7,
             "Bring 32 halo tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.HALO_TEAR, true, 32,
             "5% lower enchanting costs.", SkillRewardActions.addEnchantCostReduction(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_HALO_TEAR_8);
 
     public static final SkillNode BRING_ANGEL_BREATH_8 = deferred(bring(
-            "bring_angel_breath_8", "Borrowed Breath", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ANGEL_BREATH), -3, -2,
+            "bring_angel_breath_8", "Borrowed Breath", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ANGEL_BREATH), 8, 7,
             "Bring 8 angel breath.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ANGEL_BREATH, true, 8,
             "+5% oxygen loss reduction.", SkillRewardActions.addOxygenLossReduction(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
@@ -4649,7 +4809,7 @@ public final class NMSkillNodes {
     public static final SkillNode BRING_COBALT_PLATE_8 = bring(
             "bring_cobalt_plate_8", "Magnetic Workshop", NMItems.cobaltPlate, -2, 6,
             "Bring 8 cobalt plates.", NMItems.cobaltPlate.itemID, 0, false, 8,
-            "Unlocks cobalt tools, Magnetic Draw armor, and Deep-Core Extractors.", (player, world) -> {}, MINING, false, BRING_COBALT_INGOT_8);
+            "Unlocks cobalt tools, armor and Deep-Core Extractors.", (player, world) -> {}, MINING, false, BRING_COBALT_INGOT_8);
 
     public static final SkillNode BRING_REINFORCED_GEARBOX_4 = deferred(bring(
             "bring_reinforced_gearbox_4", "Heavy Transmission", NMBlocks.reinforcedGearBox, -3, 3,
@@ -4708,19 +4868,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_BREW_POWDER_8);
 
     public static final SkillNode BRING_CAUSTIC_TEAR_8 = deferred(bring(
-            "bring_caustic_tear_8", "Corrosive Insight", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CAUSTIC_TEAR), -3, 3,
+            "bring_caustic_tear_8", "Corrosive Insight", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CAUSTIC_TEAR), 8, 2,
             "Bring 8 caustic tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CAUSTIC_TEAR, true, 8,
             "+5% brewing speed.", SkillRewardActions.addBrewingSpeed(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_CAUSTIC_TEAR_32 = deferred(bring(
-            "bring_caustic_tear_32", "Alchemist of the Abyss", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CAUSTIC_TEAR), 8, 0,
+            "bring_caustic_tear_32", "Alchemist of the Abyss", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.CAUSTIC_TEAR), -4, 2,
             "Bring 32 caustic tear.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.CAUSTIC_TEAR, true, 32,
             "+10% brewing speed.", SkillRewardActions.addBrewingSpeed(0.100F), COMBAT, false),
             () -> NMSkillNodes.BRING_CAUSTIC_TEAR_8);
 
     public static final SkillNode BRING_ACID_INK_SAC_32 = deferred(bring(
-            "bring_acid_ink_sac_32", "Spoils of the Deep", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ACID_INK_SAC), -2, 6,
+            "bring_acid_ink_sac_32", "Spoils of the Deep", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.ACID_INK_SAC), 8, -2,
             "Bring 32 acid ink sac.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.ACID_INK_SAC, true, 32,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
@@ -4750,13 +4910,13 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_CRYOLITE_INGOT_8);
 
     public static final SkillNode BRING_FROZEN_BONE_32 = deferred(bring(
-            "bring_frozen_bone_32", "Cold Precision", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_BONE), -1, -4,
+            "bring_frozen_bone_32", "Cold Precision", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_BONE), 4, 7,
             "Bring 32 frozen bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.FROZEN_BONE, true, 32,
             "+3% ranged damage.", SkillRewardActions.addRangedDamage(0.030F), COMBAT, false),
             () -> NMSkillNodes.BRING_PHASE_ATTUNEMENT_ESSENCE_1);
 
     public static final SkillNode BRING_FROZEN_BONE_128 = deferred(bring(
-            "bring_frozen_bone_128", "Winter's Arrow", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_BONE), 3, -4,
+            "bring_frozen_bone_128", "Winter's Arrow", new ItemStack(NMItems.lateGameMaterial, 1, ItemLateGameMaterial.FROZEN_BONE), 0, 7,
             "Bring 128 frozen bone.", NMItems.lateGameMaterial.itemID, ItemLateGameMaterial.FROZEN_BONE, true, 128,
             "+5% ranged damage.", SkillRewardActions.addRangedDamage(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_FROZEN_BONE_32);
@@ -4845,19 +5005,19 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_NETHER_STAR_8);
 
     public static final SkillNode BRING_WITHER_SOUL_1 = deferred(bring(
-            "bring_wither_soul_1", "Soul of a Slayer", NMItems.witherSoul, 3, 6,
+            "bring_wither_soul_1", "Soul of a Slayer", NMItems.witherSoul, 0, 6,
             "Bring 1 wither soul.", NMItems.witherSoul.itemID, 0, false, 1,
             "+5% melee damage and +5% ranged damage.", combine(SkillRewardActions.addMeleeDamage(0.050F), SkillRewardActions.addRangedDamage(0.050F)), COMBAT, false),
             () -> NMSkillNodes.BRING_NETHERRACK_TIER_THREE_1024);
 
     public static final SkillNode BRING_WITHER_SOUL_4 = deferred(bring(
-            "bring_wither_soul_4", "Spoils of Oblivion", NMItems.witherSoul, 1, 6,
+            "bring_wither_soul_4", "Spoils of Oblivion", NMItems.witherSoul, -2, 6,
             "Bring 4 wither soul.", NMItems.witherSoul.itemID, 0, false, 4,
             "+5% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_WITHER_SOUL_1);
 
     public static final SkillNode BRING_WITHER_SOUL_16 = deferred(bring(
-            "bring_wither_soul_16", "Harvest of the Damned", NMItems.witherSoul, 6, -4,
+            "bring_wither_soul_16", "Harvest of the Damned", NMItems.witherSoul, -3, 7,
             "Bring 16 wither soul.", NMItems.witherSoul.itemID, 0, false, 16,
             "+5% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.050F), COMBAT, false),
             () -> NMSkillNodes.BRING_WITHER_SOUL_4);
@@ -4895,26 +5055,26 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_OBSIDIAN_BLOCK_16);
 
     public static final SkillNode BRING_MOSSY_COBBLESTONE_32 = deferred(bring(
-            "bring_mossy_cobblestone_32", "Lessons in the Ruins", Block.cobblestoneMossy, 3, -4,
+            "bring_mossy_cobblestone_32", "Lessons in the Ruins", Block.cobblestoneMossy, 5, -4,
             "Bring 32 mossy cobblestone.", Block.cobblestoneMossy.blockID, 0, false, 32,
             "+3% XP gain.", SkillRewardActions.addXpGain(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA);
 
     public static final SkillNode BRING_MOSSY_COBBLESTONE_128 = deferred(bring(
-            "bring_mossy_cobblestone_128", "Relics Reclaimed", Block.cobblestoneMossy, 8, -4,
+            "bring_mossy_cobblestone_128", "Relics Reclaimed", Block.cobblestoneMossy, 8, -2,
             "Bring 128 mossy cobblestone.", Block.cobblestoneMossy.blockID, 0, false, 128,
             "+3% bonus mob loot chance.", SkillRewardActions.addMobLootChance(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_MOSSY_COBBLESTONE_32);
 
     public static final SkillNode BRING_MOSSY_STONE_BRICKS_32 = deferred(bring(
-            "bring_mossy_stone_bricks_32", "Alchemy in the Ruins", new ItemStack(Block.stoneBrick, 1, 1), 6, -4,
+            "bring_mossy_stone_bricks_32", "Alchemy in the Ruins", new ItemStack(Block.stoneBrick, 1, 1), 8, -4,
             "Bring 32 mossy stone bricks.", Block.stoneBrick.blockID, 1, true, 32,
             "+3% brewing speed.", SkillRewardActions.addBrewingSpeed(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
             () -> NMSkillNodes.BRING_MOSSY_COBBLESTONE_32);
 
     public static final SkillNode BRING_CRACKED_STONE_BRICKS_32 = deferred(bring(
-            "bring_cracked_stone_bricks_32", "Breaking Old Foundations", new ItemStack(Block.stoneBrick, 1, 2), 4, -4,
+            "bring_cracked_stone_bricks_32", "Breaking Old Foundations", new ItemStack(Block.stoneBrick, 1, 2), 6, -4,
             "Bring 32 cracked stone bricks.", Block.stoneBrick.blockID, 2, true, 32,
             "+3% block breaking speed.", SkillRewardActions.addBlockBreakSpeed(0.030F), KNOWLEDGE, false),
             () -> NMSkillNodes.ENTER_POST_DRAGON_ERA,
@@ -4946,7 +5106,7 @@ public final class NMSkillNodes {
             () -> NMSkillNodes.BRING_PALE_ROOT_RESIN_8);
 
     public static final SkillNode BRING_PHASE_CELL_2 = deferred(bring(
-            "bring_phase_cell_2", "A World Connected", NMItems.phaseCell, 8, -3,
+            "bring_phase_cell_2", "A World Connected", NMItems.phaseCell, 8, -1,
             "Bring 2 phase cells.", NMItems.phaseCell.itemID, 0, false, 2,
             "+5% machine processing speed.", SkillRewardActions.addMachineSpeed(0.050F), KNOWLEDGE, false),
             () -> NMSkillNodes.BRING_PHASE_STEEL_8,

@@ -93,6 +93,7 @@ public class GuiSkillStats extends GuiScreen {
         add(lines, "Stone mined", data.stoneMined);
         add(lines, "Clay mined", data.clayMined);
         add(lines, "Dirt mined", data.dirtMined);
+        add(lines, "Glass Anvils shattered", data.glassAnvilsBroken);
         add(lines, "Coal ore mined", data.coalOreMined);
         add(lines, "Iron ore mined", data.ironOreMined);
         add(lines, "Diamond ore mined", data.diamondOreMined);
@@ -234,6 +235,7 @@ public class GuiSkillStats extends GuiScreen {
         addPercent(lines, "Oxygen loss reduction", Math.min(1.0F, data.oxygenLossReduction));
         addPercent(lines, "Armor durability save chance", data.armorDurabilitySaveChance);
         addPercent(lines, "Hammer durability save chance", data.hammerDurabilitySaveChance);
+        addPercentBonus(lines, "Blood Orb drop and extraction rate (world)", world.globalBloodOrbRateBonus);
         addPercent(lines, "Mob bonus loot chance", data.mobLootChanceBonus + world.globalMobLootChanceBonus);
         addPercentBonus(lines, "Experience gain", data.xpGainBonus + world.globalXpGainBonus);
         addPercent(lines, "Enchanting cost reduction", data.enchantCostReduction);
