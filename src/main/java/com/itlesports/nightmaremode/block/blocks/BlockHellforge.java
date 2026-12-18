@@ -240,8 +240,8 @@ public class BlockHellforge
     @Override
     @Environment(value = EnvType.CLIENT)
     public boolean renderBlock(RenderBlocks renderer, int i, int j, int k) {
-        this.renderingWithLavaAccess = this.hasHorizontalFlowingLava(
-                renderer.blockAccess, i, j, k);
+        this.renderingWithLavaAccess = this instanceof AlloyForgeBlock forge && forge.tier == AlloyForgeBlock.Tier.ENDER
+                || this.hasHorizontalFlowingLava(renderer.blockAccess, i, j, k);
         renderer.setRenderBounds(this.getBlockBoundsFromPoolBasedOnState(renderer.blockAccess, i, j, k));
         renderer.renderStandardBlock(this, i, j, k);
         this.renderingWithLavaAccess = false;

@@ -5,6 +5,7 @@ import com.itlesports.nightmaremode.entity.EntityMagicArrow;
 import com.itlesports.nightmaremode.entity.underworld.EntitySporeArrow;
 import com.itlesports.nightmaremode.mixin.interfaces.NetClientHandlerExt;
 import com.itlesports.nightmaremode.network.PollutionVisualNet;
+import com.itlesports.nightmaremode.network.InspectionChat;
 import com.itlesports.nightmaremode.nmgui.*;
 import com.itlesports.nightmaremode.nmgui.GuiLocker;
 import net.minecraft.src.*;
@@ -19,6 +20,16 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 public abstract class MixinNetClientHandler {
     @org.spongepowered.asm.mixin.Unique private boolean balanceProfileAccepted;
     @org.spongepowered.asm.mixin.Unique private String balanceRejectionMessage;
+
+    @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
+    private void receiveInspection(Packet250CustomPayload packet, CallbackInfo ci) {
+        if (!InspectionChat.CHANNEL.equals(packet.channel)) return;
+        ci.cancel();
+        if (packet.data == null) return;
+        String json = new String(packet.data, java.nio.charset.StandardCharsets.UTF_8);
+        String text = ChatMessageComponent.createFromJson(json).toStringWithFormatting(true);
+        Minecraft.getMinecraft().ingameGUI.getChatGUI().printChatMessageWithOptionalDeletion(text, InspectionChat.LINE_ID);
+    }
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
     private void receiveBalanceBeforeLogin(Packet250CustomPayload packet, CallbackInfo ci) {

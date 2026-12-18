@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.mixin;
 
 import api.AddonHandler;
 import btw.BTWMod;
+import com.itlesports.nightmaremode.util.JourneyThirst;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NightmareKeyBindings;
 import com.itlesports.nightmaremode.nmgui.GuiJoiningWorld;
@@ -231,6 +232,14 @@ public abstract class MinecraftMixin {
             return;
         }
         if (mouseButton == 1 && CarcassHarvestClient.consumeCarcassRightClick((Minecraft)(Object)this)) {
+            ci.cancel();
+            return;
+        }
+        if (mouseButton == 1 && this.currentScreen == null && this.thePlayer != null
+                && (this.objectMouseOver == null || this.objectMouseOver.typeOfHit != EnumMovingObjectType.ENTITY)
+                && JourneyThirst.canDrinkByHand(this.thePlayer)) {
+            this.thePlayer.sendQueue.addToSendQueue(new Packet250CustomPayload(JourneyThirst.DRINK_CHANNEL, new byte[0]));
+            this.rightClickDelayTimer = 4;
             ci.cancel();
         }
     }

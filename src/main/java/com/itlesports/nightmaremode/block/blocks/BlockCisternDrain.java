@@ -5,7 +5,7 @@ import com.itlesports.nightmaremode.block.blocks.templates.BlockCustomHopperMode
 import com.itlesports.nightmaremode.block.tileEntities.CisternDrainTileEntity;
 import com.itlesports.nightmaremode.block.tileEntities.CisternInterfaceTileEntity;
 import com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity;
-import net.minecraft.src.ChatMessageComponent;
+import com.itlesports.nightmaremode.network.InspectionChat;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityArrow;
 import net.minecraft.src.EntityPlayer;
@@ -51,7 +51,7 @@ public class BlockCisternDrain extends BlockCustomHopperModel {
             if (!world.isRemote) {
                 CisternTileEntity above = this.resolveCistern(world, x, y + 1, z);
                 if (above != null && above.clearWaitingCompound()) {
-                    player.sendChatToPlayer(ChatMessageComponent.createFromText("Chemical batch discarded."));
+                    world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "random.splash", 0.4F, 1.0F);
                 }
             }
             return true;
@@ -63,7 +63,7 @@ public class BlockCisternDrain extends BlockCustomHopperModel {
             CisternTileEntity below = this.resolveCistern(world, x, y - 1, z);
             String connection = above != null ? "draining cistern above"
                     : below != null ? "filling cistern below" : "disconnected";
-            player.sendChatToPlayer(ChatMessageComponent.createFromText("Cistern Drain: " + connection));
+            InspectionChat.send(player, "Cistern Drain: " + connection);
         }
         return true;
     }

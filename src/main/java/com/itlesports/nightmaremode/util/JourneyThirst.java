@@ -3,6 +3,7 @@ package com.itlesports.nightmaremode.util;
 import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.skill.SkillTreeData;
 import com.itlesports.nightmaremode.util.elements.NMDamageSource;
+import com.itlesports.nightmaremode.world.BalanceProfile;
 import api.util.MiscUtils;
 import net.minecraft.src.EnumMovingObjectType;
 import net.minecraft.src.Material;
@@ -12,6 +13,8 @@ import net.minecraft.src.Potion;
 import net.minecraft.src.PotionEffect;
 
 public final class JourneyThirst {
+    public static final String DRINK_CHANNEL = "nm|drink";
+
     private JourneyThirst() {}
 
     public static int level(EntityPlayer player) {
@@ -42,7 +45,8 @@ public final class JourneyThirst {
         int thirst = level(player);
         if (thirst <= 0) return;
         SkillTreeData data = player.getData(NightmareMode.SKILL_TREE);
-        int total = HydrationClock.accumulate(data.thirstProgress, centipoints, data.hydrationReduction);
+        int total = HydrationClock.accumulate(data.thirstProgress, centipoints, data.hydrationReduction,
+                BalanceProfile.isCombatEasy());
         data.thirstProgress = total % HydrationClock.UNIT;
         if (total >= HydrationClock.UNIT) {
             int remaining = Math.max(0, thirst - total / HydrationClock.UNIT);
@@ -55,20 +59,30 @@ public final class JourneyThirst {
         if (!player.isPotionActive(effect.id)) player.addPotionEffect(new PotionEffect(effect.id, 40, 0));
     }
 
-    public static int drinkFromSource(EntityPlayer player, int ticks) {
-        if (!vulnerable(player) || !player.isSneaking() || player.getCurrentEquippedItem() != null
-                || level(player) >= 100) return 0;
+    public static boolean canDrinkByHand(EntityPlayer player) {
+        if (player.capabilities.disableDamage || player.capabilities.isCreativeMode || !player.isEntityAlive()
+                || !player.isSneaking() || player.getCurrentEquippedItem() != null || level(player) >= 100) return false;
         MovingObjectPosition hit = MiscUtils.getMovingObjectPositionFromPlayerHitWaterAndLava(player.worldObj, player, true);
-        if (hit == null || hit.typeOfHit != EnumMovingObjectType.TILE
-                || player.getDistanceSq(hit.blockX + 0.5, hit.blockY + 0.5, hit.blockZ + 0.5) > 6.25
-                || player.worldObj.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) != Material.water
-                || player.worldObj.getBlockMetadata(hit.blockX, hit.blockY, hit.blockZ) != 0) return 0;
-        if (++ticks < 40) return ticks;
-        if (MiscUtils.doesWaterHaveValidSource(player.worldObj, hit.blockX, hit.blockY, hit.blockZ, 128)) {
-            restore(player, 5);
-            player.worldObj.playSoundAtEntity(player, "random.drink", 0.5F, 1.0F);
+        // measure from the feet on both sides, accounting for the client's eye offset
+        return hit != null && hit.typeOfHit == EnumMovingObjectType.TILE
+                && player.getDistanceSq(hit.blockX + 0.5, hit.blockY + 0.5 + player.yOffset, hit.blockZ + 0.5) <= 6.25
+                && player.worldObj.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) == Material.water;
+    }
+
+    public static boolean drinkByHand(EntityPlayer player) {
+        if (player.worldObj.isRemote || !canDrinkByHand(player)) return false;
+        restore(player, 15);
+        riskDirtyWater(player, true);
+        player.worldObj.playSoundAtEntity(player, "random.drink", 0.5F, 1.0F);
+        return true;
+    }
+
+    public static void riskDirtyWater(EntityPlayer player, boolean byHand) {
+        double chance = HydrationClock.poisonChance(BalanceProfile.isCombatEasy(), byHand,
+                NMUtils.getFirstFiveDaysMultiplier(player.worldObj));
+        if (player.worldObj.rand.nextDouble() < chance) {
+            player.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 0));
         }
-        return 0;
     }
 
     public static void tick(EntityPlayer player) {

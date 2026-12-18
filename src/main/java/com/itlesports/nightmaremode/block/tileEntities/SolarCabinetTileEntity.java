@@ -1,10 +1,11 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
 import com.itlesports.nightmaremode.block.blocks.BlockSolarCabinet;
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import com.itlesports.nightmaremode.item.NMItems;
 import net.minecraft.src.*;
 
-public final class SolarCabinetTileEntity extends TileEntity implements ISidedInventory {
+public final class SolarCabinetTileEntity extends TileEntity implements IndustrialPorts {
     public static final int MAX_BATCH = 4;
     public static final int SECONDS = 60;
     public static final int DIAMOND_SECONDS = 40;
@@ -224,7 +225,7 @@ public final class SolarCabinetTileEntity extends TileEntity implements ISidedIn
     @Override public void openChest() {}
     @Override public void closeChest() {}
     @Override public boolean isItemValidForSlot(int slot, ItemStack stack) { return slot == 0 && findDryOutput(stack) != null; }
-    @Override public int[] getSlotsForFace(int side) { return side == 0 ? OUTPUT : side >= 2 && side <= 5 ? INPUT : NONE; }
-    @Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side >= 2 && side <= 5 && this.isItemValidForSlot(slot, stack); }
+    @Override public int[] getSlotsForFace(int side) { return side == 0 ? OUTPUT : side >= 1 && side <= 5 ? INPUT : NONE; }
+    @Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side >= 1 && side <= 5 && this.isItemValidForSlot(slot, stack); }
     @Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return side == 0 && slot == 1 && stack != null; }
 }

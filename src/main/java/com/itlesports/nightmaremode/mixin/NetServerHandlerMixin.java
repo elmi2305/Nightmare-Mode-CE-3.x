@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.mixin;
 
 import btw.community.nightmaremode.NightmareMode;
+import com.itlesports.nightmaremode.util.JourneyThirst;
 import com.itlesports.nightmaremode.world.SandboxRules;
 import com.itlesports.nightmaremode.skill.SkillHandler;
 import net.minecraft.src.NetServerHandler;
@@ -9,6 +10,7 @@ import net.minecraft.src.Packet107CreativeSetSlot;
 import net.minecraft.src.Packet10Flying;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,6 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NetServerHandlerMixin {
     @org.spongepowered.asm.mixin.Unique private boolean balanceProfileAccepted;
     @org.spongepowered.asm.mixin.Unique private int balanceHandshakeTicks;
+    @Unique private int drinkCooldown;
+
+    @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
+    private void handleHandDrink(net.minecraft.src.Packet250CustomPayload packet, CallbackInfo ci) {
+        if (!JourneyThirst.DRINK_CHANNEL.equals(packet.channel)) return;
+        ci.cancel();
+        if (this.balanceProfileAccepted && packet.length == 0 && this.drinkCooldown == 0
+                && JourneyThirst.drinkByHand(this.playerEntity)) this.drinkCooldown = 20;
+    }
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
     private void verifyClientBalance(net.minecraft.src.Packet250CustomPayload packet, CallbackInfo ci) {
@@ -29,6 +40,7 @@ public abstract class NetServerHandlerMixin {
 
     @Inject(method = "networkTick", at = @At("TAIL"))
     private void enforceBalanceHandshake(CallbackInfo ci) {
+        if (this.drinkCooldown > 0) --this.drinkCooldown;
         if (!this.balanceProfileAccepted && ++this.balanceHandshakeTicks == 200)
             ((NetServerHandler)(Object)this).kickPlayerFromServer("Matching Journey combat difficulty and progression are required. Change settings and restart the game.");
     }

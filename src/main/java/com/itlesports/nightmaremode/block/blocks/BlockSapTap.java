@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.block.blocks;
 
+import com.itlesports.nightmaremode.network.InspectionChat;
 import btw.block.BTWBlocks;
 import com.itlesports.nightmaremode.item.NMItems;
 import net.fabricmc.api.EnvType;
@@ -112,7 +113,7 @@ public class BlockSapTap extends Block {
             boolean specialty = type > BLOOD_WOOD_TYPE;
             if (specialty && (world.isUpdateScheduledForBlock(x, y, z, blockID)
                     || world.isUpdatePendingThisTickForBlock(x, y, z, blockID))) {
-                player.addChatMessage("The tap is still gathering resin.");
+                InspectionChat.send(player, "The tap is still gathering resin.");
                 return true;
             }
             if (!specialty && !player.capabilities.isCreativeMode) {

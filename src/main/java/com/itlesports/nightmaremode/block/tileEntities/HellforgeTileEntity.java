@@ -18,16 +18,24 @@ public class HellforgeTileEntity extends TileEntityFurnace implements TileEntity
     }
 
 
+    protected boolean isSelfHeating() {
+        return false;
+    }
+
     public void updateEntity() {
+        boolean selfHeating = this.isSelfHeating();
         boolean bWasBurning = this.furnaceBurnTime > 0;
         boolean bInventoryChanged = false;
-        if (this.furnaceBurnTime > 0) {
+        if (selfHeating) {
+            this.furnaceBurnTime = this.currentItemBurnTime = FUEL_LIMIT;
+            this.unlitFuelBurnTime = 0;
+        } else if (this.furnaceBurnTime > 0) {
             --this.furnaceBurnTime;
         }
 
         if (!this.worldObj.isRemote) {
-            boolean hasLavaAccess = this.hasHorizontalFlowingLavaNeighbor();
-            if (!bWasBurning && this.unlitFuelBurnTime > 0 && hasLavaAccess) {
+            boolean heated = selfHeating || this.hasHorizontalFlowingLavaNeighbor();
+            if (!bWasBurning && this.unlitFuelBurnTime > 0 && heated) {
                 this.lightOnNextUpdate = true;
             }
             if (bWasBurning || this.lightOnNextUpdate) {
@@ -35,7 +43,7 @@ public class HellforgeTileEntity extends TileEntityFurnace implements TileEntity
                 this.unlitFuelBurnTime = 0;
                 this.lightOnNextUpdate = false;
             }
-            if (this.isBurning() && hasLavaAccess && this.canSmelt()) {
+            if (this.isBurning() && heated && this.canSmelt()) {
                 ++this.furnaceCookTime;
                 if (this.furnaceCookTime >= this.getCookTimeForCurrentItem()) {
                     this.furnaceCookTime = 0;
@@ -136,7 +144,7 @@ public class HellforgeTileEntity extends TileEntityFurnace implements TileEntity
     }
 
     public boolean hasValidFuel() {
-        return this.unlitFuelBurnTime > 0;
+        return this.isSelfHeating() || this.unlitFuelBurnTime > 0;
     }
 
     private void updateCookStack() {
@@ -206,6 +214,7 @@ public class HellforgeTileEntity extends TileEntityFurnace implements TileEntity
     }
 
     public int attemptToAddFuel(ItemStack stack) {
+        if (this.isSelfHeating()) return 0;
         int iTotalBurnTime = this.unlitFuelBurnTime + this.furnaceBurnTime;
         int iDeltaBurnTime = FUEL_LIMIT - iTotalBurnTime;
         int iNumItemsBurned = 0;

@@ -15,6 +15,7 @@ import com.itlesports.nightmaremode.mixin.interfaces.EntityRendererAccessor;
 import com.itlesports.nightmaremode.mixin.interfaces.MapGenStructureIOAccess;
 import com.itlesports.nightmaremode.network.SteelLockerNet;
 import com.itlesports.nightmaremode.network.PollutionVisualNet;
+import com.itlesports.nightmaremode.network.PortalOpeningNet;
 import com.itlesports.nightmaremode.network.StorageColorNet;
 import com.itlesports.nightmaremode.skill.NMSkillNodes;
 import com.itlesports.nightmaremode.skill.SkillNet;
@@ -59,7 +60,7 @@ public class NightmareMode extends BTWAddon {
     public static volatile double MSPT = 0.0;
     public static boolean showBetaOverlay = true;
     public static String betaEnvironmentLine = "Testing Environment";
-    public static String betaBuildLine = "Beta Build 4031";
+    public static String betaBuildLine = "Beta Build 5000";
     public static String betaBuildLineDifficulty = BalanceProfile.journeyName(BalanceProfile.active());
     public static String betaDateLine = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, uuuu"));
     public static boolean allSkillsUnlocked = false;
@@ -393,6 +394,13 @@ public class NightmareMode extends BTWAddon {
 
     @Environment(EnvType.CLIENT)
     private void initClientPacketInfo() {
+        AddonHandler.registerPacketHandler(SkillNet.CELEBRATE_CHANNEL, (packet, player) -> {
+            if (player.worldObj.isRemote) SkillNet.celebrate(packet.data);
+        });
+        AddonHandler.registerPacketHandler(PortalOpeningNet.CHANNEL, (packet, player) -> {
+            if (player.worldObj.isRemote) PortalOpeningNet.receive(player.worldObj, packet.data);
+        });
+
         // world state packet handler
         AddonHandler.registerPacketHandler("nm|stat", (packet, player) -> {
             DataInputStream dataStream = new DataInputStream(new ByteArrayInputStream(packet.data));
@@ -1046,6 +1054,7 @@ public class NightmareMode extends BTWAddon {
         SANITY.register();
         OUTER_COLD_EXPOSURE.register();
         THIRST.register();
+        TEMPERATURE.register();
         FATIGUE.register();
         DEFEATED_BM.register();
         DEFEATED_BLOODWITHER.register();

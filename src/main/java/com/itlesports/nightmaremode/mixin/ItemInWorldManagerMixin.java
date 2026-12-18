@@ -105,7 +105,8 @@ public class ItemInWorldManagerMixin {
             cir.setReturnValue(false);
             return;
         }
-        if (block instanceof com.itlesports.nightmaremode.block.blocks.CisternBlock && player.isSneaking()) {
+        if (block instanceof com.itlesports.nightmaremode.block.blocks.CisternBlock && player.isSneaking()
+                && (stack == null || stack.itemID != NMBlocks.cisternInterface.blockID)) {
             cir.setReturnValue(block.onBlockActivated(world, x, y, z, player, side, clickX, clickY, clickZ));
         }
     }

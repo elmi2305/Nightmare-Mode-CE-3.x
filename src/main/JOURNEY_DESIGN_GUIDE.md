@@ -234,6 +234,16 @@ Use the case studies to challenge a proposal before presenting it. A large syste
 - Would a player actually give up an inventory slot to carry this consumable, or does it belong on a Skill Node or existing tool/canteen?
 - Can bulk handling of this system piggyback on an existing station (Cauldron, Cistern, Oven)?
 
+### Temperature and drinking during exploration
+
+**Player problem.** An unarmored swimmer reached dangerous cold in eight seconds, a dry night could be lethal even indoors, and looking at a river while crouching automatically gave safe water. The thermometer also needed to communicate the first change in either direction.
+
+**Accepted direction.** Keep the five-day grace period and lethal extremes. Ease ordinary exposure, increase danger with world progression and give easy combat a modest break. Drinking directly from still or flowing water takes a deliberate empty-hand crouch and right-click, with a little more poison risk than dirty water in a vessel. Fire nearby should help a cold player recover. Catching fire or falling into lava should cause a sharp rise.
+
+**Implementation and tradeoff.** World stage changes how fast exposure builds. It leaves recovery and the safe limits of dry mild nights alone. The first thermometer change comes at two points from neutral, while the last two bands signal penalties and damage. Hand drinking and dirty vessels restore the same amount so the poison difference stays small per refill. Clean water remains the reliable travel supply. See [the survival reference](JOURNEY_PROGRESSION_REFERENCE.md#thirst-and-water-vessels) for tuning.
+
+**Playtest.** Compare the same river crossing before and after the first Nether trip. Can a player see the change, reach shore and warm up before damage? Check that a dry mild night stays survivable, a prolonged freezing swim remains dangerous, and standing at the bank never rolls poison without a click.
+
 ## New Materials, Sidegrade Armor, and Multi-Axis Machine Tiers
 
 **The default material bundle.** When adding a solid, metal-like material (anything tough enough to plausibly be gear in a game, plus strong candidates like Graphite), assume by default it should receive a **tool set, armor set, decorative compression block** (9 ingots in a crafting grid or 16 in a Soulforge), and **associated skill nodes**. [Alloy equipment registry](java/com/itlesports/nightmaremode/item/JourneyAlloys.java)
@@ -330,6 +340,6 @@ The difference is the job the friction is doing at that point in progression. A 
 
 - **End mobs & End gameplay loop:** Validate concrete new mob concepts for The End (currently underpopulated) and what makes traversing/farming the Outer End exciting.
 - **Skill Tree Architecture & Trading:** Where is the line between a skill node that hard-gates a machine/recipe vs. an optional stat/QoL reward, and how should villagers/Nether Posts/Nightmare Merchant fit into the economy?
-- **Planned Temperature System:** When temperature is added alongside thirst and volcanic/freezing biomes, what should the core hook, gear counterplay (sidegrade armors/consumables), and anti-annoyance rules look like?
+- **Temperature playtesting.** How often do prepared players need to interrupt an ordinary trip to warm up, and do extreme biomes still justify a dedicated armor set?
 
 Record each new case with its observed behavior, the initial prediction, the designer's correction, at least one rejected alternative, and a test another agent can apply. Use a feature outside the recorded examples to test the guide. Have the agent make a first-pass pitch before showing it the designer's verdict, then add any missed principle with a concrete example.

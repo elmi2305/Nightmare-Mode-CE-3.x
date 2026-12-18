@@ -3,6 +3,7 @@ package com.itlesports.nightmaremode.mixin.blocks;
 import btw.community.nightmaremode.NightmareMode;
 import btw.world.BTWWorldData;
 import com.itlesports.nightmaremode.entity.variants.EntityShadowZombie;
+import com.itlesports.nightmaremode.network.PortalOpeningNet;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NMUtils;
 import com.itlesports.nightmaremode.util.interfaces.EntityPlayerExt;
@@ -42,6 +43,9 @@ public class BlockPortalMixin{
 
     @Inject(method = "tryToCreatePortal", at = @At("TAIL"))
     private void applyPlayerEffects(World world, int x, int y, int z, CallbackInfoReturnable<Boolean> cir){
+        if (world instanceof WorldServer server && (Object) this == Block.portal && cir.getReturnValueZ()) {
+            PortalOpeningNet.send(server, x, y, z);
+        }
         this.runPortalEffects(world,x,y,z);
     }
 

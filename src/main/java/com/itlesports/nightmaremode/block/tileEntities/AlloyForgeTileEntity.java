@@ -10,6 +10,17 @@ public final class AlloyForgeTileEntity extends TungstenForgeTileEntity {
     }
 
     @Override
+    protected boolean isSelfHeating() {
+        return this.tier() == AlloyForgeBlock.Tier.ENDER;
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        if (this.isSelfHeating()) return slot == 0 && this.canInsertItem(slot, stack, 1);
+        return super.isItemValidForSlot(slot, stack);
+    }
+
+    @Override
     public String getInvName() {
         return "container." + this.tier().key;
     }

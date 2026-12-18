@@ -8,8 +8,10 @@ import com.itlesports.nightmaremode.integration.emi.NightmareEmiRegistry;
 import com.itlesports.nightmaremode.util.NMFields;
 import emi.dev.emi.emi.EmiPort;
 import emi.dev.emi.emi.api.EmiRegistry;
+import emi.dev.emi.emi.api.recipe.BTWEmiRecipeCategories;
 import emi.dev.emi.emi.api.recipe.EmiRecipe;
 import emi.dev.emi.emi.api.recipe.EmiWorldInteractionRecipe;
+import emi.dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import emi.dev.emi.emi.api.stack.EmiIngredient;
 import emi.dev.emi.emi.api.stack.EmiStack;
 import emi.dev.emi.emi.api.plugin.BTWPlugin;
@@ -42,6 +44,21 @@ public abstract class BTWPluginMixin {
                 && recipe.getId() != null && recipe.getId().getResourcePath().endsWith("/souls"));
         registry.removeRecipes(recipe -> new ResourceLocation("btw", "web_untangling").equals(recipe.getId()));
         NightmareEmiRegistry.register(registry);
+        for (Block cauldron : List.of(NMBlocks.coresteelCauldron, NMBlocks.soulforgedCauldron, NMBlocks.phaseSteelCauldron)) {
+            registry.addWorkstation(BTWEmiRecipeCategories.CAULDRON, EmiStack.of(cauldron));
+            registry.addWorkstation(BTWEmiRecipeCategories.STOKED_CAULDRON, EmiStack.of(cauldron));
+        }
+        for (Block crucible : List.of(NMBlocks.soulforgedCrucible, NMBlocks.enderCrucible)) {
+            registry.addWorkstation(BTWEmiRecipeCategories.CRUCIBLE, EmiStack.of(crucible));
+            registry.addWorkstation(BTWEmiRecipeCategories.STOKED_CRUCIBLE, EmiStack.of(crucible));
+        }
+        for (Block millstone : List.of(NMBlocks.obsidianMillstone, NMBlocks.platinumMillstone,
+                NMBlocks.refinedPrismaticMillstone, NMBlocks.enderMillstone)) {
+            registry.addWorkstation(BTWEmiRecipeCategories.MILLSTONE, EmiStack.of(millstone));
+        }
+        for (Block forge : List.of(NMBlocks.tungstenForge, NMBlocks.deadzoneForge, NMBlocks.enderForge)) {
+            registry.addWorkstation(VanillaEmiRecipeCategories.SMELTING, EmiStack.of(forge));
+        }
         BTWPlugin.addRecipeSafe(registry, () -> new EmiProgressiveRecipe(
                 new ResourceLocation(NMFields.modID, "web_untangling"),
                 new ItemStack(BTWItems.webUntangling), new ItemStack(NMItems.spiderSilk)));
@@ -345,6 +362,8 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMBlocks.ironLadder, 0, "nm.upgradedLadder.info");
         this.info(registry, NMBlocks.hellforge, 0, "nm.hellforge.info");
         this.info(registry, NMBlocks.tungstenForge, 0, "tile.ifhyTungstenForge.info");
+        this.info(registry, NMBlocks.deadzoneForge, 0, "nm.deadzoneForge.info");
+        this.info(registry, NMBlocks.enderForge, 0, "nm.enderForge.info");
         this.info(registry, NMItems.netherResonanceGem, 0, "nm.netherResonanceGem.info");
         this.info(registry, NMItems.emeraldApple, 0, "nm.emeraldApple.info");
         this.info(registry, NMBlocks.chunkLoader, 0, "nm.chunkLoader.info");
@@ -365,6 +384,11 @@ public abstract class BTWPluginMixin {
         this.info(registry, NMBlocks.bloodCistern, 0, "nm.bloodCistern.info");
         this.info(registry, NMBlocks.steelCistern, 0, "nm.steelCistern.info");
         this.info(registry, NMBlocks.phaseSteelCistern, 0, "nm.phaseSteelCistern.info");
+        this.info(registry, NMBlocks.coresteelCauldron, 0, "nm.coresteelCauldron.info");
+        this.info(registry, NMBlocks.soulforgedCauldron, 0, "nm.soulforgedCauldron.info");
+        this.info(registry, NMBlocks.phaseSteelCauldron, 0, "nm.phaseSteelCauldron.info");
+        this.info(registry, NMBlocks.soulforgedCrucible, 0, "nm.soulforgedCrucible.info");
+        this.info(registry, NMBlocks.enderCrucible, 0, "nm.enderCrucible.info");
         this.info(registry, NMBlocks.brewingInterface, 0, "nm.brewingInterface.info");
         this.info(registry, NMBlocks.alchemicalColumn, 0, "nm.alchemicalColumn.info");
         this.info(registry, NMBlocks.bloodCondenser, 0, "nm.bloodCondenser.info");

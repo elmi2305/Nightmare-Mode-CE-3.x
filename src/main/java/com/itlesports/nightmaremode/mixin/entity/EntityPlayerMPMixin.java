@@ -122,6 +122,13 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
         SkillTreeData progress = SkillHandler.getPlayerData(this);
         progress.netherPostCompletedTiers |= com.itlesports.nightmaremode.util.NetherPostProgress.completedTiers(oldPlayer);
         this.setData(NightmareMode.SKILL_TREE, progress);
+        if (!playerLeavingTheEnd) {
+            this.setData(NightmareMode.THIRST, 100);
+            this.setData(NightmareMode.TEMPERATURE, 0);
+            this.setData(NightmareMode.OUTER_COLD_EXPOSURE, 0);
+            progress.thirstProgress = 0;
+            progress.dehydrationTicks = 0;
+        }
         if (!playerLeavingTheEnd && (NMUtils.getWorldProgress() == PREHARDMODE
                 || com.itlesports.nightmaremode.world.BalanceProfile.isCombatEasy())) {
             this.inventory.copyInventory(oldPlayer.inventory);

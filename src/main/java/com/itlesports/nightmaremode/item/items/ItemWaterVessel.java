@@ -4,8 +4,6 @@ import api.util.MiscUtils;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.items.template.NMItem;
 import com.itlesports.nightmaremode.util.JourneyThirst;
-import com.itlesports.nightmaremode.util.NMUtils;
-import com.itlesports.nightmaremode.world.BalanceProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
@@ -153,10 +151,7 @@ public final class ItemWaterVessel extends NMItem {
         if (remaining == 0) return stack;
         if (!world.isRemote) {
             JourneyThirst.restore(player, this.hydration);
-            if (this.dirty && world.rand.nextDouble() < (BalanceProfile.isCombatEasy() ? 0.08D : 0.20D)
-                    * Math.max(0.0D, NMUtils.getFirstFiveDaysMultiplier(world))) {
-                player.addPotionEffect(new PotionEffect(Potion.poison.id, 200, 0));
-            }
+            if (this.dirty) JourneyThirst.riskDirtyWater(player, false);
             if (isInfused(stack)) {
                 com.itlesports.nightmaremode.expansion.ExpeditionInfusions.sip(stack, player);
                 NBTTagList effects = stack.getTagCompound().getTagList(INFUSION);

@@ -1,7 +1,6 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
-import net.minecraft.src.IInventory;
-import net.minecraft.src.ISidedInventory;
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.TileEntity;
 
@@ -11,9 +10,10 @@ import net.minecraft.src.TileEntity;
  * The interface deliberately owns no inventory, so breaking it can never
  * duplicate or destroy the cistern's contents.
  */
-public class CisternInterfaceTileEntity extends TileEntity implements ISidedInventory {
+public class CisternInterfaceTileEntity extends TileEntity implements IndustrialPorts {
     public static final int OUTPUT_SLOTS = 4;
     private static final int[] ALL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+    private static final int[] OUTPUTS = {0, 1, 2, 3};
 
     public CisternTileEntity getCistern() {
         int metadata = this.worldObj == null ? 0 : this.worldObj.getBlockMetadata(this.xCoord, this.yCoord, this.zCoord);
@@ -75,7 +75,7 @@ public class CisternInterfaceTileEntity extends TileEntity implements ISidedInve
                 && cistern.isItemValidForSlot(this.mapSlot(slot), stack);
     }
 
-    @Override public int[] getSlotsForFace(int side) { return ALL_SLOTS; }
+    @Override public int[] getSlotsForFace(int side) { return side == 0 ? OUTPUTS : ALL_SLOTS; }
     @Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return this.isItemValidForSlot(slot, stack); }
     @Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return slot >= 0 && slot < OUTPUT_SLOTS; }
 }

@@ -4,13 +4,10 @@ import com.itlesports.nightmaremode.block.tileEntities.AlloyForgeTileEntity;
 import net.minecraft.src.TileEntity;
 import net.minecraft.src.World;
 
-import java.util.Random;
-
-// late-game oven/forge upgrades: deadzone forge (2x speed, 1.5x fuel efficiency) and ender/phase-steel forge (3x speed, 2x fuel efficiency).
-public final class AlloyForgeBlock extends BlockHellforge {
+public final class AlloyForgeBlock extends BlockTungstenForge {
     public enum Tier {
         DEADZONE("ifhyDeadzoneForge", 2.0F, 1.5F),
-        ENDER("ifhyEnderForge", 3.0F, 2.0F);
+        ENDER("ifhyEnderForge", 3.0F, 0.0F);
 
         public final String key;
         public final float speedMultiplier;
@@ -26,7 +23,7 @@ public final class AlloyForgeBlock extends BlockHellforge {
     public final Tier tier;
 
     public AlloyForgeBlock(int id, Tier tier) {
-        super(id, true);
+        super(id);
         this.tier = tier;
         this.setUnlocalizedName(tier.key);
         this.setTextureName("nightmare:" + tier.key);
@@ -38,7 +35,4 @@ public final class AlloyForgeBlock extends BlockHellforge {
     public TileEntity createNewTileEntity(World world) {
         return new AlloyForgeTileEntity();
     }
-
-    @Override public int idDropped(int metadata, Random random, int fortune) { return this.blockID; }
-    @Override public int quantityDropped(Random random) { return 1; }
 }

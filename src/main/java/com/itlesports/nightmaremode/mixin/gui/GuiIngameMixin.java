@@ -62,6 +62,32 @@ public abstract class GuiIngameMixin extends Gui {
     @Unique private static final ResourceLocation thirstIcons = new ResourceLocation("nightmare:textures/gui/thirst.png");
     @Unique private int amountRendered = 0;
 
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void preloadSurvivalIcons(Minecraft minecraft, CallbackInfo ci) {
+        TextureManager textures = minecraft.getTextureManager();
+        textures.bindTexture(thirstIcons);
+        textures.bindTexture(temperatureIcons);
+        textures.bindTexture(Gui.icons);
+    }
+
+    @Unique
+    private void drawSurvivalMeters(int right, int y) {
+        int thirst = com.itlesports.nightmaremode.util.JourneyThirst.level(this.mc.thePlayer);
+        TextureManager textures = this.mc.getTextureManager();
+        textures.bindTexture(thirstIcons);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        for (int droplet = 0; droplet < 10; ++droplet) {
+            int remaining = thirst - droplet * 10;
+            int icon = remaining >= 10 ? 18 : remaining > 0 ? 9 : 0;
+            this.drawTexturedModalRect(right - 9 - droplet * 8, y, icon, 0, 9, 9);
+        }
+        int frame = com.itlesports.nightmaremode.util.JourneyTemperature.icon(this.mc.thePlayer);
+        int shake = frame <= 1 && (this.mc.thePlayer.ticksExisted / 3 & 1) == 0 ? 1 : 0;
+        textures.bindTexture(temperatureIcons);
+        this.drawTexturedModalRect(right + 3 + shake, y - 4, frame * 16, 0, 9, 15);
+        textures.bindTexture(Gui.icons);
+    }
+
     @Inject(method = {"renderGameOverlay", "renderGameOverlayWithGuiDisabled"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/src/GuiIngame;renderModSpecificPlayerSightEffects()V"))
     private void renderOuterColdOverlay(float partialTicks, boolean hasScreen, int mouseX, int mouseY, CallbackInfo ci) {
@@ -105,24 +131,6 @@ public abstract class GuiIngameMixin extends Gui {
     @Inject(method = "renderGameOverlay", at = @At("RETURN"))
     private void renderCarcassHarvestProgress(float partialTicks, boolean hasScreen, int mouseX, int mouseY, CallbackInfo ci) {
         CarcassHarvestClient.renderProgress(this.mc);
-        if (this.mc.thePlayer != null && !this.mc.thePlayer.capabilities.disableDamage) {
-            ScaledResolution resolution = new ScaledResolution(this.mc.gameSettings, this.mc.displayWidth, this.mc.displayHeight);
-            int thirst = com.itlesports.nightmaremode.util.JourneyThirst.level(this.mc.thePlayer);
-            int right = resolution.getScaledWidth() / 2 + 91;
-            int y = resolution.getScaledHeight() - 51;
-            this.mc.getTextureManager().bindTexture(thirstIcons);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            for (int droplet = 0; droplet < 10; ++droplet) {
-                int remaining = thirst - droplet * 10;
-                int icon = remaining >= 10 ? 18 : remaining > 0 ? 9 : 0;
-                this.drawTexturedModalRect(right - 9 - droplet * 8, y, icon, 0, 9, 9);
-            }
-            int frame = com.itlesports.nightmaremode.util.JourneyTemperature.icon(this.mc.thePlayer);
-            int shake = frame <= 1 && (this.mc.thePlayer.ticksExisted / 3 & 1) == 0 ? 1 : 0;
-            this.mc.getTextureManager().bindTexture(temperatureIcons);
-            this.drawTexturedModalRect(right + 3 + shake, y - 4, frame * 16, 0, 9, 15);
-            this.mc.getTextureManager().bindTexture(Gui.icons);
-        }
         com.itlesports.nightmaremode.client.ScaryRenderer.overlay();
     }
 
@@ -464,9 +472,10 @@ public abstract class GuiIngameMixin extends Gui {
             amountRendered++;
         }
 
-//        int airBarY = screenY - (healthRows - 1) * healthRowHeight - amountRendered * 10;
-
-        int airBarY = screenY - amountRendered * 10;
+        // reserve a row beside the other survival stats from the first hud frame
+        this.drawSurvivalMeters(screenX, screenY - amountRendered * 10 - 2);
+        amountRendered++;
+        int airBarY = screenY - amountRendered * 10 - 2;
 
         if (this.mc.thePlayer.isInsideOfMaterial(Material.water) || this.mc.thePlayer.getAir() < 300
                 || com.itlesports.nightmaremode.util.NMOxygenRules.isDeepCave(this.mc.thePlayer)

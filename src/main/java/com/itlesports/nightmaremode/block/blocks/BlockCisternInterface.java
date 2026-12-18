@@ -1,6 +1,6 @@
 package com.itlesports.nightmaremode.block.blocks;
 
-import com.itlesports.nightmaremode.block.NMBlocks;
+import com.itlesports.nightmaremode.network.InspectionChat;
 import com.itlesports.nightmaremode.block.tileEntities.CisternInterfaceTileEntity;
 import com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity;
 import net.minecraft.src.*;
@@ -20,13 +20,8 @@ public class BlockCisternInterface extends BlockContainer {
         this.setTextureName("nightmare:ifhyCisternInterface");
     }
 
-    protected int machineBlockId() { return NMBlocks.cistern.blockID; }
-
-    private boolean matchesMachine(int id) {
-        if (id == this.machineBlockId()) return true;
-        if (this.machineBlockId() == NMBlocks.cistern.blockID && Block.blocksList[id] instanceof AlloyCisternBlock) return true;
-        return this.machineBlockId() == Block.brewingStand.blockID
-                && NMBlocks.alchemicalColumn != null && id == NMBlocks.alchemicalColumn.blockID;
+    protected boolean matchesMachine(int id) {
+        return Block.blocksList[id] instanceof CisternBlock;
     }
 
     @Override public TileEntity createNewTileEntity(World world) { return new CisternInterfaceTileEntity(); }
@@ -74,9 +69,9 @@ public class BlockCisternInterface extends BlockContainer {
         TileEntity tile = world.getBlockTileEntity(x, y, z);
         if (!world.isRemote && tile instanceof CisternInterfaceTileEntity) {
             CisternTileEntity cistern = ((CisternInterfaceTileEntity)tile).getCistern();
-            player.sendChatToPlayer(new ChatMessageComponent().addText(cistern == null
+            InspectionChat.send(player, cistern == null
                     ? "Cistern interface is detached."
-                    : "Cistern interface: " + CisternTileEntity.getFluidDisplayName(cistern.getFluid())));
+                    : "Cistern interface: " + CisternTileEntity.getFluidDisplayName(cistern.getFluid()));
         }
         return true;
     }

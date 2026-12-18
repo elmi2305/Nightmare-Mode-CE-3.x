@@ -1,10 +1,13 @@
 package com.itlesports.nightmaremode.mixin;
 
 import btw.community.nightmaremode.NightmareMode;
+import com.itlesports.nightmaremode.client.NetherPortalRenderer;
 import net.minecraft.src.*;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
@@ -13,6 +16,11 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 public abstract class WorldClientMixin extends World {
 
     @Unique private int earlyDayTick;
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void tickPortalOpenings(CallbackInfo ci) {
+        NetherPortalRenderer.tick(this);
+    }
 
     @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/src/WorldClient;setWorldTime(J)V"))
     private long extendFirstTwoDays(long worldTime) {

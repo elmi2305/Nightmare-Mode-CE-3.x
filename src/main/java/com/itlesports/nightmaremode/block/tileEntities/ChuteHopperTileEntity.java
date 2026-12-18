@@ -3,8 +3,7 @@ package com.itlesports.nightmaremode.block.tileEntities;
 import btw.block.tileentity.HopperTileEntity;
 import com.itlesports.nightmaremode.item.items.WorkshopFilter;
 import com.itlesports.nightmaremode.util.interfaces.IChuteTransferFilter;
-import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
-import com.itlesports.nightmaremode.crafting.manager.BrewingStandRecipeManager;
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import net.minecraft.src.AxisAlignedBB;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityMinecart;
@@ -47,7 +46,7 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
 
     private IInventory findInventoryAt(int y) {
         TileEntity tileEntity = this.worldObj.getBlockTileEntity(this.xCoord, y, this.zCoord);
-        if (tileEntity instanceof BrewingInterfaceTileEntity brewingInterface) return brewingInterface.getStand();
+        if (tileEntity instanceof BrewingInterfaceTileEntity port) return port.getHopperInventory();
         if (tileEntity instanceof IInventory inventory) {
             return inventory;
         }
@@ -95,12 +94,10 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
     }
 
     private boolean canExtractFrom(IInventory source, int sourceSlot, ItemStack stack) {
-        if (source instanceof com.itlesports.nightmaremode.expansion.IndustrialPorts ports) {
+        if (source instanceof IndustrialPorts ports) {
             return ports.canExtractItem(sourceSlot, stack, 0);
         }
-        if (source instanceof CompoundBrewingAccess stand) {
-            return stand.nm$isFinishedOutput(sourceSlot);
-        }
+        if (source instanceof AlloyForgeTileEntity forge) return forge.canExtractItem(sourceSlot, stack, 0);
         if (source instanceof TileEntityHammerAnvil anvil && !anvil.canExtractItem(sourceSlot, stack, 0)) return false;
         return !(source instanceof TerrainExtractorTileEntity)
                 || sourceSlot == 2
@@ -109,8 +106,8 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
 
     private boolean insertSingleItem(IInventory target, ItemStack transferStack, int targetLimit) {
         if (target instanceof HopperTileEntity hopper && !WorkshopFilter.accepts(hopper, transferStack)) return false;
-        if (target instanceof com.itlesports.nightmaremode.expansion.IndustrialPorts ports) {
-            return com.itlesports.nightmaremode.expansion.IndustrialPorts.insert(ports, 1, transferStack, 1) == 1;
+        if (target instanceof IndustrialPorts ports) {
+            return IndustrialPorts.insert(ports, 1, transferStack, 1) == 1;
         }
         for (int targetSlot = 0; targetSlot < targetLimit; ++targetSlot) {
             ItemStack targetStack = target.getStackInSlot(targetSlot);
@@ -135,12 +132,6 @@ public class ChuteHopperTileEntity extends HopperTileEntity {
     }
 
     private boolean canInsertInto(IInventory target, int slot, ItemStack stack) {
-        if (target instanceof CompoundBrewingAccess stand) {
-            if (!target.isItemValidForSlot(slot, stack)) return false;
-            if (slot == 4) return true;
-            if (slot < 3 && target.getStackInSlot(slot) != null) return false;
-            return BrewingStandRecipeManager.instance.canRouteToSlot(target, stand.nm$getCompound(), slot, stack);
-        }
         return target.isItemValidForSlot(slot, stack)
                 && (!(target instanceof TileEntityHammerAnvil anvil) || anvil.canInsertItem(slot, stack, 1));
     }

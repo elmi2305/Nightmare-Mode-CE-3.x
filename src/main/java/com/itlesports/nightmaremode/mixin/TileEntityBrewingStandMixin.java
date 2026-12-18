@@ -5,6 +5,7 @@ import com.itlesports.nightmaremode.crafting.manager.BrewingStandRecipeManager;
 import com.itlesports.nightmaremode.crafting.recipe.types.BrewingStandRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe;
 import com.itlesports.nightmaremode.crafting.recipe.types.CompoundBrewingRecipe;
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
 import net.minecraft.src.NBTTagCompound;
@@ -26,7 +27,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(TileEntityBrewingStand.class)
-public class TileEntityBrewingStandMixin implements CompoundBrewingAccess {
+public abstract class TileEntityBrewingStandMixin implements CompoundBrewingAccess, IndustrialPorts {
+    @Unique private static final int[] bottleSlots = {0, 1, 2};
+    @Unique private static final int[] hopperInputs = {0, 1, 2, 3, 4, 5, 6};
     @Shadow private ItemStack[] brewingItemStacks;
     @Shadow private int brewTime;
 
@@ -172,7 +175,10 @@ public class TileEntityBrewingStandMixin implements CompoundBrewingAccess {
     @Override public int nm$getCompoundProgress() { return this.compoundProgress * 400 / this.compoundDuration; }
     @Override public boolean nm$isFinishedOutput(int slot) {
         return slot >= 0 && slot < 3 && (this.finishedSlots & (1 << slot)) != 0
-                && this.brewingItemStacks[slot] != null && (this.activeCompoundRecipe == null
+                && this.brewingItemStacks[slot] != null
+                && (this.brewTime <= 0 || BrewingStandRecipeManager.instance.getMatchingRecipe(
+                        this.brewingItemStacks[3], this.brewingItemStacks[slot]) == null)
+                && (this.activeCompoundRecipe == null
                 || !this.activeCompoundRecipe.matchesBottleInput(this.brewingItemStacks[slot]));
     }
 
@@ -238,9 +244,24 @@ public class TileEntityBrewingStandMixin implements CompoundBrewingAccess {
         if (side == 1) cir.setReturnValue(new int[]{3, 4, 5, 6});
     }
 
+    @Override public int[] getSlotsForFace(int side) {
+        return side == 0 ? bottleSlots : hopperInputs;
+    }
+
+    @Override public int limitForSlot(int slot) {
+        return slot < 3 ? 1 : this.getInventoryStackLimit();
+    }
+
+    @Inject(method = "canExtractItem", at = @At("HEAD"), cancellable = true)
+    private void extractFinishedBrews(int slot, ItemStack stack, int side, CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(this.nm$isFinishedOutput(slot));
+    }
+
     @Inject(method = "canInsertItem", at = @At("HEAD"), cancellable = true)
-    private void limitBottleInputsToOne(int slot, ItemStack stack, int side, CallbackInfoReturnable<Boolean> cir) {
-        if (slot >= 0 && slot < 3 && this.brewingItemStacks[slot] != null) cir.setReturnValue(false);
+    private void routeBrewingInputs(int slot, ItemStack stack, int side, CallbackInfoReturnable<Boolean> cir) {
+        cir.setReturnValue(slot >= 0 && slot < this.brewingItemStacks.length && this.isItemValidForSlot(slot, stack)
+                && (slot >= 3 || this.brewingItemStacks[slot] == null)
+                && (slot == 4 || BrewingStandRecipeManager.instance.canRouteToSlot(this, this.chemical, slot, stack)));
     }
 
     @ModifyConstant(method = "updateEntity", constant = @Constant(intValue = 400))

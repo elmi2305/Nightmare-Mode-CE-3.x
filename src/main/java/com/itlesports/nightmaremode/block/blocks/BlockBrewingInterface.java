@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.block.blocks;
 
+import com.itlesports.nightmaremode.block.NMBlocks;
 import com.itlesports.nightmaremode.block.tileEntities.BrewingInterfaceTileEntity;
 import com.itlesports.nightmaremode.util.NMFields;
 import net.fabricmc.api.EnvType;
@@ -48,7 +49,9 @@ public class BlockBrewingInterface extends BlockCisternInterface {
         return true;
     }
 
-    @Override protected int machineBlockId() { return Block.brewingStand.blockID; }
+    @Override protected boolean matchesMachine(int id) {
+        return id == Block.brewingStand.blockID || NMBlocks.alchemicalColumn != null && id == NMBlocks.alchemicalColumn.blockID;
+    }
 
     @Override public TileEntity createNewTileEntity(World world) { return new BrewingInterfaceTileEntity(); }
 

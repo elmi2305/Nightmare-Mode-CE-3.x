@@ -7,11 +7,13 @@ import btw.item.BTWItems;
 import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.util.elements.NMDamageSource;
+import com.itlesports.nightmaremode.world.BalanceProfile;
 import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import com.itlesports.nightmaremode.worldgen.OverworldTierHelper;
 import net.minecraft.src.*;
 
 import static com.itlesports.nightmaremode.util.ThermalBalance.Climate;
+import static com.itlesports.nightmaremode.util.ThermalBalance.Heat;
 
 public final class JourneyTemperature {
     private JourneyTemperature() {}
@@ -73,20 +75,26 @@ public final class JourneyTemperature {
         return false;
     }
 
-    private static boolean nearHearth(World world, int x, int y, int z) {
+    public static boolean isHeatSource(int id) {
+        return id == Block.fire.blockID || id == BTWBlocks.stokedFire.blockID
+                || id == Block.lavaStill.blockID || id == Block.lavaMoving.blockID
+                || id == BTWBlocks.smallCampfire.blockID || id == BTWBlocks.mediumCampfire.blockID
+                || id == BTWBlocks.largeCampfire.blockID;
+    }
+
+    private static Heat heatSource(EntityPlayer player, int x, int y, int z) {
+        if (player.handleLavaMovement()) return Heat.LAVA;
+        if (player.isBurning() && !player.isInWater()) return Heat.BURNING;
+        World world = player.worldObj;
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 if (dx * dx + dz * dz > 10 || !world.blockExists(x + dx, y, z + dz)) continue;
                 for (int yy = Math.max(0, y - 2); yy <= Math.min(255, y + 2); yy++) {
-                    int id = world.getBlockId(x + dx, yy, z + dz);
-                    if (id == Block.fire.blockID || id == Block.lavaStill.blockID || id == Block.lavaMoving.blockID)
-                        return true;
-                    if (id == BTWBlocks.smallCampfire.blockID || id == BTWBlocks.mediumCampfire.blockID
-                            || id == BTWBlocks.largeCampfire.blockID) return true;
+                    if (isHeatSource(world.getBlockId(x + dx, yy, z + dz))) return Heat.NEARBY;
                 }
             }
         }
-        return false;
+        return Heat.NONE;
     }
 
     public static void tick(EntityPlayer player) {
@@ -107,14 +115,14 @@ public final class JourneyTemperature {
                 : ArmorSetHelper.isProtectedFromDesertHeat(player);
         boolean cold = JourneyAlloys.CRYOLITE.wornBy(player) || JourneyAlloys.TEMPERSTEEL.wornBy(player);
         heat |= com.itlesports.nightmaremode.expansion.ExpeditionInfusions.cooling(player);
+        int exposure = ThermalBalance.exposurePercent(NMUtils.getWorldProgress(), BalanceProfile.isCombatEasy(),
+                player.getData(NightmareMode.SKILL_TREE).thermalReduction);
         int current = ThermalBalance.next(previous, world.getWorldTime(), climate, world.isDaytime(),
                 roof, roof && y < 55, !roof && world.canLightningStrikeAtPos(x, y, z),
                 player.isInWater(), world.getSavedLightValue(EnumSkyBlock.Block, x, y, z),
-                nearHearth(world, x, y, z), warmth(player), heat, cold);
-        current = ThermalBalance.resist(previous, current,
-                player.getData(NightmareMode.SKILL_TREE).thermalReduction, player.ticksExisted / 20);
+                heatSource(player, x, y, z), warmth(player), heat, cold, exposure, player.ticksExisted / 20);
         if (current != previous) player.setData(NightmareMode.TEMPERATURE, current);
-        if (world.getWorldTime() < 120000L || Math.abs(current) < ThermalBalance.WARNING) return;
+        if (world.getWorldTime() < ThermalBalance.GRACE_END || Math.abs(current) < ThermalBalance.WARNING) return;
         boolean hot = current > 0;
         player.addPotionEffect(new PotionEffect(hot ? Potion.digSlowdown.id : Potion.moveSlowdown.id, 50, 0));
         if (Math.abs(current) < ThermalBalance.DANGER) return;

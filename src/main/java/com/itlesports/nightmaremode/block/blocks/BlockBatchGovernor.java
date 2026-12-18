@@ -3,6 +3,7 @@ package com.itlesports.nightmaremode.block.blocks;
 import com.itlesports.nightmaremode.block.tileEntities.BatchGovernorTileEntity;
 import com.itlesports.nightmaremode.item.items.ItemMechanicalWrench;
 import com.itlesports.nightmaremode.util.BatchDrive;
+import com.itlesports.nightmaremode.network.InspectionChat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
@@ -54,10 +55,6 @@ public final class BlockBatchGovernor extends BlockContainer {
         return 0;
     }
 
-    private static void msg(EntityPlayer player, String key, Object... args) {
-        player.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions("governor." + key, args));
-    }
-
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
         ItemStack held = player.getHeldItem();
@@ -67,13 +64,17 @@ public final class BlockBatchGovernor extends BlockContainer {
         if (!(world.getBlockTileEntity(x, y, z) instanceof BatchGovernorTileEntity governor)) return true;
 
         if (wrench) {
-            governor.turn();
-            msg(player, "turn");
+            ChatMessageComponent stats = new ChatMessageComponent();
+            if (!player.isSneaking()) {
+                governor.turn();
+                stats.addKey("governor.turn").addText("\n");
+            }
+            stats.addKey("governor.facing." + (world.getBlockMetadata(x, y, z) & 3))
+                    .addText("\n").addFormatted("governor.link." + governor.link(), governor.count(), governor.goal());
+            InspectionChat.send(player, stats);
         } else if (player.isSneaking()) {
             governor.reset(side == 1);
         }
-        msg(player, "facing." + (world.getBlockMetadata(x, y, z) & 3));
-        msg(player, "link." + governor.link(), governor.count(), governor.goal());
         return true;
     }
 

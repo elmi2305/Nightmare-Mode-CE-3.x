@@ -11,6 +11,8 @@ import btw.block.blocks.HopperBlock;
 import btw.block.tileentity.HopperTileEntity;
 import btw.item.Filtering;
 import com.itlesports.nightmaremode.block.tileEntities.HellforgeTileEntity;
+import com.itlesports.nightmaremode.block.tileEntities.BrewingInterfaceTileEntity;
+import com.itlesports.nightmaremode.block.tileEntities.TungstenForgeTileEntity;
 import com.itlesports.nightmaremode.block.tileEntities.TileEntityHammerAnvil;
 import net.minecraft.src.Block;
 import net.minecraft.src.FurnaceRecipes;
@@ -42,6 +44,12 @@ public abstract class HopperTileEntityMixin extends TileEntity {
     @Shadow public abstract ItemStack getStackInSlot(int iSlot);
     @Shadow public abstract boolean canCurrentFilterProcessItem(ItemStack stack);
 
+    @Unique
+    private static IndustrialPorts hopperPorts(TileEntity tile) {
+        if (tile instanceof BrewingInterfaceTileEntity port) return port.getHopperInventory();
+        return tile instanceof IndustrialPorts station ? station : null;
+    }
+
     @Inject(method = "canCurrentFilterProcessItem", at = @At("HEAD"), cancellable = true, remap = false)
     private void applyWorkshopInsert(ItemStack incoming, CallbackInfoReturnable<Boolean> cir) {
         WorkshopFilter screen = WorkshopFilter.installed((HopperTileEntity)(Object)this);
@@ -64,7 +72,10 @@ public abstract class HopperTileEntityMixin extends TileEntity {
             ci.cancel();
             return;
         }
-        if (target instanceof IndustrialPorts station) {
+        IndustrialPorts station = hopperPorts(target);
+        if (station != null || target instanceof BrewingInterfaceTileEntity) {
+            ci.cancel();
+            if (station == null) return;
             int start = this.worldObj.rand.nextInt(18);
             for (int n = 0; n < 18; n++) {
                 int source = (start + n) % 18;
@@ -74,7 +85,6 @@ public abstract class HopperTileEntityMixin extends TileEntity {
                 this.worldObj.playAuxSFX(2231, this.xCoord, this.yCoord, this.zCoord, 0);
                 break;
             }
-            ci.cancel();
             return;
         }
         if (!(target instanceof TileEntityHammerAnvil anvil)) return;
@@ -100,7 +110,8 @@ public abstract class HopperTileEntityMixin extends TileEntity {
         if (targetTileEntity instanceof HellforgeTileEntity hellforge) {
             ItemStack input = hellforge.getStackInSlot(0);
             ejectStack.stackSize = 1; // caps it to 1 so it transfers 1 item at a time
-            if (input == null && this.isItemValidForSmelting(ejectStack.copy())) {
+            if (input == null && (hellforge instanceof TungstenForgeTileEntity
+                    ? hellforge.canInsertItem(0, ejectStack, 1) : this.isItemValidForSmelting(ejectStack))) {
                 hellforge.setInventorySlotContents(0, ejectStack.copy());
                 this.decrStackSize(iStackIndex, 1);
                 this.worldObj.playAuxSFX(2231, this.xCoord, this.yCoord, this.zCoord, 0);
@@ -119,9 +130,9 @@ public abstract class HopperTileEntityMixin extends TileEntity {
             return;
         }
 
-        TileEntity tileAbove = this.worldObj.getBlockTileEntity(
-                this.xCoord, this.yCoord + 1, this.zCoord);
-        if (tileAbove instanceof IndustrialPorts ports) {
+        TileEntity tileAbove = this.worldObj.getBlockTileEntity(this.xCoord, this.yCoord + 1, this.zCoord);
+        IndustrialPorts ports = hopperPorts(tileAbove);
+        if (ports != null) {
             for (int slot : ports.getSlotsForFace(0)) {
                 ItemStack stack = ports.getStackInSlot(slot);
                 if (stack == null || !ports.canExtractItem(slot, stack, 0) || !this.canCurrentFilterProcessItem(stack)) continue;

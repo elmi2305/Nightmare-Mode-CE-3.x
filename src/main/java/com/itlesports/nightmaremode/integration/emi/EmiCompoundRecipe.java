@@ -35,6 +35,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
     private final Integer requiredStir;
     private final Boolean consumesFluid;
     private final String consumedBath;
+    private final EmiStack fluidInput;
 
     public EmiCompoundRecipe(CisternCompoundRecipe recipe) {
         this.brewing = null;
@@ -46,11 +47,9 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         this.requiredStir = recipe.getRequiredStir();
         this.consumesFluid = recipe.requiredBath().isEmpty();
         this.consumedBath = recipe.requiredBath().isEmpty() ? null : recipe.requiredBath();
-        if (!recipe.requiredBath().isEmpty()) {
-            this.inputs.add(new EmiCompoundStack(recipe.requiredBath(), CisternCompoundRecipe.BATCH_UNITS));
-        }
-        EmiStack fluid = EmiCompoundStack.basicFluid(this.requiredFluid);
-        if (!fluid.isEmpty()) this.inputs.add(fluid);
+        this.fluidInput = this.consumedBath == null ? EmiCompoundStack.basicFluid(this.requiredFluid)
+                : new EmiCompoundStack(this.consumedBath, CisternCompoundRecipe.BATCH_UNITS);
+        if (!this.fluidInput.isEmpty()) this.inputs.add(this.fluidInput);
         for (ItemStack input : recipe.getInputs()) this.inputs.add(EmiStack.of(input, input.stackSize));
         this.outputs = new ArrayList<>();
         if (recipe.producesCompound()) {
@@ -75,7 +74,8 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
         this.requiredStir = null;
         this.consumesFluid = null;
         this.consumedBath = null;
-        if (recipe.cost() > 0) this.inputs.add(new EmiCompoundStack(recipe.compound(), recipe.cost()));
+        this.fluidInput = recipe.cost() > 0 ? new EmiCompoundStack(recipe.compound(), recipe.cost()) : EmiStack.EMPTY;
+        if (!this.fluidInput.isEmpty()) this.inputs.add(this.fluidInput);
         this.inputs.add(EmiStack.of(recipe.getIngredient()));
         if (recipe.modifier() != null) this.inputs.add(EmiStack.of(recipe.modifier()));
         if (recipe.reagent() != null) this.inputs.add(EmiStack.of(recipe.reagent()));
@@ -100,8 +100,12 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
                 this.getDisplayWidth(), this.requiredSkills);
     }
 
+    private int firstItemIndex() {
+        return this.fluidInput.isEmpty() ? 0 : 1;
+    }
+
     private int cisternRequirementY() {
-        return Math.max(39, ((this.inputs.size() + 3) / 4) * 18 + 3);
+        return Math.max(39, ((this.inputs.size() - this.firstItemIndex() + 3) / 4) * 18 + 3);
     }
 
     @Override
@@ -111,12 +115,15 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
             EmiIconHelper.addSkillRequirements(widgets, 65, this.getDisplayWidth(), this.requiredSkills);
             return;
         }
-        for (int i = 0; i < this.inputs.size(); i++) widgets.addSlot(this.inputs.get(i), i % 4 * 18, i / 4 * 18 + 2);
+        int first = this.firstItemIndex();
+        for (int i = 0; i < this.inputs.size() - first; i++) {
+            widgets.addSlot(this.inputs.get(first + i), i % 4 * 18, i / 4 * 18 + 2);
+        }
         widgets.addFillingArrow(76, 2, 1600);
         for (int i = 0; i < this.outputs.size(); i++) {
             widgets.addSlot(this.outputs.get(i), 104 + i % 2 * 18, 2 + i / 2 * 18).recipeContext(this);
         }
-        EmiCisternRecipe.addRequirementIcons(widgets, this.cisternRequirementY(), EmiStack.EMPTY, this.requiredFluid, -1,
+        EmiCisternRecipe.addRequirementIcons(widgets, this.cisternRequirementY(), this, this.fluidInput, EmiStack.EMPTY,
                 this.consumesFluid, this.requiredHeat, this.requiredStir, this.duration);
         EmiIconHelper.addSkillRequirements(widgets, this.cisternRequirementY() + 20, this.getDisplayWidth(), this.requiredSkills);
     }
@@ -124,7 +131,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
     private void addBrewingWidgets(WidgetHolder widgets) {
         widgets.addSlot(EmiStack.of(Item.blazeRod), 2, 11).catalyst(true);
         widgets.addTexture(EmiTexture.FULL_FLAME, 4, 30);
-        if (this.brewing.cost() > 0) this.addBathWidget(widgets);
+        if (!this.fluidInput.isEmpty()) this.addBathWidget(widgets);
         widgets.addSlot(EmiStack.of(this.brewing.getIngredient()), 70, 2);
         widgets.addSlot(EmiStack.of(this.brewing.getBottleInput()), 52, 38);
         widgets.addSlot(this.outputs.get(0), 87, 38).recipeContext(this);
@@ -135,7 +142,7 @@ public final class EmiCompoundRecipe implements EmiRecipe, SkillRecipeSource {
     }
 
     private void addBathWidget(WidgetHolder widgets) {
-        EmiIngredient fluid = this.inputs.get(0);
+        EmiIngredient fluid = this.fluidInput;
         int tint = 0xff000000 | CisternCompoundRecipe.tint(this.brewing.compound());
         widgets.addDrawable(25, 8, 22, 41, (draw, mx, my, delta) -> {
             EmiDrawContext context = EmiDrawContext.wrap(draw);

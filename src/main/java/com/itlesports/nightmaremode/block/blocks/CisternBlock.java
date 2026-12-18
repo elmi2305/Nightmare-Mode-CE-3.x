@@ -1,6 +1,8 @@
 package com.itlesports.nightmaremode.block.blocks;
 
+import com.itlesports.nightmaremode.network.InspectionChat;
 import btw.item.items.BucketItem;
+import com.itlesports.nightmaremode.block.NMBlocks;
 import com.itlesports.nightmaremode.block.tileEntities.CisternTileEntity;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.items.ItemMechanicalWrench;
@@ -50,6 +52,7 @@ public class CisternBlock extends BlockCauldron implements ITileEntityProvider {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ) {
         ItemStack held = player.inventory.getCurrentItem();
+        if (held != null && held.itemID == NMBlocks.cisternInterface.blockID) return false;
         if (held != null && held.getItem() instanceof ItemMechanicalWrench) {
             if (!world.isRemote && world.getBlockTileEntity(x, y, z) instanceof CisternTileEntity cistern) {
                 this.sendCisternStatus(player, cistern);
@@ -230,42 +233,43 @@ public class CisternBlock extends BlockCauldron implements ITileEntityProvider {
     }
 
     private void sendCisternStatus(EntityPlayer player, CisternTileEntity cistern) {
-        player.sendChatToPlayer(new ChatMessageComponent().addText("Cistern: " + CisternTileEntity.getFluidDisplayName(cistern.getFluid())
-                + " | Heat " + cistern.getHeatLevel()
-                + " | Stir " + cistern.getStirProgress()));
+        String heat = switch (cistern.getHeatLevel()) {
+            case 1 -> "Warm (1)";
+            case 2 -> "Hot (2)";
+            case 3 -> "Intense (3)";
+            default -> "Ambient (0)";
+        };
+        StringBuilder text = new StringBuilder("Cistern: ").append(CisternTileEntity.getFluidDisplayName(cistern.getFluid()))
+                .append(" | Heat ").append(heat).append(" | Stir ").append(cistern.getStirProgress());
         if (!cistern.getWaitingCompound().isEmpty()) {
-            player.sendChatToPlayer(ChatMessageComponent.createFromText(
-                    com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe.displayName(cistern.getWaitingCompound())
-                            + ": one batch ready for the Cistern Drain."));
+            text.append("\n").append(com.itlesports.nightmaremode.crafting.recipe.types.CisternCompoundRecipe
+                    .displayName(cistern.getWaitingCompound())).append(": one batch ready for the Cistern Drain.");
         }
-
-        this.sendSlotRange(player, cistern, "Inputs", CisternTileEntity.FIRST_INPUT_SLOT, CisternTileEntity.LAST_INPUT_SLOT);
-        this.sendSlotRange(player, cistern, "Outputs", CisternTileEntity.FIRST_OUTPUT_SLOT, CisternTileEntity.LAST_OUTPUT_SLOT);
-
-        if (cistern.hasOutputs()) {
-            player.sendChatToPlayer(new ChatMessageComponent().addText("Recipe finished. Empty-hand interact to collect outputs."));
-        }
-
+        appendSlots(text, cistern, "Inputs", CisternTileEntity.FIRST_INPUT_SLOT, CisternTileEntity.LAST_INPUT_SLOT);
+        appendSlots(text, cistern, "Outputs", CisternTileEntity.FIRST_OUTPUT_SLOT, CisternTileEntity.LAST_OUTPUT_SLOT);
         int duration = cistern.getCurrentRecipeDuration();
         if (duration > 0) {
-            player.sendChatToPlayer(new ChatMessageComponent().addText("Processing: " + cistern.getProcessingTime() + " / " + duration + " ticks"));
-        } else {
-            player.sendChatToPlayer(new ChatMessageComponent().addText("No valid recipe is currently running."));
+            text.append("\nProcessing: ").append(cistern.getProcessingTime()).append(" / ").append(duration)
+                    .append(" ticks (").append(cistern.getProcessingTime() * 100 / duration).append("%)");
+        } else if (cistern.hasOutputs()) {
+            text.append("\nRecipe finished. Empty-hand interact to collect outputs.");
+        } else if (cistern.getWaitingCompound().isEmpty()) {
+            text.append("\nNo valid recipe is currently running.");
         }
+        InspectionChat.send(player, text.toString());
     }
 
-    private void sendSlotRange(EntityPlayer player, CisternTileEntity cistern, String label, int firstSlot, int lastSlot) {
-        String contents = "";
-        for (int i = firstSlot; i <= lastSlot; ++i) {
+    private static void appendSlots(StringBuilder text, CisternTileEntity cistern, String label, int first, int last) {
+        text.append("\n").append(label).append(": ");
+        boolean empty = true;
+        for (int i = first; i <= last; ++i) {
             ItemStack stack = cistern.getStackInSlot(i);
-            if (stack != null) {
-                if (contents.length() > 0) {
-                    contents += ", ";
-                }
-                contents += stack.stackSize + "x " + stack.getDisplayName();
-            }
+            if (stack == null) continue;
+            if (!empty) text.append(", ");
+            text.append(stack.stackSize).append("x ").append(stack.getDisplayName());
+            empty = false;
         }
-        player.sendChatToPlayer(new ChatMessageComponent().addText(label + ": " + (contents.length() == 0 ? "empty" : contents)));
+        if (empty) text.append("empty");
     }
 
     @Override

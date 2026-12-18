@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.util;
 
+import com.itlesports.nightmaremode.item.JourneyAlloys;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.items.ItemDivingGear;
 import com.itlesports.nightmaremode.item.items.ItemCoresteelArmor;
@@ -39,6 +40,7 @@ public final class ArmorSetHelper {
     }
 
     public static boolean isProtectedFromDesertHeat(EntityLivingBase wearer) {
+        if (JourneyAlloys.TEMPERSTEEL.wornBy(wearer)) return true;
         for (int slot = 1; slot <= 4; ++slot) {
             ItemStack stack = wearer.getCurrentItemOrArmor(slot);
             if (!isIntact(stack) || !(stack.getItem() instanceof IHeatResistantArmor
@@ -225,7 +227,8 @@ public final class ArmorSetHelper {
     }
 
     public static boolean isProtectedFromNetherAmbientHeat(EntityLivingBase wearer) {
-        return isWearingCompleteHeatResistantSet(wearer)
+        return JourneyAlloys.TEMPERSTEEL.wornBy(wearer)
+                || isWearingCompleteHeatResistantSet(wearer)
                 || isWearingCompleteDeadzoneSet(wearer)
                 || isWearingCompleteSunSet(wearer)
                 || isWearingCompleteCoresteelSet(wearer)

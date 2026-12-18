@@ -111,17 +111,7 @@ public final class BlockSolarCabinet extends BlockContainer implements Mechanica
             }
             return false;
         }
-        if (player.isSneaking()) {
-            if (cabinet.takeTo(player, 0)) return true;
-        } else if (cabinet.takeTo(player, 1)) {
-            return true;
-        }
-        int inCount = cabinet.getStackInSlot(0) == null ? 0 : cabinet.getStackInSlot(0).stackSize;
-        int outCount = cabinet.getStackInSlot(1) == null ? 0 : cabinet.getStackInSlot(1).stackSize;
-        String key = cabinet.isWorkingNow() ? "solar.status.active"
-                : this.diamond ? "solar.status.idle.diamond" : "solar.status.idle";
-        player.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions(
-                key, inCount, outCount, cabinet.credited(), cabinet.secondsRequired()));
+        cabinet.takeTo(player, player.isSneaking() ? 0 : 1);
         return true;
     }
 

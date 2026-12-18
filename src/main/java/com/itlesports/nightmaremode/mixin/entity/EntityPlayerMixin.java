@@ -84,7 +84,6 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
     @Shadow
     public abstract EntityItem dropPlayerItemWithRandomChoice(ItemStack par1ItemStack, boolean par2);
 
-    @Unique private int sourceDrinkTicks;
     @Unique private int ticksInWater;
     @Unique private boolean finishedProgressiveCraft;
 
@@ -1042,7 +1041,6 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         com.itlesports.nightmaremode.expansion.CobaltField.tick((EntityPlayer)(Object)this);
         com.itlesports.nightmaremode.expansion.ExpeditionInfusions.tick((EntityPlayer)(Object)this);
         EntityPlayer player = (EntityPlayer)(Object)this;
-        this.sourceDrinkTicks = com.itlesports.nightmaremode.util.JourneyThirst.drinkFromSource(player, this.sourceDrinkTicks);
         com.itlesports.nightmaremode.util.JourneyThirst.tick(player);
         com.itlesports.nightmaremode.util.JourneyTemperature.tick((EntityPlayer)(Object)this);
     }
@@ -1467,9 +1465,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
                 for (int z = centerZ - 4; z <= centerZ + 4; ++z) {
                     if (!this.worldObj.blockExists(x, y, z)) continue;
                     int blockId = this.worldObj.getBlockId(x, y, z);
-                    if (blockId == Block.fire.blockID || blockId == Block.lavaStill.blockID || blockId == Block.lavaMoving.blockID
-                            || blockId == BTWBlocks.smallCampfire.blockID || blockId == BTWBlocks.mediumCampfire.blockID
-                            || blockId == BTWBlocks.largeCampfire.blockID) return true;
+                    if (com.itlesports.nightmaremode.util.JourneyTemperature.isHeatSource(blockId)) return true;
                 }
             }
         }

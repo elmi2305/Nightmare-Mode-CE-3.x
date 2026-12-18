@@ -34,6 +34,8 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
     private final List<EmiIngredient> inputs;
     private final int itemInputCount;
     private final EmiStack fluidInput;
+    private final EmiStack fluidOutput;
+    private final int itemOutputCount;
     private final List<EmiStack> outputs;
     private final int requiredFluid;
     private final int resultingFluid;
@@ -64,10 +66,9 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
             if (!this.consumesFluid && !converts) this.fluidInput.setRemainder(this.fluidInput.copy());
             this.inputs.add(this.fluidInput);
         }
-        if (converts) {
-            EmiStack result = EmiCompoundStack.basicFluid(this.resultingFluid);
-            if (!result.isEmpty()) this.outputs.add(result);
-        }
+        this.itemOutputCount = this.outputs.size();
+        this.fluidOutput = converts ? EmiCompoundStack.basicFluid(this.resultingFluid) : EmiStack.EMPTY;
+        if (!this.fluidOutput.isEmpty()) this.outputs.add(this.fluidOutput);
         this.requiredHeat = recipe.getRequiredHeat();
         this.requiredStir = recipe.getRequiredStir();
         this.duration = recipe.getDuration();
@@ -123,13 +124,13 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         }
         widgets.addFillingArrow(62, 19, Math.max(500, this.duration * 50));
         for (int i = 0; i < 4; ++i) {
-            if (i < this.outputs.size()) {
+            if (i < this.itemOutputCount) {
                 widgets.addSlot(this.outputs.get(i), 100 + i % 2 * 18, 9 + i / 2 * 18).recipeContext(this);
             } else {
                 widgets.addSlot(100 + i % 2 * 18, 9 + i / 2 * 18);
             }
         }
-        addRequirementIcons(widgets, 58, this.fluidInput, this.requiredFluid, this.resultingFluid, this.consumesFluid,
+        addRequirementIcons(widgets, 58, this, this.fluidInput, this.fluidOutput, this.consumesFluid,
                 this.requiredHeat, this.requiredStir, this.duration);
         EmiIconHelper.addSkillRequirements(
                 widgets,
@@ -156,25 +157,16 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
         return merged.toArray(new ItemStack[merged.size()]);
     }
 
-    static void addRequirementIcons(WidgetHolder widgets, int y, EmiStack fluidInput, int requiredFluid, int resultingFluid,
+    static void addRequirementIcons(WidgetHolder widgets, int y, EmiRecipe recipe, EmiStack fluidInput, EmiStack fluidOutput,
                                     boolean consumesFluid, int requiredHeat, int requiredStir, int duration) {
         int x = 0;
 
-        // prepared baths already occupy an input slot; empty is not the water fallback.
         if (!fluidInput.isEmpty()) {
             widgets.addSlot(fluidInput, x, y).drawBack(false);
             x += 18;
-        } else if (requiredFluid > CisternTileEntity.FLUID_EMPTY) {
-            EmiIconHelper.addIcon(
-                    widgets,
-                    x,
-                    y,
-                    () -> getFluidIcon(requiredFluid),
-                    CisternTileEntity.getFluidDisplayName(requiredFluid));
-            x += 18;
         }
 
-        if (consumesFluid || resultingFluid >= 0 && resultingFluid != requiredFluid) {
+        if (consumesFluid || !fluidOutput.isEmpty()) {
             widgets.addTexture(EmiTexture.EMPTY_ARROW, x, y);
             x += 26;
             if (consumesFluid) {
@@ -182,12 +174,7 @@ public class EmiCisternRecipe implements EmiRecipe, SkillRecipeSource {
                 EmiIconHelper.addTooltip(widgets, x, y, 15, 15, "Fluid is consumed");
                 x += 17;
             } else {
-                EmiIconHelper.addIcon(
-                        widgets,
-                        x,
-                        y,
-                        () -> getFluidIcon(resultingFluid),
-                        "Converts to " + CisternTileEntity.getFluidDisplayName(resultingFluid));
+                widgets.addSlot(fluidOutput, x, y).drawBack(false).recipeContext(recipe);
                 x += 18;
             }
         }

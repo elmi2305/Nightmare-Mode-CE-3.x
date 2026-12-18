@@ -322,6 +322,7 @@
     "interfaces.WorldInfoAccessor"
   ],
   "client": [
+    "blocks.NetherPortalVisualMixin",
     "EmiBoMMixin",
     "EmiBoMScreenMixin",
     "EmiBulkRecipeMixin",
@@ -351,6 +352,7 @@
     "gui.GuiGameOverMixin",
     "gui.GuiIngameMenuMixin",
     "gui.GuiIngameMixin",
+    "gui.GuiNewChatMixin",
     "gui.GuiMainMenuMixin",
     "gui.GuiOptionsMixin",
     "gui.GuiScreenBookAccessor",

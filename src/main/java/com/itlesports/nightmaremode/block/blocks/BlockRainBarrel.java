@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.block.blocks;
 
+import com.itlesports.nightmaremode.network.InspectionChat;
 import com.itlesports.nightmaremode.block.tileEntities.RainBarrelTileEntity;
 import com.itlesports.nightmaremode.item.items.ItemWaterVessel;
 import com.itlesports.nightmaremode.item.items.ItemDrinkingCup;
@@ -40,7 +41,7 @@ public final class BlockRainBarrel extends BlockContainer {
         if (world.isRemote) return true;
         if (!(world.getBlockTileEntity(x, y, z) instanceof RainBarrelTileEntity barrel)) return false;
         if (held == null) {
-            player.sendChatToPlayer(new ChatMessageComponent().addText(barrel.amount() + "/" + this.capacity + " water"));
+            InspectionChat.send(player, barrel.amount() + "/" + this.capacity + " water");
         } else if (held.getItem() instanceof ItemDrinkingCup && held.getItemDamage() == 0) {
             if (barrel.take(1) == 1) {
                 player.inventory.setInventorySlotContents(player.inventory.currentItem,

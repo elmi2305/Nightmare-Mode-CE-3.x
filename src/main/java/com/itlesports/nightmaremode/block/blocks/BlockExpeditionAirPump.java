@@ -97,12 +97,6 @@ public final class BlockExpeditionAirPump extends BlockContainer implements Mech
         int amount = player.isSneaking() ? 0 : pump.dispense(player);
         if (amount > 0) {
             world.playSoundEffect(x + 0.5D, y + 0.5D, z + 0.5D, "random.breath", 0.6F, 1.25F);
-            player.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions(
-                    "airpump.filled", pump.pressure(), ExpeditionAirPumpTileEntity.MAX, amount));
-        } else {
-            String key = pump.isFieldActive() ? "airpump.gauge.active" : "airpump.gauge.idle";
-            player.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions(
-                    key, pump.pressure(), ExpeditionAirPumpTileEntity.MAX, ExpeditionAirPumpTileEntity.OXYGEN_FIELD_RADIUS));
         }
         return true;
     }

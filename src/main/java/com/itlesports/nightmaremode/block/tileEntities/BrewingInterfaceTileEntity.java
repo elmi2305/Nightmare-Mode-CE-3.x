@@ -1,14 +1,13 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
+import com.itlesports.nightmaremode.expansion.IndustrialPorts;
 import com.itlesports.nightmaremode.util.interfaces.CompoundBrewingAccess;
 import net.minecraft.src.Facing;
 import net.minecraft.src.TileEntity;
-import net.minecraft.src.TileEntityBrewingStand;
 
 public class BrewingInterfaceTileEntity extends TileEntity {
-    public TileEntityBrewingStand getStand() {
-        TileEntity tile = this.getAdjacentTile();
-        return tile instanceof TileEntityBrewingStand stand ? stand : null;
+    public IndustrialPorts getHopperInventory() {
+        return this.getCompoundStand() instanceof IndustrialPorts ports ? ports : null;
     }
 
     public CompoundBrewingAccess getCompoundStand() {

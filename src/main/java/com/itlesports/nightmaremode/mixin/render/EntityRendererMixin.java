@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.mixin.render;
 
 import btw.community.nightmaremode.NightmareMode;
+import com.itlesports.nightmaremode.client.NetherPortalRenderer;
 import com.itlesports.nightmaremode.util.elements.NMEvents;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NMUtils;
@@ -34,6 +35,12 @@ import static com.itlesports.nightmaremode.util.NMFields.*;
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin implements ZoomStateAccessor {
     @Shadow private Minecraft mc;
+
+    @Inject(method = "renderWorld", at = @At(value = "INVOKE_STRING",
+            target = "Lnet/minecraft/src/Profiler;endStartSection(Ljava/lang/String;)V", args = "ldc=weather"))
+    private void renderPortalOpenings(float partialTicks, long timeSlice, CallbackInfo ci) {
+        NetherPortalRenderer.render(this.mc, partialTicks);
+    }
 
     @Inject(method = "renderWorld", at = @At(value = "INVOKE_STRING",
             target = "Lnet/minecraft/src/Profiler;endStartSection(Ljava/lang/String;)V", args = "ldc=hand"))

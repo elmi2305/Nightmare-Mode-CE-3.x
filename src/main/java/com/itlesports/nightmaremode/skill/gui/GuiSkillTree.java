@@ -8,7 +8,9 @@ import com.itlesports.nightmaremode.skill.SkillNode;
 import com.itlesports.nightmaremode.skill.SkillRegistry;
 import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.JourneyJournals;
+import net.minecraft.src.Gui;
 import net.minecraft.src.GuiScreen;
+import net.minecraft.src.Minecraft;
 import net.minecraft.src.MathHelper;
 import net.minecraft.src.RenderHelper;
 import net.minecraft.src.RenderItem;
@@ -20,7 +22,9 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class GuiSkillTree extends GuiScreen {
     private static final int GRID = 30;
@@ -52,6 +56,7 @@ public class GuiSkillTree extends GuiScreen {
     private int hoveredJournal = -1;
     private SkillNode hoveredNode;
     private SkillNode focusedNode;
+    private final Map<SkillNode, Long> bursts = new HashMap<>();
     private final boolean[] keysHeldWhenOpened = new boolean[Keyboard.KEYBOARD_SIZE];
     private String searchText = "";
     private int searchResultIndex;
@@ -220,10 +225,30 @@ public class GuiSkillTree extends GuiScreen {
         }
         GL11.glEnable(3553);
         SkillNode hovered = this.drawNodes(branch, left, top, windowX, windowY, mouseX, mouseY);
+        this.drawBursts(branch, left - windowX, top - windowY);
         GL11.glDisable(3089);
         if (hovered != null) {
             this.hoveredNode = hovered;
         }
+    }
+
+    public void celebrate(SkillNode node) {
+        this.bursts.put(node, Minecraft.getSystemTime());
+    }
+
+    private void drawBursts(SkillBranch branch, int left, int top) {
+        if (this.bursts.isEmpty()) return;
+        long now = Minecraft.getSystemTime();
+        this.bursts.values().removeIf(start -> now - start >= SkillBurst.DURATION_MS);
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        this.bursts.forEach((node, start) -> {
+            if (node.branch == branch) {
+                SkillBurst.draw(left + node.displayColumn * GRID + 11, top + node.displayRow * GRID + 11,
+                        now - start, Gui::drawRect);
+            }
+        });
+        GL11.glColor4f(1, 1, 1, 1);
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
     }
 
     private void drawGrid(int left, int top, int windowX, int windowY) {

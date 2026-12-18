@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.block.blocks;
 
+import com.itlesports.nightmaremode.network.InspectionChat;
 import api.block.MechanicalBlock;
 import api.block.util.MechPowerUtils;
 import com.itlesports.nightmaremode.block.tileEntities.CisternStirrerTileEntity;
@@ -48,10 +49,10 @@ public class BlockCisternStirrer extends BlockContainer implements MechanicalBlo
             TileEntity tile = world.getBlockTileEntity(x, y, z);
             if (tile instanceof CisternStirrerTileEntity stirrer) {
                 stirrer.refreshConfiguration();
-                player.sendChatToPlayer(ChatMessageComponent.createFromText(
+                InspectionChat.send(player,
                         "Cistern Stirrer: target " + stirrer.getTargetStir()
                                 + " | mechanical power " + (stirrer.isMechanicallyPowered() ? "on" : "off")
-                                + " | cistern " + (stirrer.getTargetCistern() == null ? "disconnected" : "connected")));
+                                + " | cistern " + (stirrer.getTargetCistern() == null ? "disconnected" : "connected"));
             }
         }
         return true;
