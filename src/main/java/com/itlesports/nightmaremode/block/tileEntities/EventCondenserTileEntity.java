@@ -1,9 +1,11 @@
 package com.itlesports.nightmaremode.block.tileEntities;
 
+import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.block.blocks.BlockEventCondenser;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.NMTags;
 import com.itlesports.nightmaremode.item.items.bloodItems.ItemBloodOrb;
+import com.itlesports.nightmaremode.util.NMFields;
 import com.itlesports.nightmaremode.util.NMUtils;
 import net.minecraft.src.*;
 
@@ -71,10 +73,16 @@ public final class EventCondenserTileEntity extends TileEntity implements com.it
                 || (NMItems.starOfTheBloodGod != null && id == NMItems.starOfTheBloodGod.itemID);
     }
 
-    // called on hostile mob death: nearest valid blood condenser and nearest valid eclipse condenser each get one extraction roll.
+    // called on hostile mob death: nearest valid blood condenser (during blood moon) and nearest valid eclipse condenser (during eclipse, outside the End) each get one extraction roll.
     public static void onHostileKilled(EntityLivingBase mob) {
         if (mob == null || mob.worldObj == null || mob.worldObj.isRemote || !(mob instanceof IMob)) return;
         World world = mob.worldObj;
+        boolean bloodMoonActive = NMUtils.getIsBloodMoon();
+        boolean eclipseActive = NMUtils.getIsEclipse()
+                && world.provider.dimensionId != 1
+                && (NightmareMode.totalEclipse || NMUtils.getWorldProgress() > NMFields.POSTWITHER);
+        if (!bloodMoonActive && !eclipseActive) return;
+
         Set<EventCondenserTileEntity> set = ACTIVE.get(world);
         if (set == null || set.isEmpty()) return;
 
@@ -83,7 +91,6 @@ public final class EventCondenserTileEntity extends TileEntity implements com.it
         EventCondenserTileEntity bestEclipse = null;
         double bestEclipseDist = Double.MAX_VALUE;
 
-        boolean eclipseActive = NMUtils.getIsEclipse() || world.provider.dimensionId == 1;
         Iterator<EventCondenserTileEntity> it = set.iterator();
         while (it.hasNext()) {
             EventCondenserTileEntity te = it.next();
@@ -98,7 +105,7 @@ public final class EventCondenserTileEntity extends TileEntity implements com.it
             double distSq = dx * dx + dy * dy + dz * dz;
             if (distSq > t.radius * t.radius) continue;
             if (!t.eclipse) {
-                if (distSq < bestBloodDist) { bestBloodDist = distSq; bestBlood = te; }
+                if (bloodMoonActive && distSq < bestBloodDist) { bestBloodDist = distSq; bestBlood = te; }
             } else if (eclipseActive) {
                 if (distSq < bestEclipseDist) { bestEclipseDist = distSq; bestEclipse = te; }
             }

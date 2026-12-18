@@ -97,14 +97,18 @@ public class BlockBloodSaw
 
     @Override
     public void updateTick(World world, int i, int j, int k, Random rand) {
-        boolean bReceivingPower = true;
+        boolean bReceivingPower = this.isInputtingMechanicalPower(world, i, j, k);
         boolean bOn = this.isBlockOn(world, i, j, k);
         if (bOn != bReceivingPower) {
             this.emitSawParticles(world, i, j, k, rand);
             this.setBlockOn(world, i, j, k, bReceivingPower);
-            world.playSoundEffect((double) i + 0.5, (double) j + 0.5, (double) k + 0.5, "minecart.base", 0.2f + rand.nextFloat() * 0.1f, 1.5f + rand.nextFloat() * 0.1f);
-            this.scheduleUpdateIfRequired(world, i, j, k);
-        } else {
+            if (bReceivingPower) {
+                world.playSoundEffect((double) i + 0.5, (double) j + 0.5, (double) k + 0.5, "minecart.base", 0.2f + rand.nextFloat() * 0.1f, 1.5f + rand.nextFloat() * 0.1f);
+                this.scheduleUpdateIfRequired(world, i, j, k);
+            } else {
+                world.playSoundEffect((double) i + 0.5, (double) j + 0.5, (double) k + 0.5, "minecart.base", 0.2f + rand.nextFloat() * 0.1f, 0.75f + rand.nextFloat() * 0.1f);
+            }
+        } else if (bOn) {
             this.sawBlockToFront(world, i, j, k, rand);
         }
     }
@@ -234,6 +238,9 @@ public class BlockBloodSaw
     public boolean rotateAroundJAxis(World world, int i, int j, int k, boolean bReverse) {
         if (super.rotateAroundJAxis(world, i, j, k, bReverse)) {
             world.scheduleBlockUpdate(i, j, k, this.blockID, this.tickRate(world));
+            if (this.requiresMechanicalPower()) {
+                MechPowerUtils.destroyHorizontallyAttachedAxles(world, i, j, k);
+            }
             return true;
         }
         return false;
@@ -410,12 +417,12 @@ public class BlockBloodSaw
     @Override
     public boolean isInputtingMechanicalPower(World world, int i, int j, int k) {
         if (!this.requiresMechanicalPower()) return true;
-        return MechPowerUtils.isBlockPoweredByAxle(world, i, j, k, this)
-                || MechPowerUtils.isBlockPoweredByHandCrank(world, i, j, k);
+        return MechPowerUtils.isBlockPoweredByAxle(world, i, j, k, this);
     }
 
     @Override
     public boolean canInputAxlePowerToFacing(World world, int i, int j, int k, int iFacing) {
+        if (!this.requiresMechanicalPower()) return false;
         int iBlockFacing = this.getFacing(world, i, j, k);
         return iFacing != iBlockFacing;
     }
