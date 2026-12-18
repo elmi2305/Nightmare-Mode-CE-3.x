@@ -17,10 +17,10 @@ import net.minecraft.src.ItemStack;
 
 @Mixin(CookingVesselTileEntity.class)
 public class CookingVesselTileEntityMixin {
-    @Redirect(method = "doesContainExplosives", remap = false, at = @At(value = "INVOKE",
+    @Redirect(method = "doesContainExplosives", at = @At(value = "INVOKE",
             target = "Lapi/inventory/InventoryUtils;getFirstOccupiedStackOfItem(Lnet/minecraft/src/IInventory;I)I"))
-    private int allowHellfireDust(IInventory vessel, int itemId) {
-        return itemId == BTWItems.hellfireDust.itemID ? -1 : InventoryUtils.getFirstOccupiedStackOfItem(vessel, itemId);
+    private int allowHellfireDust(IInventory inventory, int iItemID) {
+        return iItemID == BTWItems.hellfireDust.itemID ? -1 : InventoryUtils.getFirstOccupiedStackOfItem(inventory, iItemID);
     }
 
     @Shadow(remap = false) protected ItemStack[] contents;

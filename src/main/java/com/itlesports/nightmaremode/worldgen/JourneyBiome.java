@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.worldgen;
 
+import btw.util.hardcorespawn.HardcoreSpawnUtils;
 import com.itlesports.nightmaremode.agriculture.JourneyFlower;
 import com.itlesports.nightmaremode.block.blocks.BlockJourneyLeaves;
 import com.itlesports.nightmaremode.block.blocks.BlockJourneyLog;
@@ -108,6 +109,23 @@ public enum JourneyBiome {
         return this == VOLCANIC_CALDERA || this == GLACIAL_FROSTPEAK;
     }
 
+    public boolean canSpawnAtStart() {
+        return !this.isExtreme();
+    }
+
+    public boolean hasEdibleGrass() {
+        return this != DRY_FLATS && !this.isExtreme();
+    }
+
+    public boolean supportsSpawnSurface(int blockId) {
+        return blockId == Block.grass.blockID || blockId == this.terrain.blockID
+                || this == DRY_FLATS && blockId == Block.sand.blockID;
+    }
+
+    public BiomeGenBase biome() {
+        return this.biome;
+    }
+
     public boolean supportsTree(int blockId) {
         return blockId == this.terrain.blockID || blockId == Block.grass.blockID || blockId == Block.dirt.blockID
                 || this == DRY_FLATS && blockId == Block.sand.blockID;
@@ -154,6 +172,12 @@ public enum JourneyBiome {
 
             BiomeDecoratorAccess decorator = (BiomeDecoratorAccess)this.theBiomeDecorator;
             decorator.setTreesPerChunk(-999);
+            if (!type.hasEdibleGrass()) {
+                this.spawnableCreatureList.clear();
+            }
+            if (!type.canSpawnAtStart()) {
+                HardcoreSpawnUtils.blacklistedBiomes.add(this);
+            }
             if (type.isExtreme()) {
                 decorator.setGrassPerChunk(0);
                 this.theBiomeDecorator.generateLakes = false;

@@ -17,7 +17,8 @@ public final class GuiChunkMap extends GuiScreen {
     private final int playerX, playerZ, dimension;
     private final Set<ChunkCoordIntPair> selected = new LinkedHashSet<>();
     private int centerX, centerZ, size = 16, lastX, lastY, repeat;
-    private boolean dragging, erase, confirm, running;
+    private int boxStartX, boxStartZ, boxEndX, boxEndZ;
+    private boolean dragging, boxSelecting, erase, confirm, running;
     private GuiButton regenerate, clear;
 
     public static void tickKey(Minecraft mc) {
@@ -54,10 +55,13 @@ public final class GuiChunkMap extends GuiScreen {
     private int originY() { return (TOP + bottom()) / 2 - size / 2; }
     private int chunkX(int x) { return centerX + Math.floorDiv(x - originX(), size); }
     private int chunkZ(int y) { return centerZ + Math.floorDiv(y - originY(), size); }
+    private int clampedChunkX(int x) { return chunkX(Math.max(EDGE, Math.min(width - EDGE - 1, x))); }
+    private int clampedChunkZ(int y) { return chunkZ(Math.max(TOP, Math.min(bottom() - 1, y))); }
     private boolean inside(int x, int y) { return x >= EDGE && x < width - EDGE && y >= TOP && y < bottom(); }
 
     private void refresh() {
         dragging = false;
+        boxSelecting = false;
         map.view(centerX, centerZ, width / (2 * size) + 2, (bottom() - TOP) / (2 * size) + 2);
     }
 
@@ -121,24 +125,64 @@ public final class GuiChunkMap extends GuiScreen {
         if (!inside(x, y)) {
             super.mouseClicked(x, y, button);
         } else if (!confirm) {
-            dragging = true;
             erase = selected.contains(new ChunkCoordIntPair(chunkX(x), chunkZ(y)));
-            lastX = x;
-            lastY = y;
-            paint(x, y);
+            if (isShiftKeyDown()) {
+                boxSelecting = true;
+                dragging = false;
+                boxStartX = boxEndX = chunkX(x);
+                boxStartZ = boxEndZ = chunkZ(y);
+            } else {
+                dragging = true;
+                boxSelecting = false;
+                lastX = x;
+                lastY = y;
+                paint(x, y);
+            }
         }
     }
 
     @Override protected void mouseClickMove(int x, int y, int button, long elapsed) {
-        if (button == 0 && dragging) paint(x, y);
+        if (button != 0) return;
+        if (boxSelecting) {
+            boxEndX = clampedChunkX(x);
+            boxEndZ = clampedChunkZ(y);
+        } else if (dragging) {
+            paint(x, y);
+        }
     }
 
     @Override protected void mouseMovedOrUp(int x, int y, int button) {
-        if (button == 0 && dragging) {
-            paint(x, y);
-            dragging = false;
+        if (button == 0) {
+            if (boxSelecting) {
+                boxEndX = clampedChunkX(x);
+                boxEndZ = clampedChunkZ(y);
+                commitBoxSelection();
+                boxSelecting = false;
+            } else if (dragging) {
+                paint(x, y);
+                dragging = false;
+            }
         }
         super.mouseMovedOrUp(x, y, button);
+    }
+
+    private void commitBoxSelection() {
+        int minX = Math.min(boxStartX, boxEndX), maxX = Math.max(boxStartX, boxEndX);
+        int minZ = Math.min(boxStartZ, boxEndZ), maxZ = Math.max(boxStartZ, boxEndZ);
+        Set<ChunkCoordIntPair> visible = map.visible();
+        for (int cx = minX; cx <= maxX; cx++) {
+            for (int cz = minZ; cz <= maxZ; cz++) {
+                ChunkCoordIntPair p = new ChunkCoordIntPair(cx, cz);
+                if (erase) selected.remove(p);
+                else if (visible.contains(p)) selected.add(p);
+            }
+        }
+    }
+
+    private boolean inSelectionBox(ChunkCoordIntPair p) {
+        return boxSelecting
+                && p.chunkXPos >= Math.min(boxStartX, boxEndX) && p.chunkXPos <= Math.max(boxStartX, boxEndX)
+                && p.chunkZPos >= Math.min(boxStartZ, boxEndZ) && p.chunkZPos <= Math.max(boxStartZ, boxEndZ);
     }
 
     private void paint(int x, int y) {
@@ -168,25 +212,45 @@ public final class GuiChunkMap extends GuiScreen {
         drawString(fontRenderer, "Chunk map  /  DIM " + dimension, EDGE, 6, 0xffffff);
         String coords = "X " + chunkX(inside(mx, my) ? mx : width / 2) + "   Z " + chunkZ(inside(mx, my) ? my : (TOP + bottom()) / 2);
         drawString(fontRenderer, coords, width - EDGE - fontRenderer.getStringWidth(coords), 6, 0xffffff);
-        drawCenteredString(fontRenderer, "Click or drag to mark   /   Scroll to zoom   /   Arrows to pan", width / 2, 17, 0xbbcbd4);
+        drawCenteredString(fontRenderer, "Click or drag to mark   /   Shift-drag for box   /   Scroll to zoom   /   Arrows to pan", width / 2, 17, 0xbbcbd4);
         drawRect(EDGE, TOP, width - EDGE, bottom(), 0xff101921);
         Set<ChunkCoordIntPair> chunks = map.visible();
+        int boxChunks = 0;
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
         for (ChunkCoordIntPair p : chunks) {
+            boolean inBox = inSelectionBox(p);
+            if (inBox) boxChunks++;
             int x = originX() + (p.chunkXPos - centerX) * size;
             int y = originY() + (p.chunkZPos - centerZ) * size;
             if (x >= width - EDGE || x + size <= EDGE || y >= bottom() || y + size <= TOP) continue;
-            boolean hover = inside(mx, my) && chunkX(mx) == p.chunkXPos && chunkZ(my) == p.chunkZPos;
+            boolean hover = !boxSelecting && inside(mx, my) && chunkX(mx) == p.chunkXPos && chunkZ(my) == p.chunkZPos;
+            int fill = inBox
+                    ? (erase ? 0xc05246 : 0xf4b956)
+                    : (selected.contains(p) ? 0xe79c35 : hover ? 0x61c980 : 0x328554);
             quad(t, x, y, x + size, y + size, 0xffffff);
-            quad(t, x + 1, y + 1, x + size, y + size, selected.contains(p) ? 0xe79c35 : hover ? 0x61c980 : 0x328554);
+            quad(t, x + 1, y + 1, x + size, y + size, fill);
             if (!chunks.contains(new ChunkCoordIntPair(p.chunkXPos + 1, p.chunkZPos)))
                 quad(t, x + size - 1, y, x + size, y + size, 0xffffff);
             if (!chunks.contains(new ChunkCoordIntPair(p.chunkXPos, p.chunkZPos + 1)))
                 quad(t, x, y + size - 1, x + size, y + size, 0xffffff);
         }
         t.draw();
+        if (boxSelecting) {
+            int bx1 = Math.max(EDGE, originX() + (Math.min(boxStartX, boxEndX) - centerX) * size);
+            int by1 = Math.max(TOP, originY() + (Math.min(boxStartZ, boxEndZ) - centerZ) * size);
+            int bx2 = Math.min(width - EDGE, originX() + (Math.max(boxStartX, boxEndX) + 1 - centerX) * size);
+            int by2 = Math.min(bottom(), originY() + (Math.max(boxStartZ, boxEndZ) + 1 - centerZ) * size);
+            if (bx1 < bx2 && by1 < by2) {
+                int border = erase ? 0xffe06050 : 0xfff4b956;
+                drawRect(bx1, by1, bx2, by2, erase ? 0x33c05246 : 0x33f4b956);
+                drawRect(bx1, by1, bx2, by1 + 1, border);
+                drawRect(bx1, by2 - 1, bx2, by2, border);
+                drawRect(bx1, by1, bx1 + 1, by2, border);
+                drawRect(bx2 - 1, by1, bx2, by2, border);
+            }
+        }
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         int hx = width / 2 + (playerX - centerX) * size, hy = (TOP + bottom()) / 2 + (playerZ - centerZ) * size;
         if (inside(hx - 6, hy - 6) && inside(hx + 6, hy + 6)) {
@@ -208,6 +272,7 @@ public final class GuiChunkMap extends GuiScreen {
         clear.displayString = confirm ? "Cancel" : "Clear";
         regenerate.displayString = confirm ? "Confirm reset" : "Regenerate";
         String status = confirm ? "Erase builds, items and mobs in " + selected.size() + " chunks?"
+                : boxSelecting ? (erase ? "Deselect " : "Select ") + boxChunks + " chunks (" + (Math.abs(boxEndX - boxStartX) + 1) + "x" + (Math.abs(boxEndZ - boxStartZ) + 1) + ")"
                 : running || map.failed() || selected.isEmpty() && !map.message().isEmpty() ? map.message() : selected.size() + " selected";
         drawCenteredString(fontRenderer, status, width / 2, height - 48, confirm ? 0xff8565 : 0xffcb73);
         drawCenteredString(fontRenderer, "don't use this to cheat, it's a testing environment lol", width / 2, height - 12, 0xbbcbd4);

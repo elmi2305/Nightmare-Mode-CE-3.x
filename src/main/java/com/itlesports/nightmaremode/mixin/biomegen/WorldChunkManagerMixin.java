@@ -1,5 +1,6 @@
 package com.itlesports.nightmaremode.mixin.biomegen;
 
+import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import com.itlesports.nightmaremode.worldgen.OverworldOuterBiomes;
 import com.itlesports.nightmaremode.worldgen.OverworldTierHelper;
 import net.minecraft.src.BiomeGenBase;
@@ -16,17 +17,29 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
+
 @Mixin(WorldChunkManager.class)
 public class WorldChunkManagerMixin {
     @Unique private World nightmareMode$world;
     @Shadow private GenLayer genBiomes;
     @Shadow private GenLayer biomeIndexLayer;
+    @Shadow private List biomesToSpawnIn;
 
     @Inject(method = "<init>(JLnet/minecraft/src/WorldType;)V", at = @At("TAIL"))
     private void installIfhyBiomePipeline(long seed, WorldType worldType, CallbackInfo ci) {
         GenLayer[] layers = IFHYOverworldGenLayer.initializeAllBiomeGenerators(seed, worldType);
         this.genBiomes = layers[0];
         this.biomeIndexLayer = layers[1];
+        for (JourneyBiome type : JourneyBiome.values()) {
+            BiomeGenBase biome = type.biome();
+            if (biome == null) continue;
+            if (type.canSpawnAtStart()) {
+                if (!this.biomesToSpawnIn.contains(biome)) this.biomesToSpawnIn.add(biome);
+            } else {
+                this.biomesToSpawnIn.remove(biome);
+            }
+        }
     }
 
     @Inject(method = "<init>(Lnet/minecraft/src/World;)V", at = @At("TAIL"))
