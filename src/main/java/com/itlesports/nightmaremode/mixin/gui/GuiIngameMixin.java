@@ -78,7 +78,7 @@ public abstract class GuiIngameMixin extends Gui {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         for (int droplet = 0; droplet < 10; ++droplet) {
             int remaining = thirst - droplet * 10;
-            int icon = remaining >= 10 ? 18 : remaining > 0 ? 9 : 0;
+            int icon = remaining > 5 ? 18 : remaining > 0 ? 9 : 0;
             this.drawTexturedModalRect(right - 9 - droplet * 8, y, icon, 0, 9, 9);
         }
         int frame = com.itlesports.nightmaremode.util.JourneyTemperature.icon(this.mc.thePlayer);

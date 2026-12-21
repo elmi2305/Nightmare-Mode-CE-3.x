@@ -11,11 +11,13 @@ import java.util.Random;
 
 public final class BlockJourneyLog extends BlockLog {
     private final int baseWood;
+    public final Item bark;
     @Environment(EnvType.CLIENT) private Icon endIcon;
 
-    public BlockJourneyLog(int id, String name, int baseWood) {
+    public BlockJourneyLog(int id, String name, int baseWood, Item bark) {
         super(id);
         this.baseWood = baseWood;
+        this.bark = bark;
         JourneyBiome.setName(this, name);
     }
 

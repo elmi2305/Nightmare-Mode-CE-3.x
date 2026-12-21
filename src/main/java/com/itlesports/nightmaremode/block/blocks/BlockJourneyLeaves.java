@@ -11,11 +11,8 @@ import java.util.List;
 import java.util.Random;
 
 public final class BlockJourneyLeaves extends BlockLeaves {
-    private final Block sapling;
-
-    public BlockJourneyLeaves(int id, String name, Block sapling) {
+    public BlockJourneyLeaves(int id, String name) {
         super(id);
-        this.sapling = sapling;
         JourneyBiome.setName(this, name);
     }
 
@@ -23,7 +20,12 @@ public final class BlockJourneyLeaves extends BlockLeaves {
 
     @Override
     public int idDropped(int metadata, Random random, int fortune) {
-        return random.nextInt(4) == 0 ? this.sapling.blockID : super.idDropped(metadata, random, fortune);
+        return 0;
+    }
+
+    @Override
+    public void dropBlockAsItemWithChance(World world, int x, int y, int z, int metadata, float chance, int fortune) {
+        // btw leaves emit a sapling directly, even if idDropped returns zero.
     }
 
     @Override

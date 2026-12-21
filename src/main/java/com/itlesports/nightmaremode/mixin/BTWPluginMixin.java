@@ -93,6 +93,9 @@ public abstract class BTWPluginMixin {
         List<EmiStack> sapTapLogs = new ArrayList<>(logs);
         sapTapLogs.add(EmiStack.of(BTWBlocks.bloodWoodLog));
         for (com.itlesports.nightmaremode.worldgen.JourneyBiome tree : com.itlesports.nightmaremode.worldgen.JourneyBiome.values()) {
+            replaceLogInteractionRecipe(registry, tree.name().toLowerCase(java.util.Locale.ROOT) + "_bark_from_chiseling",
+                    logTools, List.of(EmiStack.of(tree.logBlock())), EmiStack.of(tree.logBlock().bark),
+                    "emi.world_interaction.btw.bark_from_chiseling");
             Item resin = com.itlesports.nightmaremode.block.blocks.BlockSapTap.resin(tree.logBlock().blockID);
             if (resin == null) continue;
             sapTapLogs.add(EmiStack.of(tree.logBlock()));

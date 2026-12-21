@@ -299,11 +299,11 @@ public class NMBlocks {
         }
         vulcaniteOre = new BlockExpeditionOre(2634, "ifhyVulcaniteOre", NMItems.rawVulcanite);
         borealiteOre = new BlockExpeditionOre(2635, "ifhyBorealiteOre", NMItems.rawBorealite);
-        charredVent = new NMBlock(2637, Material.rock).setHardness(2.0F).setResistance(5.0F)
+        charredVent = new BlockJourneyTerrain(2637, Material.rock).setHardness(2.0F).setResistance(5.0F)
                 .setPicksEffectiveOn().setStepSound(Block.soundStoneFootstep).setLightValue(0.5F)
                 .setUnlocalizedName("ifhyCharredVent").setTextureName("nightmare:ifhyCharredVent")
                 .setCreativeTab(CreativeTabs.tabBlock);
-        packedGlacialIce = new NMBlock(2638, Material.rock).setHardness(1.2F).setResistance(4.0F)
+        packedGlacialIce = new BlockJourneyTerrain(2638, Material.rock).setHardness(1.2F).setResistance(4.0F)
                 .setPicksEffectiveOn().setStepSound(Block.soundGlassFootstep)
                 .setUnlocalizedName("ifhyPackedGlacialIce").setTextureName("nightmare:ifhyPackedGlacialIce")
                 .setCreativeTab(CreativeTabs.tabBlock);

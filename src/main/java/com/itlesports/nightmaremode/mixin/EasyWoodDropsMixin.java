@@ -15,7 +15,7 @@ public abstract class EasyWoodDropsMixin {
         Block source = Block.blocksList[world.getBlockId(x, y, z)];
         if (!BalanceProfile.isEasy() || world.isRemote || stack == null || source == null || source.blockMaterial != Material.wood
                 || !(stack.itemID == Item.stick.itemID || stack.itemID == NMItems.twig.itemID
-                || stack.itemID == btw.item.BTWItems.bark.itemID || stack.itemID == btw.item.BTWItems.sawDust.itemID)) return stack;
+                || btw.item.BTWTags.barks.test(stack) || stack.itemID == btw.item.BTWItems.sawDust.itemID)) return stack;
         ItemStack result = stack.copy();
         result.stackSize *= 3;
         return result;

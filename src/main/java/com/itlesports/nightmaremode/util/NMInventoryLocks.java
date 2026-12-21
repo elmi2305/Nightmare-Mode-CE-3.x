@@ -91,7 +91,15 @@ public final class NMInventoryLocks {
     }
 
     public static void dropLockedItems(EntityPlayer player, boolean afterDeath) {
-        if (player == null || player.worldObj == null || player.worldObj.isRemote || player.inventory == null) return;
+        dropLockedItems(player, afterDeath, true);
+    }
+
+    public static boolean dropLockedItemsAfterXpLoss(EntityPlayer player) {
+        return dropLockedItems(player, false, false);
+    }
+
+    private static boolean dropLockedItems(EntityPlayer player, boolean afterDeath, boolean protectSoulbound) {
+        if (player == null || player.worldObj == null || player.worldObj.isRemote || player.inventory == null) return false;
 
         boolean changed = false;
         ItemStack[] inventory = player.inventory.mainInventory;
@@ -101,13 +109,14 @@ public final class NMInventoryLocks {
                     ? isMainInventorySlotUnlockedAfterDeath(player, slot)
                     : isMainInventorySlotUnlocked(player, slot))) continue;
 
-            if (isSoulbound(stack)) continue;
+            if (protectSoulbound && isSoulbound(stack)) continue;
 
             inventory[slot] = null;
             player.dropPlayerItemWithRandomChoice(stack, true);
             changed = true;
         }
         if (changed) player.inventory.onInventoryChanged();
+        return changed;
     }
 
     public static boolean isPlayerInventorySlotLocked(Slot slot, EntityPlayer player) {

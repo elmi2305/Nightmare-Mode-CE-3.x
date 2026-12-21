@@ -4,6 +4,7 @@ import api.item.tag.TagInstance;
 import api.item.tag.TagOrStack;
 import btw.crafting.manager.BulkCraftingManager;
 import btw.crafting.recipe.types.BulkRecipe;
+import com.itlesports.nightmaremode.item.items.ItemWaterVessel;
 import com.itlesports.nightmaremode.mixin.accessor.BulkRecipeAccessor;
 import com.itlesports.nightmaremode.skill.SkillLockedCrafting;
 import net.minecraft.src.FurnaceRecipes;
@@ -59,6 +60,14 @@ public final class CauldronBatchCooking {
             for (Recipe recipe : recipes) {
                 next = allocate(contents, reserved, slot, recipe);
                 if (next != null) break;
+            }
+            if (next != null && next.outputs.size() == 1
+                    && contents[slot].getItem() instanceof ItemWaterVessel vessel && vessel.isDirty()) {
+                // only replace the matching purification output, preserving this vessel's remaining drinks.
+                ItemStack clean = vessel.purify(contents[slot]);
+                if (clean.getItem() == next.outputs.get(0).getItem()) {
+                    next = new Batch(next.consumed, List.of(clean));
+                }
             }
             if (next == null && allowFood) {
                 ItemStack output = foodOutput(contents[slot]);

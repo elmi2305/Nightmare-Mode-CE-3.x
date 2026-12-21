@@ -1,6 +1,9 @@
 package com.itlesports.nightmaremode.util;
 
 import btw.community.nightmaremode.NightmareMode;
+import btw.item.BTWItems;
+import btw.item.items.SoupItem;
+import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.skill.SkillTreeData;
 import com.itlesports.nightmaremode.util.elements.NMDamageSource;
 import com.itlesports.nightmaremode.world.BalanceProfile;
@@ -9,6 +12,7 @@ import net.minecraft.src.EnumMovingObjectType;
 import net.minecraft.src.Material;
 import net.minecraft.src.MovingObjectPosition;
 import net.minecraft.src.EntityPlayer;
+import net.minecraft.src.Item;
 import net.minecraft.src.Potion;
 import net.minecraft.src.PotionEffect;
 
@@ -25,6 +29,24 @@ public final class JourneyThirst {
         if (amount <= 0) return;
         player.setData(NightmareMode.THIRST, Math.min(100, level(player) + Math.min(100, amount)));
         if (!player.worldObj.isRemote) player.getData(NightmareMode.SKILL_TREE).dehydrationTicks = 0;
+    }
+
+    public static void afterMeal(EntityPlayer player, Item food) {
+        if (food instanceof SoupItem || food == Item.bowlSoup || food == NMItems.creeperBallSoup) {
+            restore(player, 12);
+            int temperature = player.getData(NightmareMode.TEMPERATURE);
+            if (temperature < 0) player.setData(NightmareMode.TEMPERATURE, Math.min(0, temperature + 3));
+        } else if (food == Item.melon || food == BTWItems.mashedMelon || food == NMItems.honeyMelon) {
+            restore(player, 6);
+        } else if (food == Item.appleRed || food == Item.appleGold || food == NMItems.emeraldApple
+                || food == NMItems.lifeFruit) {
+            restore(player, 4);
+        } else if (food == Item.carrot || food == BTWItems.carrot || food == BTWItems.cookedCarrot
+                || food == Item.goldenCarrot || food == NMItems.mash || food == NMItems.dandelionMush) {
+            restore(player, 2);
+        } else if (food == Item.bucketMilk || food == BTWItems.milkChocolateBucket || food == NMItems.bloodMilk) {
+            restore(player, 15);
+        }
     }
 
     private static boolean vulnerable(EntityPlayer player) {

@@ -25,6 +25,7 @@ import com.itlesports.nightmaremode.skill.WorldSkillData;
 import com.itlesports.nightmaremode.world.BalanceProfile;
 import com.itlesports.nightmaremode.world.ChunkLoaderData;
 import com.itlesports.nightmaremode.world.JourneyProfile;
+import com.itlesports.nightmaremode.worldgen.JourneyBiome;
 import com.itlesports.nightmaremode.tpa.TPACommand;
 import com.itlesports.nightmaremode.underworld.BiomeGenUnderworld;
 import com.itlesports.nightmaremode.underworld.poi.scatteredfeatures.utils.StructureScatteredFeatureStartUnderworld;
@@ -60,7 +61,7 @@ public class NightmareMode extends BTWAddon {
     public static volatile double MSPT = 0.0;
     public static boolean showBetaOverlay = true;
     public static String betaEnvironmentLine = "Testing Environment";
-    public static String betaBuildLine = "Beta Build 5000";
+    public static String betaBuildLine = "Beta Build 5010";
     public static String betaBuildLineDifficulty = BalanceProfile.journeyName(BalanceProfile.active());
     public static String betaDateLine = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, uuuu"));
     public static boolean allSkillsUnlocked = false;
@@ -1194,7 +1195,8 @@ public class NightmareMode extends BTWAddon {
             int var8 = z + rand.nextInt(16);
             this.steelOreGen.generate(world, rand, var6, var7, var8);
         }
-        if (isHillBiome(biome)) {
+        JourneyBiome journey = JourneyBiome.at(biome);
+        if (isHillBiome(biome) || journey == JourneyBiome.CHALK_HILLS) {
             for(int var5 = 0; var5 < 6; ++var5) {
                 int var6 = x + rand.nextInt(16);
                 int var7 = rand.nextInt(36) + 24;
@@ -1202,7 +1204,7 @@ public class NightmareMode extends BTWAddon {
                 this.nickelOreGen.generate(world, rand, var6, var7, var8);
             }
         }
-        if (isDesertBiome(biome)) {
+        if (isDesertBiome(biome) || journey == JourneyBiome.DRY_FLATS) {
             for(int var5 = 0; var5 < 9; ++var5) {
                 int var6 = x + rand.nextInt(16);
                 int var7 = rand.nextInt(40) + 12;
@@ -1213,7 +1215,7 @@ public class NightmareMode extends BTWAddon {
         for (int attempt = 0; attempt < 4; ++attempt) {
             this.potashOreGen.generate(world, rand, x + rand.nextInt(16), 54 + rand.nextInt(26), z + rand.nextInt(16));
         }
-        if (biome == BiomeGenBase.swampland) {
+        if (biome == BiomeGenBase.swampland || journey == JourneyBiome.BOG) {
             for(int var5 = 0; var5 < 7; ++var5) {
                 int var6 = x + rand.nextInt(16);
                 int var7 = rand.nextInt(32) + 16;

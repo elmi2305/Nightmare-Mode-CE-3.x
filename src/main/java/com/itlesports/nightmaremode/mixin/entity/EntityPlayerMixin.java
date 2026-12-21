@@ -100,9 +100,11 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Redirect(method = "onItemUseFinish", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/src/ItemStack;onFoodEaten(Lnet/minecraft/src/World;Lnet/minecraft/src/EntityPlayer;)Lnet/minecraft/src/ItemStack;"))
-    private ItemStack mergeProgressiveOutput(ItemStack input, World world, EntityPlayer player) {
+    private ItemStack finishItemUse(ItemStack input, World world, EntityPlayer player) {
+        Item used = input.getItem();
         ItemStack output = input.onFoodEaten(world, player);
-        this.finishedProgressiveCraft = !world.isRemote && input.getItem() instanceof api.item.items.ProgressiveCraftingItem;
+        if (!world.isRemote) JourneyThirst.afterMeal(player, used);
+        this.finishedProgressiveCraft = !world.isRemote && used instanceof api.item.items.ProgressiveCraftingItem;
         return this.finishedProgressiveCraft ? ProgressiveCraftingInventory.finish(player, input, output) : output;
     }
 
@@ -243,7 +245,10 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Inject(method = "addExperienceLevel", at = @At("TAIL"))
     private void nightmareMode$dropItemsInLockedSlotsAfterExperienceChange(int amount, CallbackInfo ci) {
-        if (amount < 0) NMInventoryLocks.dropLockedItems((EntityPlayer)(Object)this, false);
+        if (amount < 0 && (Object)this instanceof EntityPlayerMP player
+                && NMInventoryLocks.dropLockedItemsAfterXpLoss(player)) {
+            player.sendContainerToPlayer(player.inventoryContainer);
+        }
     }
 
     @ModifyVariable(method = "attackTargetEntityWithCurrentItem", at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 1, allow = 1)
@@ -1301,7 +1306,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         }
         OverworldTierHelper.Region region = OverworldTierHelper.getRegion(this.worldObj, this.posX, this.posZ);
 
-        if (!this.worldObj.isRemote && region == OverworldTierHelper.Region.CRUEL_DESERT
+        if (region == OverworldTierHelper.Region.CRUEL_DESERT && this.worldObj.isDaytime()
                 && !ArmorSetHelper.isProtectedFromDesertHeat(this) && this.ticksExisted % 20 == 0) {
             this.setFire(3);
         }
@@ -1316,7 +1321,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
             int x = MathHelper.floor_double(this.posX);
             int y = MathHelper.floor_double(this.posY + this.getEyeHeight());
             int z = MathHelper.floor_double(this.posZ);
-            if (this.isNearOuterHeatSource(x, y, z)) {
+            if (this.isNearOuterHeatSource(x, y, z, false)) {
                 outerColdExposure = Math.max(0, outerColdExposure - 20);
             } else if (this.worldObj.canBlockSeeTheSky(x, y, z)) {
                 int reinforcedPieces = ArmorSetHelper.getReinforcedIronPieceCount(this);
@@ -1354,7 +1359,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         } else if (this.isWet() || snowContact) {
             ArmorSetHelper.coolCoresteel(this, 4);
         } else if (this.dimension != -1 && !this.isBurning() && !this.handleLavaMovement()
-                && !this.isNearOuterHeatSource(x, y, z)) {
+                && !this.isNearOuterHeatSource(x, y, z, true)) {
             ArmorSetHelper.coolCoresteel(this, 1);
         }
         if (ArmorSetHelper.isWearingCompleteDeadzoneSet(this)) this.extinguish();
@@ -1464,13 +1469,12 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
     }
 
     @Unique
-    private boolean isNearOuterHeatSource(int centerX, int centerY, int centerZ) {
+    private boolean isNearOuterHeatSource(int centerX, int centerY, int centerZ, boolean coresteel) {
         for (int x = centerX - 4; x <= centerX + 4; ++x) {
             for (int y = centerY - 2; y <= centerY + 2; ++y) {
                 for (int z = centerZ - 4; z <= centerZ + 4; ++z) {
                     if (!this.worldObj.blockExists(x, y, z)) continue;
-                    int blockId = this.worldObj.getBlockId(x, y, z);
-                    if (com.itlesports.nightmaremode.util.JourneyTemperature.isHeatSource(blockId)) return true;
+                    if (com.itlesports.nightmaremode.util.JourneyTemperature.isHeatSource(this.worldObj, x, y, z, coresteel)) return true;
                 }
             }
         }

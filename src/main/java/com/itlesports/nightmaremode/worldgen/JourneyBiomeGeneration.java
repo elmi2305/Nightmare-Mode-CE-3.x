@@ -5,6 +5,7 @@ import com.itlesports.nightmaremode.block.blocks.BlockJourneyFlower;
 import net.minecraft.src.BiomeGenBase;
 import net.minecraft.src.Block;
 import net.minecraft.src.World;
+import net.minecraft.src.WorldGenMinable;
 
 import java.util.Random;
 
@@ -63,6 +64,29 @@ public final class JourneyBiomeGeneration {
                         NMBlocks.charredVent.blockID, NMBlocks.packedGlacialIce.blockID, Block.lavaStill.blockID));
     }
 
+    // vanilla already decorates inner biomes. only add exposed ore there.
+    public static void generateOres(World world, int chunkX, int chunkZ, boolean exposed) {
+        int x = chunkX * 16;
+        int z = chunkZ * 16;
+        Random random = new Random(world.getSeed() ^ chunkX * 341873128712L ^ chunkZ * 132897987541L ^ 0x4F524553L);
+        veins(world, random, x, z, exposed, Block.oreCoal, 16, 20, 128);
+        veins(world, random, x, z, exposed, Block.oreIron, 8, 20, 64);
+        veins(world, random, x, z, exposed, Block.oreGold, 8, 2, 32);
+        veins(world, random, x, z, exposed, Block.oreRedstone, 7, 8, 16);
+        veins(world, random, x, z, exposed, Block.oreDiamond, 7, 1, 16);
+        veins(world, random, x, z, exposed, Block.oreLapis, 6, 1, 32);
+    }
+
+    private static void veins(World world, Random random, int x, int z, boolean exposed,
+                              Block ore, int size, int attempts, int height) {
+        WorldGenMinable generator = new WorldGenMinable(ore.blockID, size);
+        if (exposed) generator.setNeedsAirExposure();
+        for (int i = 0; i < attempts; i++) {
+            int y = ore == Block.oreLapis ? random.nextInt(16) + random.nextInt(16) : random.nextInt(height);
+            generator.generate(world, random, x + random.nextInt(16), y, z + random.nextInt(16));
+        }
+    }
+
     public static void decorate(World world, int chunkX, int chunkZ) {
         if (world.provider.dimensionId != 0) return;
         Random random = new Random(world.getSeed() ^ chunkX * 341873128712L ^ chunkZ * 132897987541L ^ 6481710691L);
@@ -76,7 +100,9 @@ public final class JourneyBiomeGeneration {
             growTree(world, random, biome, x, world.getTopSolidOrLiquidBlock(x, z), z);
         }
 
-        if (JourneyBiome.at(world.getBiomeGenForCoords(baseX + 8, baseZ + 8)) == JourneyBiome.CHALK_HILLS) {
+        JourneyBiome center = JourneyBiome.at(world.getBiomeGenForCoords(baseX + 8, baseZ + 8));
+        if (center != null) generateOres(world, chunkX, chunkZ, true);
+        if (center == JourneyBiome.CHALK_HILLS) {
             generatePlatinum(world, random, baseX, baseZ);
         }
 

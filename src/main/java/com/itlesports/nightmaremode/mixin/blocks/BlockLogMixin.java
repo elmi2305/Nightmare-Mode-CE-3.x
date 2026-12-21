@@ -1,6 +1,9 @@
 package com.itlesports.nightmaremode.mixin.blocks;
 
 import api.item.items.AxeItem;
+import com.itlesports.nightmaremode.block.blocks.BlockJourneyLog;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import api.item.items.ToolItem;
 import btw.community.nightmaremode.NightmareMode;
 import btw.item.items.ChiselItem;
@@ -24,6 +27,12 @@ public abstract class BlockLogMixin extends BlockRotatedPillar {
 
     protected BlockLogMixin(int i, Material material) {
         super(i, material);
+    }
+
+    @ModifyArg(method = "convertBlock", at = @At(value = "INVOKE",
+            target = "Lapi/item/util/ItemUtils;ejectStackFromBlockTowardsFacing(Lnet/minecraft/src/World;IIILnet/minecraft/src/ItemStack;I)V"), index = 4)
+    private ItemStack selectBark(ItemStack original) {
+        return (Object)this instanceof BlockJourneyLog log ? new ItemStack(log.bark, original.stackSize) : original;
     }
 
     @Override

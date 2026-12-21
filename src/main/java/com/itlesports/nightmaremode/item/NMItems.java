@@ -1406,6 +1406,19 @@ public class NMItems {
         diamondLeafRake = new ItemLeafRake(3417, EnumToolMaterial.EMERALD, 768, 1.0F, 0.50F, 3).setTextureName("nightmare:ifhyDiamondRake").setUnlocalizedName("ifhyDiamondLeafRake").setCreativeTab(CreativeTabs.tabTools);
     }
 
+    public static Item treeBark(int id, String name, int wood) {
+        Item bark = material(id, name);
+        bark.setBuoyant();
+        bark.setfurnaceburntime(api.crafting.FurnaceBurnTime.KINDLING);
+        switch (wood) {
+            case 1 -> BTWTags.highTanninBarks.add(bark);
+            case 2 -> BTWTags.lowTanninBarks.add(bark);
+            case 3 -> BTWTags.veryHighTanninBarks.add(bark);
+            default -> BTWTags.mediumTanninBarks.add(bark);
+        }
+        return bark;
+    }
+
     private static Item material(int id, String name) {
         return new NMItem(id).setTextureName(NMFields.modID + ":" + name).setUnlocalizedName(name).setCreativeTab(CreativeTabs.tabMaterials);
     }

@@ -1810,13 +1810,13 @@ public abstract class NMInitializer implements AchievementExt {
         Block[] saplings = {BTWBlocks.oakSapling, BTWBlocks.spruceSapling,
                 BTWBlocks.birchSapling, BTWBlocks.jungleSapling};
         for (int type = 0; type < saplings.length; ++type) {
-            cauldron.addRecipe(new ItemStack(saplings[type]), saplingTransmutationInputs(type));
+            cauldron.addRecipe(new ItemStack(saplings[type]), saplingTransmutationInputs(new ItemStack(BTWItems.bark, 4, type)));
         }
     }
 
-    private static ItemStack[] saplingTransmutationInputs(int type) {
+    private static ItemStack[] saplingTransmutationInputs(ItemStack bark) {
         return new ItemStack[]{new ItemStack(BTWBlocks.aestheticVegetation, 1, 2),
-                new ItemStack(BTWItems.bark, 4, type), new ItemStack(Item.dyePowder, 1, 15)};
+                bark, new ItemStack(Item.dyePowder, 1, 15)};
     }
 
     private static void addCisternRecipes(){
@@ -1835,9 +1835,14 @@ public abstract class NMInitializer implements AchievementExt {
         Block[] saplings = {BTWBlocks.oakSapling, BTWBlocks.spruceSapling,
                 BTWBlocks.birchSapling, BTWBlocks.jungleSapling};
         for (int type = 0; type < saplings.length; ++type) {
-            manager.addRecipe(new CisternRecipe(saplingTransmutationInputs(type),
+            manager.addRecipe(new CisternRecipe(saplingTransmutationInputs(new ItemStack(BTWItems.bark, 4, type)),
                     CisternTileEntity.FLUID_WATER, 1, 4, 240,
                     new ItemStack[]{new ItemStack(saplings[type])}));
+        }
+        for (JourneyBiome tree : JourneyBiome.values()) {
+            manager.addRecipe(new CisternRecipe(saplingTransmutationInputs(new ItemStack(tree.logBlock().bark, 4)),
+                    CisternTileEntity.FLUID_WATER, 1, 4, 240,
+                    new ItemStack[]{new ItemStack(tree.saplingBlock())}));
         }
 
         manager.addRecipe(new CisternRecipe(
@@ -5584,9 +5589,9 @@ public abstract class NMInitializer implements AchievementExt {
             int wood = biome.baseWood();
             RecipeManager.addLogChoppingRecipe(
                     new ItemStack(Block.planks, 2, wood),
-                    new ItemStack[]{new ItemStack(BTWItems.bark, 1, wood), new ItemStack(BTWItems.sawDust, 2)},
+                    new ItemStack[]{new ItemStack(biome.logBlock().bark), new ItemStack(BTWItems.sawDust, 2)},
                     new ItemStack(Item.stick, 2),
-                    new ItemStack[]{new ItemStack(BTWItems.bark, 1, wood), new ItemStack(BTWItems.sawDust, 4)},
+                    new ItemStack[]{new ItemStack(biome.logBlock().bark), new ItemStack(BTWItems.sawDust, 4)},
                     new ItemStack(log));
             RecipeManager.addKilnRecipe(new ItemStack(Item.coal, 1, 1), log);
 
@@ -5594,7 +5599,8 @@ public abstract class NMInitializer implements AchievementExt {
             if (vanillaOutput == null) continue;
             ItemStack[] output = new ItemStack[vanillaOutput.length];
             for (int slot = 0; slot < vanillaOutput.length; ++slot) {
-                output[slot] = vanillaOutput[slot].copy();
+                ItemStack drop = vanillaOutput[slot];
+                output[slot] = drop.getItem() == BTWItems.bark ? new ItemStack(biome.logBlock().bark, drop.stackSize) : drop.copy();
             }
             int[] placedMetadata = wood == 0 ? new int[]{0, 4, 8} : new int[]{0, wood, wood | 4, wood | 8};
             saw.addRecipe(output, log, placedMetadata);

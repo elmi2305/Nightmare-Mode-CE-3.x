@@ -124,7 +124,15 @@ public abstract class EntityLivingBaseMixin extends Entity implements CarcassAni
     }
 
     @Shadow public abstract boolean isEntityAlive();
+    @Shadow public abstract BaseAttributeMap getAttributeMap();
     @Shadow public abstract AttributeInstance getEntityAttribute(Attribute attribute);
+
+    @Inject(method = "applyEntityAttributes", at = @At("TAIL"))
+    private void registerInsulationAttribute(CallbackInfo ci) {
+        if (this.getAttributeMap().getAttributeInstance(com.itlesports.nightmaremode.util.JourneyTemperature.INSULATION) == null) {
+            this.getAttributeMap().func_111150_b(com.itlesports.nightmaremode.util.JourneyTemperature.INSULATION);
+        }
+    }
     @Shadow public abstract float getHealth();
     @Shadow public abstract float getMaxHealth();
     @Shadow public abstract void setHealth(float health);

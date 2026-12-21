@@ -233,6 +233,14 @@ public enum JourneyAlloys {
         return false;
     }
 
+    public boolean ownsArmor(Item item) {
+        if (item == null || this.armor == null) return false;
+        for (Item piece : this.armor) {
+            if (piece == item) return true;
+        }
+        return false;
+    }
+
     public boolean ownsTool(ItemStack stack) {
         return stack != null && this.tools.containsValue(stack.getItem());
     }

@@ -94,6 +94,11 @@ public class ChunkProviderGenerateMixin {
     private void suppressOuterDecoration(IChunkProvider provider, int chunkX, int chunkZ, CallbackInfo ci) {
         OverworldTierHelper.Region region = OverworldTierHelper.getRegion(this.worldObj, chunkX * 16 + 8, chunkZ * 16 + 8);
         this.generateOuterOreNode(chunkX, chunkZ, region);
+        // these regions skip population or have an empty biome decorator.
+        if (region == OverworldTierHelper.Region.CRUEL_DESERT || region == OverworldTierHelper.Region.LOST_OCEAN
+                || region == OverworldTierHelper.Region.FROZEN_WASTES) {
+            JourneyBiomeGeneration.generateOres(this.worldObj, chunkX, chunkZ, false);
+        }
         if (region == OverworldTierHelper.Region.CRUEL_DESERT
                 || region == OverworldTierHelper.Region.GREAT_VOID
                 || region == OverworldTierHelper.Region.LOST_OCEAN) {

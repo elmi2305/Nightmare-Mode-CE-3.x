@@ -132,7 +132,8 @@ public final class ItemWaterVessel extends NMItem {
         MovingObjectPosition hit = MiscUtils.getMovingObjectPositionFromPlayerHitWaterAndLava(world, player, true);
         if (hit != null && hit.typeOfHit == EnumMovingObjectType.TILE
                 && world.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) == Material.water) {
-            if (this.unclean != null && this.drinks(stack) == 0
+            int remaining = this.drinks(stack);
+            if (this.unclean != null && (remaining == 0 || player.isSneaking() && remaining < this.capacity)
                     && world.getBlockMetadata(hit.blockX, hit.blockY, hit.blockZ) == 0
                     && MiscUtils.doesWaterHaveValidSource(world, hit.blockX, hit.blockY, hit.blockZ, 128)) {
                 return this.unclean.withWater(stack, this.capacity);

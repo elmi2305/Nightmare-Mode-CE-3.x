@@ -1,6 +1,7 @@
 package com.itlesports.nightmaremode.mixin.entity;
 
 import api.world.WorldUtils;
+import com.itlesports.nightmaremode.mixin.interfaces.DataSyncManagerAccess;
 
 import btw.community.nightmaremode.NightmareMode;
 import btw.item.BTWItems;
@@ -42,6 +43,16 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
     }
 
     @Unique private Boolean lastScaryEventsState;
+    @Unique private int lastSentThirst = -1;
+
+    @Inject(method = "onUpdateEntity", at = @At("TAIL"))
+    private void syncThirstOnChange(CallbackInfo ci) {
+        int thirst = this.getData(NightmareMode.THIRST);
+        if (thirst == this.lastSentThirst) return;
+        DataSyncManagerAccess.nm$syncPlayerData((EntityPlayerMP)(Object)this, this, NightmareMode.THIRST);
+        this.lastSentThirst = thirst;
+    }
+
     @Unique private int lastTesterSettings = -1;
     @Unique private NBTTagCompound lastOverworldPortal;
 
