@@ -113,6 +113,11 @@ public class NMFields {
     public static final int BLOCK_WOOD_CUP = 2461;
     public static final int BLOCK_CUP_OF_SAP = 2462;
     public static final int BLOCK_THICKENED_SAP = 2463;
+    public static final int BLOCK_DIRTY_WOOD_CUP = 2551;
+    public static final int BLOCK_CLAY_CUP = 2552;
+    public static final int BLOCK_DIRTY_CLAY_CUP = 2553;
+    public static final int BLOCK_RAW_CLAY_CUP = 2554;
+    public static final int BLOCK_WATERLEAF_TEA = 2555;
     // icons - registered in TextureMapMixin
     public static Icon ICON_SLURRY;
     public static Icon ICON_BRINE;

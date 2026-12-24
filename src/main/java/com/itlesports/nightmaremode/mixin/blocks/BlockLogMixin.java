@@ -77,7 +77,8 @@ public abstract class BlockLogMixin extends BlockRotatedPillar {
             int leafX = x + LEAF_DX[side];
             int leafY = y + LEAF_DY[side];
             int leafZ = z + LEAF_DZ[side];
-            if (world.getBlockId(leafX, leafY, leafZ) == Block.leaves.blockID
+            Block leafBlock = Block.blocksList[world.getBlockId(leafX, leafY, leafZ)];
+            if (leafBlock != null && leafBlock.isLeafBlock(world, leafX, leafY, leafZ)
                     && (world.getBlockMetadata(leafX, leafY, leafZ) & 4) == 0) {
                 return false;
             }

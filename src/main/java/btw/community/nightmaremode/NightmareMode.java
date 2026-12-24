@@ -60,8 +60,8 @@ public class NightmareMode extends BTWAddon {
     public static boolean enableLightingFix = true;
     public static volatile double MSPT = 0.0;
     public static boolean showBetaOverlay = true;
-    public static String betaEnvironmentLine = "Testing Environment";
-    public static String betaBuildLine = "Beta Build 5010";
+    public static String betaEnvironmentLine = "Open Beta";
+    public static String betaBuildLine = "Build v1.000";
     public static String betaBuildLineDifficulty = BalanceProfile.journeyName(BalanceProfile.active());
     public static String betaDateLine = LocalDate.now().format(DateTimeFormatter.ofPattern("MMMM d, uuuu"));
     public static boolean allSkillsUnlocked = false;
@@ -858,13 +858,13 @@ public class NightmareMode extends BTWAddon {
 
 
     public static final DataEntry.WorldDataEntry<Long> PORTAL_TIME =
-        DataProvider.getBuilder(Long.class)
-                .name("PortalTime")
-                .defaultSupplier(() -> 0L)
-                .readNBT(nbt -> nbt.getLong("PortalTime"))
-                .writeNBT((nbt, v) -> nbt.setLong("PortalTime", v))
-                .global()
-                .build();
+            DataProvider.getBuilder(Long.class)
+                    .name("PortalTime")
+                    .defaultSupplier(() -> 0L)
+                    .readNBT(nbt -> nbt.getLong("PortalTime"))
+                    .writeNBT((nbt, v) -> nbt.setLong("PortalTime", v))
+                    .global()
+                    .build();
 
     public static final DataEntry.WorldDataEntry<Boolean> DRAGON_DEFEATED =
             DataProvider.getBuilder(Boolean.class)
@@ -872,8 +872,8 @@ public class NightmareMode extends BTWAddon {
                     .defaultSupplier(() -> false)
                     .readNBT(nbt -> nbt.getBoolean("DragonDefeated"))
                     .writeNBT((nbt, v) -> nbt.setBoolean("DragonDefeated", v))
-            .global()
-            .build();
+                    .global()
+                    .build();
 
     /** Save metadata for the Journey Mode recent-world title card and collection catalog. */
     public static final DataEntry.WorldDataEntry<JourneyProfile> JOURNEY_PROFILE =

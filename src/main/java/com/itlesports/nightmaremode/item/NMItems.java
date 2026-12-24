@@ -65,16 +65,22 @@ public class NMItems {
     }
 
     static {
-        dirtyWoodCup = new ItemWaterVessel(3535, "ifhyWoodCupDirty", 1, false, false, true, 15);
-        clayCup = waterVessel(3536, "ifhyClayCup", 4, false, false);
+        dirtyWoodCup = new ItemWaterVessel(3535, "ifhyWoodCupDirty", 1, false, false, true, 15)
+                .placeAsBlock(NMFields.BLOCK_DIRTY_WOOD_CUP);
+        clayCup = waterVessel(3536, "ifhyClayCup", 4, false, false)
+                .placeAsBlock(NMFields.BLOCK_CLAY_CUP);
+        clayCup.dirtyVariant().placeAsBlock(NMFields.BLOCK_DIRTY_CLAY_CUP);
         ironBottle = waterVessel(3538, "ifhyIronBottle", 8, false, false);
         diamondBottle = waterVessel(3540, "ifhyDiamondBottle", 24, true, false);
         coresteelBottle = waterVessel(3542, "ifhyCoresteelBottle", 32, true, false);
         steelBottle = waterVessel(3544, "ifhySteelBottle", 48, true, true);
         phaseSteelBottle = waterVessel(3546, "ifhyPhaseSteelBottle", 64, true, true);
-        rawClayCup = material(3548, "ifhyRawClayCup");
+        rawClayCup = new ItemWoodCup(3548, NMFields.BLOCK_RAW_CLAY_CUP)
+                .setUnlocalizedName("ifhyRawClayCup").setTextureName("nightmare:ifhyRawClayCup")
+                .setCreativeTab(CreativeTabs.tabMaterials);
         brewPowder = material(3549, "ifhyBrewPowder");
-        waterleafTea = new ItemWaterVessel(3550, "ifhyWaterleafTea", 1, false, false, false, 30);
+        waterleafTea = new ItemWaterVessel(3550, "ifhyWaterleafTea", 1, false, false, false, 30)
+                .placeAsBlock(NMFields.BLOCK_WATERLEAF_TEA);
         hydrochloricAcid = material(3575, "ifhyHydrochloricAcid");
         bottledAmmonia = material(3576, "ifhyBottledAmmonia");
         for (com.itlesports.nightmaremode.agriculture.JourneyFlower flower

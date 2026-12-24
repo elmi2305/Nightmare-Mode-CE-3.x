@@ -2,7 +2,9 @@ package com.itlesports.nightmaremode.block.blocks.templates;
 
 import api.block.util.Flammability;
 import btw.block.BTWBlocks;
+import btw.community.nightmaremode.NightmareMode;
 import btw.item.BTWItems;
+import com.itlesports.nightmaremode.util.NMUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
@@ -12,6 +14,9 @@ import java.util.Random;
 
 public class BlockCustomLog extends BlockRotatedPillar {
     public static final String[] woodType = new String[]{"void", "flower"};
+    private static final int[] LEAF_DX = {-1, 1, 0, 0, 0, 0};
+    private static final int[] LEAF_DY = {0, 0, -1, 1, 0, 0};
+    private static final int[] LEAF_DZ = {0, 0, 0, 0, -1, 1};
 
     @Environment(value = EnvType.CLIENT)
     private Icon[] sideIcons;
@@ -114,6 +119,58 @@ public class BlockCustomLog extends BlockRotatedPillar {
     @Override
     public int getFurnaceBurnTime(int itemDamage) {
         return BlockWood.getFurnaceBurnTimeByWoodType(itemDamage) * 4;
+    }
+
+    @Override
+    public boolean isFallingBlock() {
+        return NightmareMode.noSkybases || super.isFallingBlock();
+    }
+
+    @Override
+    public void onBlockAdded(World world, int x, int y, int z) {
+        if (NMUtils.shouldWoodBlocksHaveSkybaseGravity(world)) {
+            this.scheduleCheckForFall(world, x, y, z);
+        }
+        super.onBlockAdded(world, x, y, z);
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, int neighborBlockID) {
+        if (NMUtils.shouldWoodBlocksHaveSkybaseGravity(world)) {
+            this.scheduleCheckForFall(world, x, y, z);
+        }
+        super.onNeighborBlockChange(world, x, y, z, neighborBlockID);
+    }
+
+    @Override
+    public void updateTick(World world, int x, int y, int z, Random rand) {
+        if (NMUtils.shouldWoodBlocksHaveSkybaseGravity(world)) {
+            this.checkForFall(world, x, y, z);
+        }
+        super.updateTick(world, x, y, z, rand);
+    }
+
+    @Override
+    protected boolean checkForFall(World world, int x, int y, int z) {
+        for (int side = 0; side < 6; ++side) {
+            int leafX = x + LEAF_DX[side];
+            int leafY = y + LEAF_DY[side];
+            int leafZ = z + LEAF_DZ[side];
+            Block leafBlock = Block.blocksList[world.getBlockId(leafX, leafY, leafZ)];
+            if (leafBlock != null && leafBlock.isLeafBlock(world, leafX, leafY, leafZ)
+                    && (world.getBlockMetadata(leafX, leafY, leafZ) & 4) == 0) {
+                return false;
+            }
+        }
+        return super.checkForFall(world, x, y, z);
+    }
+
+    @Override
+    public int tickRate(World world) {
+        if (NMUtils.shouldWoodBlocksHaveSkybaseGravity(world)) {
+            return 4;
+        }
+        return super.tickRate(world);
     }
 
     @Override

@@ -37,7 +37,7 @@ public final class JourneyRecipes {
         SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMBlocks.ironRainBarrel),
                 new Object[]{"I I", "IWI", "III", 'I', Item.ingotIron, 'W', NMBlocks.woodenRainBarrel}), NMSkillNodes.BRING_IRON_INGOT_8);
         SkillLockedCrafting.requireSkill(RecipeManager.addRecipe(new ItemStack(NMItems.ironBottle),
-                new Object[]{" I ", "I I", " I ", 'I', Item.ingotIron}), NMSkillNodes.BRING_IRON_INGOT_8);
+                new Object[]{"I I", " I ", 'I', Item.ingotIron}), NMSkillNodes.BRING_IRON_INGOT_8);
         SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(new ItemStack(NMItems.diamondBottle),
                 new Object[]{new ItemStack(NMItems.ironBottle), BTWItems.diamondIngot}), NMSkillNodes.BRING_IRON_BOTTLE_1);
         SkillLockedCrafting.requireSkill(RecipeManager.addShapelessRecipe(new ItemStack(NMItems.coresteelBottle),

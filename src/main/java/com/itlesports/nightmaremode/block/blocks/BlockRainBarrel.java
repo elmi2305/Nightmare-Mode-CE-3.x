@@ -17,11 +17,13 @@ public final class BlockRainBarrel extends BlockContainer {
             {WALL, WALL, 0, 1 - WALL, 1, WALL}, {WALL, WALL, 1 - WALL, 1 - WALL, 1, 1}
     };
     private final int capacity;
+    private final int ticksPerUnit;
     @Environment(EnvType.CLIENT) private Icon top;
 
-    public BlockRainBarrel(int id, String name, int capacity, Material material) {
+    public BlockRainBarrel(int id, String name, int capacity, int ticksPerUnit, Material material) {
         super(id, material);
         this.capacity = capacity;
+        this.ticksPerUnit = ticksPerUnit;
         this.setUnlocalizedName(name);
         this.setTextureName("nightmare:" + name);
         this.setCreativeTab(CreativeTabs.tabDecorations);
@@ -29,6 +31,7 @@ public final class BlockRainBarrel extends BlockContainer {
     }
 
     public int capacity() { return this.capacity; }
+    public int ticksPerUnit() { return this.ticksPerUnit; }
     @Override public String getModId() { return NMFields.modID; }
     @Override public TileEntity createNewTileEntity(World world) { return new RainBarrelTileEntity(); }
 

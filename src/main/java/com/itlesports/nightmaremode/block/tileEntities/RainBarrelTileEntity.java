@@ -16,7 +16,7 @@ public final class RainBarrelTileEntity extends TileEntity {
         if (!(block instanceof BlockRainBarrel barrel)) return;
         if (!this.surfaceInitialized) this.updateSurface(barrel);
         if (this.water >= barrel.capacity() || !this.worldObj.isRainingAtPos(this.xCoord, this.yCoord + 1, this.zCoord)) return;
-        if (++this.rainTicks >= 20) {
+        if (++this.rainTicks >= barrel.ticksPerUnit()) {
             this.rainTicks = 0;
             ++this.water;
             this.onInventoryChanged();
@@ -49,10 +49,12 @@ public final class RainBarrelTileEntity extends TileEntity {
     @Override public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         this.water = Math.max(0, Math.min(512, tag.getInteger("WaterUnits")));
+        this.rainTicks = Math.max(0, tag.getInteger("RainTicks"));
     }
 
     @Override public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setInteger("WaterUnits", this.water);
+        tag.setInteger("RainTicks", this.rainTicks);
     }
 }

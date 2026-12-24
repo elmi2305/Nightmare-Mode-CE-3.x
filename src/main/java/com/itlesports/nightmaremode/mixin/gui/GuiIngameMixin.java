@@ -593,8 +593,8 @@ public abstract class GuiIngameMixin extends Gui {
 
         String[] lines = {
                 NightmareMode.betaEnvironmentLine + " - " + NightmareMode.betaBuildLineDifficulty,
-                NightmareMode.betaBuildLine,
-                NightmareMode.betaDateLine
+                NightmareMode.betaBuildLine
+//                , NightmareMode.betaDateLine
         };
 
         for (int lineIndex = 0; lineIndex < lines.length; lineIndex++) {

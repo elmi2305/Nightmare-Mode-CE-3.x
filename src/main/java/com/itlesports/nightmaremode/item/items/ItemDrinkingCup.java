@@ -52,16 +52,25 @@ public final class ItemDrinkingCup extends ItemWoodCup {
         return player.capabilities.isCreativeMode ? stack : exchangeOne(player, stack, new ItemStack(this));
     }
 
+    private boolean isScoopingWater(World world, EntityPlayer player, ItemStack stack) {
+        if (stack.getItemDamage() != 0 || player == null) return false;
+        MovingObjectPosition hit = MiscUtils.getMovingObjectPositionFromPlayerHitWaterAndLava(world, player, true);
+        return hit != null && hit.typeOfHit == EnumMovingObjectType.TILE
+                && world.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) == Material.water;
+    }
+
     @Override
     public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z,
                              int side, float hitX, float hitY, float hitZ) {
-        return stack.getItemDamage() == 0 && super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
+        return !this.isScoopingWater(world, player, stack)
+                && super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
     }
 
     @Override
     public boolean canPlaceItemBlockOnSide(World world, int x, int y, int z, int side,
                                            EntityPlayer player, ItemStack stack) {
-        return stack.getItemDamage() == 0 && super.canPlaceItemBlockOnSide(world, x, y, z, side, player, stack);
+        return !this.isScoopingWater(world, player, stack)
+                && super.canPlaceItemBlockOnSide(world, x, y, z, side, player, stack);
     }
 
     @Override public String getUnlocalizedName(ItemStack stack) {

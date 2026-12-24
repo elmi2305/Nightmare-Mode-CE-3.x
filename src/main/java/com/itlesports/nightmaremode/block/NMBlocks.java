@@ -135,6 +135,11 @@ public class NMBlocks {
     public static Block woodCup;
     public static Block cupOfSap;
     public static Block thickenedSap;
+    public static Block dirtyWoodCup;
+    public static Block clayCup;
+    public static Block dirtyClayCup;
+    public static Block rawClayCup;
+    public static Block waterleafTea;
     public static Block stoneAnvil;
     public static Block glassAnvil;
     public static Block diamondAnvil;
@@ -263,9 +268,9 @@ public class NMBlocks {
             alloy.bindStorage(storage);
             if (alloy == JourneyAlloys.PLATINUM) platinumBlock = storage;
         }
-        woodenRainBarrel = new BlockRainBarrel(2472, "ifhyWoodenRainBarrel", 64, Material.wood);
-        stoneRainBarrel = new BlockRainBarrel(2473, "ifhyStoneRainBarrel", 4, Material.rock);
-        ironRainBarrel = new BlockRainBarrel(2474, "ifhyIronRainBarrel", 512, Material.iron);
+        woodenRainBarrel = new BlockRainBarrel(2472, "ifhyWoodenRainBarrel", 64, 1500, Material.wood);
+        stoneRainBarrel = new BlockRainBarrel(2473, "ifhyStoneRainBarrel", 4, 900, Material.rock);
+        ironRainBarrel = new BlockRainBarrel(2474, "ifhyIronRainBarrel", 512, 2400, Material.iron);
         batchGovernor = new BlockBatchGovernor(2540).setCreativeTab(null).hideFromEMI();
         Item.itemsList[batchGovernor.blockID] = new NMItemBlock(batchGovernor.blockID - 256).hideFromEMI();
         // reserve the retired prototype id for existing stacks and saved emi entries.
@@ -323,12 +328,28 @@ public class NMBlocks {
         sapTap = new BlockSapTap(2402);
         Item.itemsList[sapTap.blockID] = new NMItemBlock(NMBlocks.sapTap.blockID - 256);
 
-        woodCup = new BlockWoodCup(NMFields.BLOCK_WOOD_CUP, NMItems.woodCup.itemID, "ifhyWoodCup", null);
+        woodCup = new BlockWoodCup(NMFields.BLOCK_WOOD_CUP, NMItems.woodCup.itemID, "ifhyWoodCup",
+                "nightmare:ifhyWoodCup", null, true, -1, 1, Block.soundWoodFootstep);
         cupOfSap = new BlockWoodCup(NMFields.BLOCK_CUP_OF_SAP, NMItems.cupOfSap.itemID, "ifhyCupOfSap", "nightmare:ifhyCupOfSap");
         thickenedSap = new BlockWoodCup(NMFields.BLOCK_THICKENED_SAP, NMItems.thickenedSap.itemID, "ifhyThickenedSap", "nightmare:ifhyThickenedSap");
+        dirtyWoodCup = new BlockWoodCup(NMFields.BLOCK_DIRTY_WOOD_CUP, NMItems.dirtyWoodCup.itemID, "ifhyWoodCupDirty",
+                "nightmare:ifhyWoodCup", null, true, 0x7A5C38, 1, Block.soundWoodFootstep);
+        clayCup = new BlockWoodCup(NMFields.BLOCK_CLAY_CUP, NMItems.clayCup.itemID, "ifhyClayCup",
+                "minecraft:hardened_clay", null, true, -1, 4, Block.soundStoneFootstep);
+        dirtyClayCup = new BlockWoodCup(NMFields.BLOCK_DIRTY_CLAY_CUP, NMItems.clayCup.dirtyVariant().itemID, "ifhyClayCupDirty",
+                "minecraft:hardened_clay", null, true, 0x7A5C38, 4, Block.soundStoneFootstep);
+        rawClayCup = new BlockWoodCup(NMFields.BLOCK_RAW_CLAY_CUP, NMItems.rawClayCup.itemID, "ifhyRawClayCup",
+                "minecraft:clay", null, false, 0xFFFFFF, 0, Block.soundGravelFootstep);
+        waterleafTea = new BlockWoodCup(NMFields.BLOCK_WATERLEAF_TEA, NMItems.waterleafTea.itemID, "ifhyWaterleafTea",
+                "nightmare:ifhyWoodCup", null, true, 0x6E9C3C, 1, Block.soundWoodFootstep);
         Item.itemsList[woodCup.blockID] = new NMItemBlock(woodCup.blockID - 256).hideFromEMI();
         Item.itemsList[cupOfSap.blockID] = new NMItemBlock(cupOfSap.blockID - 256).hideFromEMI();
         Item.itemsList[thickenedSap.blockID] = new NMItemBlock(thickenedSap.blockID - 256).hideFromEMI();
+        Item.itemsList[dirtyWoodCup.blockID] = new NMItemBlock(dirtyWoodCup.blockID - 256).hideFromEMI();
+        Item.itemsList[clayCup.blockID] = new NMItemBlock(clayCup.blockID - 256).hideFromEMI();
+        Item.itemsList[dirtyClayCup.blockID] = new NMItemBlock(dirtyClayCup.blockID - 256).hideFromEMI();
+        Item.itemsList[rawClayCup.blockID] = new NMItemBlock(rawClayCup.blockID - 256).hideFromEMI();
+        Item.itemsList[waterleafTea.blockID] = new NMItemBlock(waterleafTea.blockID - 256).hideFromEMI();
 
         ironBloom = new BlockIronBloom(NMFields.BLOCK_IRON_BLOOM);
         Item.itemsList[ironBloom.blockID] = new NMItemBlock(NMBlocks.ironBloom.blockID - 256).hideFromEMI();

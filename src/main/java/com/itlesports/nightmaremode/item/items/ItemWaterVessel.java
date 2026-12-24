@@ -20,6 +20,7 @@ public final class ItemWaterVessel extends NMItem {
     private final int hydration;
     private ItemWaterVessel clean;
     private ItemWaterVessel unclean;
+    private int placedBlockId;
     @Environment(EnvType.CLIENT) private Icon filledIcon;
 
     public ItemWaterVessel(int id, String name, int capacity, boolean fireproof, boolean infusable,
@@ -42,6 +43,16 @@ public final class ItemWaterVessel extends NMItem {
         this.unclean = dirtyVessel;
         dirtyVessel.clean = this;
         dirtyVessel.unclean = dirtyVessel;
+    }
+
+    public ItemWaterVessel placeAsBlock(int blockId) {
+        this.placedBlockId = blockId;
+        return this;
+    }
+
+    public ItemStack stackWithDrinks(int drinks) {
+        int min = this.dirty || this == NMItems.waterleafTea ? 1 : 0;
+        return this.withWater(new ItemStack(this), Math.max(min, Math.min(this.capacity, drinks)));
     }
 
     public boolean isFireproof() { return this.fireproof; }
@@ -126,6 +137,52 @@ public final class ItemWaterVessel extends NMItem {
         return super.getUnlocalizedName(stack) + (!this.dirty && this.clean != null && this.drinks(stack) > 0 ? ".filled" : "");
     }
     @Override public EnumAction getItemUseAction(ItemStack stack) { return EnumAction.drink; }
+
+    @Override
+    public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z,
+                             int side, float hitX, float hitY, float hitZ) {
+        if (this.placedBlockId <= 0 || stack == null || stack.stackSize <= 0
+                || (player != null && player.isUsingSpecialKey())) return false;
+        int remaining = this.drinks(stack);
+        if (player != null && this.unclean != null
+                && (remaining == 0 || (player.isSneaking() && remaining < this.capacity))) {
+            MovingObjectPosition hit = MiscUtils.getMovingObjectPositionFromPlayerHitWaterAndLava(world, player, true);
+            if (hit != null && hit.typeOfHit == EnumMovingObjectType.TILE
+                    && world.getBlockMaterial(hit.blockX, hit.blockY, hit.blockZ) == Material.water) {
+                return false;
+            }
+        }
+        int blockId = world.getBlockId(x, y, z);
+        if (blockId == Block.snow.blockID && (world.getBlockMetadata(x, y, z) & 7) < 1) {
+            side = 1;
+        } else if (blockId != Block.vine.blockID && blockId != Block.tallGrass.blockID
+                && blockId != Block.deadBush.blockID) {
+            if (side == 0) --y;
+            if (side == 1) ++y;
+            if (side == 2) --z;
+            if (side == 3) ++z;
+            if (side == 4) --x;
+            if (side == 5) ++x;
+        }
+        if (player != null && !player.canPlayerEdit(x, y, z, side, stack)) return false;
+        Block target = Block.blocksList[this.placedBlockId];
+        if (target == null || world.getBlockMaterial(x, y, z).isLiquid()
+                || !world.canPlaceEntityOnSide(this.placedBlockId, x, y, z, false, side, player, stack)
+                || !target.canPlaceBlockAt(world, x, y, z)) {
+            return false;
+        }
+        if (world.setBlock(x, y, z, this.placedBlockId, remaining, 3)) {
+            if (world.getBlockId(x, y, z) == this.placedBlockId) {
+                if (player != null) target.onBlockPlacedBy(world, x, y, z, player, stack);
+                target.onPostBlockPlaced(world, x, y, z, remaining);
+            }
+            world.playSoundEffect(x + 0.5F, y + 0.5F, z + 0.5F, target.stepSound.getPlaceSound(),
+                    (target.stepSound.getVolume() + 1.0F) / 2.0F, target.stepSound.getPitch() * 0.8F);
+            if (player == null || !player.capabilities.isCreativeMode) --stack.stackSize;
+            return true;
+        }
+        return false;
+    }
 
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
