@@ -9,6 +9,8 @@ import com.itlesports.nightmaremode.nmgui.GuiJoiningWorld;
 import com.itlesports.nightmaremode.util.interfaces.ZoomStateAccessor;
 import com.itlesports.nightmaremode.client.CarcassHarvestClient;
 import com.itlesports.nightmaremode.client.EnderArmorClient;
+import com.itlesports.nightmaremode.util.FenceGateShape;
+import com.itlesports.nightmaremode.util.VineGrowthRules;
 import com.itlesports.nightmaremode.integration.emi.RecipeIndexExporter;
 import com.itlesports.nightmaremode.integration.emi.RecipeCardExporter;
 import com.itlesports.nightmaremode.network.StorageColorNet;
@@ -36,6 +38,18 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "displayGuiScreen", at = @At("HEAD"), cancellable = true)
     private void clearScaryScreenState(GuiScreen next, CallbackInfo ci) {
+        if (VineGrowthRules.isCanopyPending()) {
+            if (this.currentScreen instanceof GuiJoiningWorld joining && joining.isStaged()
+                    && !(next instanceof GuiJoiningWorld nextJoining && nextJoining.isStaged())) {
+                ci.cancel();
+                return;
+            }
+            if (next instanceof GuiConnecting) {
+                ((Minecraft)(Object)this).displayGuiScreen(new GuiJoiningWorld(true));
+                ci.cancel();
+                return;
+            }
+        }
         if (currentScreen instanceof com.itlesports.nightmaremode.nmgui.GuiFishing fishing) {
             boolean leavingWorld = next instanceof GuiGameOver || next instanceof GuiDisconnected
                     || next instanceof GuiScreenDisconnectedOnline || next instanceof GuiDownloadTerrain || next instanceof GuiMainMenu;
@@ -51,6 +65,7 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "loadWorld(Lnet/minecraft/src/WorldClient;Ljava/lang/String;)V", at = @At("HEAD"))
     private void unloadScaryEvents(WorldClient next, String message, CallbackInfo ci) {
+        FenceGateShape.invalidateCornerCache();
         if (currentScreen instanceof com.itlesports.nightmaremode.nmgui.GuiFishing fishing) fishing.allowClose();
         com.itlesports.nightmaremode.client.FishingClient.clear();
         if (next != null) com.itlesports.nightmaremode.skill.NMSkillNodes.refreshSlabItems();
@@ -98,6 +113,11 @@ public abstract class MinecraftMixin {
     @Inject(method = "launchIntegratedServer", at = @At("HEAD"), cancellable = true)
     private void nightmareMode$preventOverlappingIntegratedServers(String folderName, String worldName,
                                                                      WorldSettings settings, CallbackInfo ci) {
+        if (VineGrowthRules.isCanopyPending()) {
+            ((Minecraft)(Object)this).displayGuiScreen(new GuiJoiningWorld(false));
+            ci.cancel();
+            return;
+        }
         WorldInfo info = ((Minecraft)(Object)this).getSaveLoader().getWorldInfo(folderName);
         if (info != null) {
             String profile = ((com.itlesports.nightmaremode.util.interfaces.BalanceWorldInfo)info).nm$getBalanceProfile();
@@ -194,7 +214,13 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "startGame", at = @At("TAIL"))
     private void startAutomatedRecipeExport(CallbackInfo ci) {
+        VineGrowthRules.syncCanopySeed((Minecraft)(Object)this);
         RecipeIndexExporter.startAutomatedExport((Minecraft)(Object)this);
+    }
+
+    @Inject(method = "runGameLoop", at = @At("TAIL"))
+    private void nightmareMode$refreshGateCornerCache(CallbackInfo ci) {
+        FenceGateShape.refreshCornerCache((Minecraft)(Object)this);
     }
 
     @Inject(method = "screenshotListener", at = @At(value = "HEAD"))

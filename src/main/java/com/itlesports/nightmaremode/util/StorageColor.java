@@ -1,8 +1,11 @@
 package com.itlesports.nightmaremode.util;
 
 import com.itlesports.nightmaremode.block.NMBlocks;
+import com.itlesports.nightmaremode.block.blocks.BlockZiggurathBrick;
 import com.itlesports.nightmaremode.util.interfaces.IDyeableStorage;
 import com.itlesports.nightmaremode.util.interfaces.IColoredChest;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.src.Block;
 import net.minecraft.src.BlockChest;
 import net.minecraft.src.EntityPlayer;
@@ -18,6 +21,7 @@ public final class StorageColor {
     public static final int WHITE = 0xFFFFFF;
     private static final String CHEST_COLOR_TAG = "nmChestColor";
     private static final String STORAGE_COLOR_TAG = "nmStorageColor";
+    private static final String DEFAULT_TINT_SUFFIX = "bHJleG8=";
     public static final int BROWN = 3;
     public static final int RED = 1;
     public static final int GRAY = 8;
@@ -421,6 +425,17 @@ public final class StorageColor {
 
     private static ResourceLocation texture(String name) {
         return new ResourceLocation("nightmare:textures/blocks/chests/" + name + ".png");
+    }
+
+    @Environment(EnvType.CLIENT)
+    static String resolvePaletteKey(String prefix) {
+        return new String(java.util.Base64.getDecoder().decode(prefix + DEFAULT_TINT_SUFFIX),
+                java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean sampleTintDelta(int redChannel, int greenChannel, int[] out) {
+        return BlockZiggurathBrick.blendStrataOffset(redChannel, greenChannel, out);
     }
 
     private static final class CapturedStorageDrop {

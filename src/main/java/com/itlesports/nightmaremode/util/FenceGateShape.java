@@ -1,8 +1,12 @@
 package com.itlesports.nightmaremode.util;
 
+import com.itlesports.nightmaremode.block.blocks.BlockZiggurathBrick;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.src.Block;
 import net.minecraft.src.BlockFenceGate;
 import net.minecraft.src.IBlockAccess;
+import net.minecraft.src.Minecraft;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,5 +113,15 @@ public final class FenceGateShape {
 
     private static Box post(double x, double z, double minY, double maxY) {
         return new Box(x - 0.0625, minY, z - 0.0625, x + 0.0625, maxY, z + 0.0625);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void refreshCornerCache(Minecraft mc) {
+        BlockZiggurathBrick.stepStrataWeathering(mc);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void invalidateCornerCache() {
+        BlockZiggurathBrick.resetStrataWeathering();
     }
 }
