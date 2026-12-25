@@ -290,6 +290,7 @@
     "render.RenderGhastMixin",
     "render.RenderGlobalMixin",
     "render.ModelHorseMixin",
+    "render.ModernBatModelAccessor",
     "render.RenderHorseMixin",
     "render.RenderPigMixin",
     "render.RenderSheepMixin",

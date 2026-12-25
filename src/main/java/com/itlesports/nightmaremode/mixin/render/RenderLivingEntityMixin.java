@@ -45,7 +45,7 @@ public abstract class RenderLivingEntityMixin {
             target = "Lnet/minecraft/src/RendererLivingEntity;renderEquippedItems(Lnet/minecraft/src/EntityLivingBase;F)V"))
     private void renderHolidayHat(EntityLivingBase entity, double x, double y, double z, float yaw, float partialTicks, CallbackInfo ci) {
         if (NMChristmasUtils.isChristmasActive()) {
-            ModelChristmasHat.renderHatsOnModel(entity, this.mainModel, 0.0625F);
+            ModelChristmasHat.renderHatsOnModel(entity, this.mainModel, 0.0625F, partialTicks);
         }
     }
 }

@@ -1,10 +1,12 @@
 package com.itlesports.nightmaremode.rendering.entities.models;
 
+import btw.entity.model.DireWolfModel;
 import com.itlesports.nightmaremode.entity.EntityBloodAltar;
 import com.itlesports.nightmaremode.entity.underworld.EntityBlackHole;
 import com.itlesports.nightmaremode.entity.underworld.EntityPollenCloud;
 import com.itlesports.nightmaremode.entity.underworld.EntityRift;
 import com.itlesports.nightmaremode.entity.underworld.EntityRitualPortal;
+import com.itlesports.nightmaremode.mixin.render.ModernBatModelAccessor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
@@ -54,7 +56,7 @@ public class ModelChristmasHat extends ModelBase {
         return !entity.isInvisible();
     }
 
-    public static void renderHatsOnModel(EntityLivingBase entity, ModelBase model, float scale) {
+    public static void renderHatsOnModel(EntityLivingBase entity, ModelBase model, float scale, float partialTicks) {
         if (model == null || !shouldWearHat(entity)) return;
 
         boolean horse = model instanceof HorsePose && entity instanceof EntityHorse;
@@ -84,6 +86,17 @@ public class ModelChristmasHat extends ModelBase {
             }
         }
 
+        // these models pop their local transforms before the equipment pass
+        if (model instanceof ModelGhast) {
+            GL11.glTranslatef(0, 0.6F, 0);
+        } else if (model instanceof ModelDragon && entity instanceof EntityDragon dragon) {
+            float phase = dragon.prevAnimTime + (dragon.animTime - dragon.prevAnimTime) * partialTicks;
+            float wave = (float) Math.sin(phase * (float) Math.PI * 2 - 1) + 1;
+            float bob = (wave * wave + 2 * wave) * 0.05F;
+            GL11.glTranslatef(0, bob - 2, -3);
+            GL11.glRotatef(bob * 2, 1, 0, 0);
+        }
+
         ModelChristmasHat hat = getInstance();
         if (horse) {
             ((HorsePose) model).nm$applyHorseHeadPose((EntityHorse) entity, scale);
@@ -97,7 +110,7 @@ public class ModelChristmasHat extends ModelBase {
         } else {
             for (ModelRenderer head : heads) {
                 if (head == null || !head.showModel || head.isHidden) continue;
-                renderHatOnPart(head, hat, scale);
+                renderHatOnPart(head, hat, scale, model instanceof ModelSnowMan);
             }
         }
 
@@ -108,7 +121,7 @@ public class ModelChristmasHat extends ModelBase {
         void nm$applyHorseHeadPose(EntityHorse horse, float scale);
     }
 
-    private static void renderHatOnPart(ModelRenderer part, ModelChristmasHat hat, float scale) {
+    private static void renderHatOnPart(ModelRenderer part, ModelChristmasHat hat, float scale, boolean pumpkin) {
         // pick the largest-volume box in cubeList so horns/ears (like on cows) don't push the hat too high!
         ModelBox mainBox = null;
         float bestVol = -1.0F;
@@ -143,6 +156,9 @@ public class ModelChristmasHat extends ModelBase {
             }
         }
 
+        // the pumpkin is ten pixels tall, centered 5.5 pixels above the pivot
+        if (pumpkin) topY = -11.5F;
+
         GL11.glPushMatrix();
         part.postRender(scale);
         GL11.glTranslatef(cx * scale, topY * scale, cz * scale);
@@ -165,6 +181,8 @@ public class ModelChristmasHat extends ModelBase {
         if (model instanceof ModelSnowMan m) return Collections.singletonList(m.head);
         if (model instanceof ModelSquid m) return Collections.singletonList(m.squidBody);
         if (model instanceof ModelSkeletonHead m) return Collections.singletonList(m.skeletonHead);
+        if (model instanceof DireWolfModel m) return Collections.singletonList(m.modelHeadMain);
+        if (model instanceof ModernBatModelAccessor bat) return Collections.singletonList(bat.nm$getBatHead());
         if (model instanceof ModelBat m) return Collections.singletonList(m.batHead);
         if (model instanceof ModelBlaze m) return Collections.singletonList(m.blazeHead);
         if (model instanceof ModelDragon m) return Collections.singletonList(m.head);
