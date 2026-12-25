@@ -87,12 +87,15 @@ public class ChristmasPresentLoot {
     private static ChristmasPresentRarity rollItemTier(ChristmasPresentRarity presentRarity, boolean isNight, boolean wearingSantaHat, Random rand) {
         int base = presentRarity.getId();
         int roll = rand.nextInt(100);
-        int upgradeBonus = (isNight ? 14 : 0) + (wearingSantaHat ? 12 : 0);
+        int upgradeChance = 6 + (isNight ? 5 : 0) + (wearingSantaHat ? 6 : 0);
+        if (base == 4) {
+            upgradeChance /= 2; // keep mythical upgrades genuinely rare
+        }
 
         int tier = base;
-        if (roll < 16 + upgradeBonus && tier < 5) {
+        if (roll < upgradeChance && tier < 5) {
             tier++;
-        } else if (roll > 86 - (isNight ? 6 : 0) && tier > 0 && !wearingSantaHat) {
+        } else if (roll >= 86 + (isNight ? 4 : 0) && tier > 0 && !wearingSantaHat) {
             tier--;
         }
         return ChristmasPresentRarity.fromId(tier);
@@ -232,11 +235,11 @@ public class ChristmasPresentLoot {
                 pool.add(16, new ItemStack(NMItems.fruitDamage, 1));
                 pool.add(22, new ItemStack(NMItems.fruitJump, 1));
                 pool.add(16, new ItemStack(NMItems.fruitResist, 1));
-                pool.add(120, new ItemStack(NMItems.diamondNugget, 1 + rand.nextInt(3)));
-                pool.add(120, new ItemStack(NMItems.emeraldNugget, 1 + rand.nextInt(3)));
-                pool.add(100, new ItemStack(Item.goldNugget, 3 + rand.nextInt(5)));
-                pool.add(120, new ItemStack(Item.ingotIron, 1 + rand.nextInt(3)));
-                pool.add(120, new ItemStack(Item.ingotGold, 1 + rand.nextInt(2)));
+                pool.add(55, new ItemStack(NMItems.diamondNugget, 1 + rand.nextInt(2)));
+                pool.add(55, new ItemStack(NMItems.emeraldNugget, 1 + rand.nextInt(2)));
+                pool.add(70, new ItemStack(Item.goldNugget, 2 + rand.nextInt(4)));
+                pool.add(45, new ItemStack(Item.ingotIron, 1 + rand.nextInt(2)));
+                pool.add(45, new ItemStack(Item.ingotGold, 1));
                 pool.add(100, new ItemStack(NMItems.obsidianShard, 2 + rand.nextInt(4)));
                 pool.add(85, new ItemStack(Block.obsidian, 1 + rand.nextInt(2), 1)); // crude obsidian
                 pool.add(70, new ItemStack(BTWBlocks.lightningRod, 1));
@@ -261,10 +264,10 @@ public class ChristmasPresentLoot {
                     pool.add(55, new ItemStack(NMBlocks.steelLocker, 1));
                 }
 
-                pool.add(70, new ItemStack(BTWItems.milkChocolateBucket, 1));
-                pool.add(55, new ItemStack(Item.bucketLava, 1));
-                pool.add(25, new ItemStack(Block.enchantmentTable, 1));
-                pool.add(25, new ItemStack(Block.brewingStand, 1));
+                pool.add(50, new ItemStack(BTWItems.milkChocolateBucket, 1));
+                pool.add(25, new ItemStack(Item.bucketLava, 1));
+                pool.add(12, new ItemStack(Block.enchantmentTable, 1));
+                pool.add(12, new ItemStack(Block.brewingStand, 1));
                 pool.add(45, new ItemStack(NMBlocks.comfyBed, 1));
                 pool.add(70, new ItemStack(NMItems.lightningBolt, 1));
                 pool.add(6, new ItemStack(NMItems.infiniteCrudeTorch, 1));
@@ -301,20 +304,20 @@ public class ChristmasPresentLoot {
                 pool.add(28, new ItemStack(NMItems.fruitJump, 1));
                 pool.add(22, new ItemStack(NMItems.fruitResist, 1));
                 pool.add(110, new ItemStack(NMItems.teleportSnowball, 4 + rand.nextInt(4)));
-                pool.add(120, new ItemStack(NMItems.diamondNugget, 3 + rand.nextInt(4)));
-                pool.add(120, new ItemStack(NMItems.emeraldNugget, 3 + rand.nextInt(4)));
+                pool.add(60, new ItemStack(NMItems.diamondNugget, 2 + rand.nextInt(2)));
+                pool.add(60, new ItemStack(NMItems.emeraldNugget, 2 + rand.nextInt(2)));
                 pool.add(75, randomArcaneScroll(rand));
                 if (progress == NMFields.PREHARDMODE) {
-                    pool.add(120, new ItemStack(Item.silk, 2 + rand.nextInt(2)));
-                    pool.add(120, new ItemStack(Item.ingotIron, 2 + rand.nextInt(3)));
-                    pool.add(120, new ItemStack(Item.ingotGold, 2 + rand.nextInt(2)));
-                    pool.add(120, new ItemStack(BTWItems.gear, 2 + rand.nextInt(3)));
+                    pool.add(90, new ItemStack(Item.silk, 1 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(Item.ingotIron, 1 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(Item.ingotGold, 1 + rand.nextInt(2)));
+                    pool.add(80, new ItemStack(BTWItems.gear, 1 + rand.nextInt(2)));
                 } else {
-                    pool.add(120, new ItemStack(BTWItems.steelNugget, 2 + rand.nextInt(3)));
-                    pool.add(120, new ItemStack(BTWItems.diamondIngot, 1 + rand.nextInt(2)));
-                    pool.add(100, new ItemStack(NMItems.bloodOrb, 2 + rand.nextInt(3)));
-                    pool.add(85, new ItemStack(Item.diamond, 1));
-                    pool.add(55, new ItemStack(NMBlocks.bloodChest, 1));
+                    pool.add(70, new ItemStack(BTWItems.steelNugget, 1 + rand.nextInt(3)));
+                    pool.add(55, new ItemStack(BTWItems.diamondIngot, 1));
+                    pool.add(75, new ItemStack(NMItems.bloodOrb, 1 + rand.nextInt(2)));
+                    pool.add(45, new ItemStack(Item.diamond, 1));
+                    pool.add(40, new ItemStack(NMBlocks.bloodChest, 1));
                 }
                 if (progress >= NMFields.POSTWITHER) {
                     pool.add(85, new ItemStack(NMItems.bloodIngot, 1));
@@ -365,21 +368,21 @@ public class ChristmasPresentLoot {
                 pool.add(28, new ItemStack(NMItems.fruitDamage, 1 + rand.nextInt(2)));
                 pool.add(35, new ItemStack(NMItems.fruitJump, 1 + rand.nextInt(2)));
                 pool.add(28, new ItemStack(NMItems.fruitResist, 1 + rand.nextInt(2)));
-                pool.add(120, new ItemStack(NMItems.diamondNugget, 5 + rand.nextInt(4)));
-                pool.add(120, new ItemStack(NMItems.emeraldNugget, 5 + rand.nextInt(4)));
+                pool.add(65, new ItemStack(NMItems.diamondNugget, 3 + rand.nextInt(3)));
+                pool.add(65, new ItemStack(NMItems.emeraldNugget, 3 + rand.nextInt(3)));
                 if (progress == NMFields.PREHARDMODE) {
-                    pool.add(120, new ItemStack(BTWItems.tannedLeather, 4 + rand.nextInt(4)));
-                    pool.add(120, new ItemStack(Item.ingotIron, 5 + rand.nextInt(4)));
-                    pool.add(120, new ItemStack(Item.ingotGold, 4 + rand.nextInt(3)));
+                    pool.add(80, new ItemStack(BTWItems.tannedLeather, 2 + rand.nextInt(3)));
+                    pool.add(60, new ItemStack(Item.ingotIron, 2 + rand.nextInt(3)));
+                    pool.add(60, new ItemStack(Item.ingotGold, 2 + rand.nextInt(2)));
                 } else if (progress == NMFields.HARDMODE) {
-                    pool.add(120, new ItemStack(BTWItems.diamondIngot, 2 + rand.nextInt(2)));
-                    pool.add(85, new ItemStack(NMItems.refinedDiamondIngot, 1 + rand.nextInt(2)));
-                    pool.add(120, new ItemStack(BTWItems.steelNugget, 4 + rand.nextInt(4)));
+                    pool.add(65, new ItemStack(BTWItems.diamondIngot, 1 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(NMItems.refinedDiamondIngot, 1));
+                    pool.add(75, new ItemStack(BTWItems.steelNugget, 2 + rand.nextInt(3)));
                 } else {
-                    pool.add(120, new ItemStack(BTWItems.soulforgedSteelIngot, 2 + rand.nextInt(2)));
-                    pool.add(85, new ItemStack(NMItems.bloodIngot, 2));
-                    pool.add(35, new ItemStack(Item.netherStar, 1));
-                    pool.add(25, new ItemStack(Block.beacon, 1));
+                    pool.add(70, new ItemStack(BTWItems.soulforgedSteelIngot, 1 + rand.nextInt(2)));
+                    pool.add(60, new ItemStack(NMItems.bloodIngot, 1 + rand.nextInt(2)));
+                    pool.add(25, new ItemStack(Item.netherStar, 1));
+                    pool.add(18, new ItemStack(Block.beacon, 1));
                 }
 
                 pool.add(16, new ItemStack(NMItems.infiniteSnowball, 1));
@@ -422,19 +425,19 @@ public class ChristmasPresentLoot {
                 pool.add(55, new ItemStack(NMItems.lifeFruit, 2 + rand.nextInt(2)));
                 pool.add(55, new ItemStack(NMItems.honeyMelon, 2 + rand.nextInt(2)));
                 if (progress == NMFields.PREHARDMODE) {
-                    pool.add(120, new ItemStack(BTWItems.diamondIngot, 2));
-                    pool.add(120, new ItemStack(Item.ingotIron, 9));
-                    pool.add(85, new ItemStack(Item.diamond, 2 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(BTWItems.diamondIngot, 1));
+                    pool.add(65, new ItemStack(Item.ingotIron, 4 + rand.nextInt(3)));
+                    pool.add(45, new ItemStack(Item.diamond, 1 + rand.nextInt(2)));
                 } else if (progress == NMFields.HARDMODE) {
-                    pool.add(120, new ItemStack(BTWItems.soulforgedSteelIngot, 3));
-                    pool.add(85, new ItemStack(NMItems.refinedDiamondIngot, 2));
-                    pool.add(85, new ItemStack(NMItems.bloodIngot, 2));
+                    pool.add(65, new ItemStack(BTWItems.soulforgedSteelIngot, 1 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(NMItems.refinedDiamondIngot, 1 + rand.nextInt(2)));
+                    pool.add(55, new ItemStack(NMItems.bloodIngot, 1 + rand.nextInt(2)));
                 } else {
-                    pool.add(120, new ItemStack(BTWItems.soulforgedSteelIngot, 5));
-                    pool.add(85, new ItemStack(NMItems.refinedDiamondIngot, 3));
-                    pool.add(85, new ItemStack(NMItems.bloodIngot, 3));
-                    pool.add(35, new ItemStack(Item.netherStar, 1));
-                    pool.add(25, new ItemStack(Block.beacon, 1));
+                    pool.add(65, new ItemStack(BTWItems.soulforgedSteelIngot, 2 + rand.nextInt(2)));
+                    pool.add(60, new ItemStack(NMItems.refinedDiamondIngot, 2));
+                    pool.add(60, new ItemStack(NMItems.bloodIngot, 2));
+                    pool.add(30, new ItemStack(Item.netherStar, 1));
+                    pool.add(20, new ItemStack(Block.beacon, 1));
                 }
 
                 pool.add(6, new ItemStack(NMItems.permanentEnderPearl, 1));

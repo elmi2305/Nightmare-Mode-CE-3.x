@@ -811,8 +811,12 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
             this.checkAndValidateConfig();
         }
+    }
 
+    @Inject(method = "onUpdate", at = @At("TAIL"))
+    private void nm$tickChristmasAndHolidayItems(CallbackInfo ci) {
         // christmas season: welcome message, initial present shower, ambient presents, and sock effects
+        // kept in its own inject so config-star invalidation (e.g. dying) never stops holiday features
         if (!this.worldObj.isRemote) {
             EntityPlayer selfPlayer = (EntityPlayer) (Object) this;
 

@@ -68,21 +68,21 @@ public enum ChristmasPresentRarity {
     }
 
     public static ChristmasPresentRarity rollSpawnRarity(Random rand, boolean isNight) {
-        int roll = rand.nextInt(100);
+        int roll = rand.nextInt(1000);
         if (isNight) {
-            if (roll < 24) return COMMON;
-            if (roll < 49) return UNCOMMON;
-            if (roll < 71) return RARE;
-            if (roll < 86) return EPIC;
-            if (roll < 96) return LEGENDARY;
-            return MYTHICAL;
+            if (roll < 480) return COMMON;      // 48.0%
+            if (roll < 760) return UNCOMMON;    // 28.0%
+            if (roll < 900) return RARE;        // 14.0%
+            if (roll < 965) return EPIC;        // 6.5%
+            if (roll < 992) return LEGENDARY;   // 2.7%
+            return MYTHICAL;                    // 0.8%
         } else {
-            if (roll < 46) return COMMON;
-            if (roll < 72) return UNCOMMON;
-            if (roll < 87) return RARE;
-            if (roll < 95) return EPIC;
-            if (roll < 99) return LEGENDARY;
-            return MYTHICAL;
+            if (roll < 640) return COMMON;      // 64.0%
+            if (roll < 870) return UNCOMMON;    // 23.0%
+            if (roll < 960) return RARE;        // 9.0%
+            if (roll < 990) return EPIC;        // 3.0%
+            if (roll < 998) return LEGENDARY;   // 0.8%
+            return MYTHICAL;                    // 0.2%
         }
     }
 }
