@@ -427,7 +427,8 @@ public class NightmareModeAddon extends BTWAddon implements ModInitializer {
             double y = dataStream.readDouble();
             double z = dataStream.readDouble();
             int rarityId = dataStream.readByte() & 0xFF;
-            EntityFallingPresent entity = new EntityFallingPresent(world, x, y, z, ChristmasPresentRarity.fromId(rarityId));
+            float fallSpeed = dataStream.readFloat();
+            EntityFallingPresent entity = new EntityFallingPresent(world, x, y, z, ChristmasPresentRarity.fromId(rarityId), fallSpeed);
             entity.serverPosX = net.minecraft.src.MathHelper.floor_double(x * 32.0D);
             entity.serverPosY = net.minecraft.src.MathHelper.floor_double(y * 32.0D);
             entity.serverPosZ = net.minecraft.src.MathHelper.floor_double(z * 32.0D);

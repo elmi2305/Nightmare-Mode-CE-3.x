@@ -13,6 +13,9 @@ import java.io.DataOutputStream;
 
 public class EntityFallingPresent extends Entity implements EntityWithCustomPacket {
     private static final int DW_RARITY = 16;
+    private static final int DW_FALL_SPEED = 17;
+    private static final float MIN_FALL_SPEED = 0.062F;
+    private static final float MAX_SPEED_BONUS = 0.30F;
     private int fallTicks = 0;
     private long expiresAt;
 
@@ -26,15 +29,30 @@ public class EntityFallingPresent extends Entity implements EntityWithCustomPack
     }
 
     public EntityFallingPresent(World world, double x, double y, double z, ChristmasPresentRarity rarity) {
+        this(world, x, y, z, rarity, MIN_FALL_SPEED * (1.0F + world.rand.nextFloat() * MAX_SPEED_BONUS));
+    }
+
+    public EntityFallingPresent(World world, double x, double y, double z, ChristmasPresentRarity rarity, float fallSpeed) {
         this(world);
         this.setPosition(x, y, z);
         this.setRarity(rarity);
+        this.setFallSpeed(fallSpeed);
         this.expiresAt = world.getTotalWorldTime() + this.getRarity().getLifetimeTicks();
     }
 
     @Override
     protected void entityInit() {
         this.dataWatcher.addObject(DW_RARITY, (byte) 0);
+        this.dataWatcher.addObject(DW_FALL_SPEED, MIN_FALL_SPEED);
+    }
+
+    public float getFallSpeed() {
+        float speed = this.dataWatcher.getWatchableObjectFloat(DW_FALL_SPEED);
+        return speed >= MIN_FALL_SPEED ? speed : MIN_FALL_SPEED;
+    }
+
+    public void setFallSpeed(float fallSpeed) {
+        this.dataWatcher.updateObject(DW_FALL_SPEED, Math.max(MIN_FALL_SPEED, fallSpeed));
     }
 
     public ChristmasPresentRarity getRarity() {
@@ -68,9 +86,9 @@ public class EntityFallingPresent extends Entity implements EntityWithCustomPack
         this.prevPosZ = this.posZ;
         this.fallTicks++;
 
-        // slow, smooth floaty descent
+        // slow, smooth floaty descent (randomized between base speed and +30%)
         this.motionX = 0.0D;
-        this.motionY = -0.062D;
+        this.motionY = -this.getFallSpeed();
         this.motionZ = 0.0D;
         this.posY += this.motionY;
         this.setPosition(this.posX, this.posY, this.posZ);
@@ -160,6 +178,7 @@ public class EntityFallingPresent extends Entity implements EntityWithCustomPack
     protected void readEntityFromNBT(NBTTagCompound nbt) {
         this.setRarity(ChristmasPresentRarity.fromId(nbt.getByte("Rarity")));
         this.fallTicks = nbt.getInteger("FallTicks");
+        this.setFallSpeed(nbt.hasKey("FallSpeed") ? nbt.getFloat("FallSpeed") : MIN_FALL_SPEED);
         this.expiresAt = nbt.hasKey("ExpiresAt") ? nbt.getLong("ExpiresAt")
                 : this.worldObj.getTotalWorldTime() + this.getRarity().getLifetimeTicks();
     }
@@ -168,6 +187,7 @@ public class EntityFallingPresent extends Entity implements EntityWithCustomPack
     protected void writeEntityToNBT(NBTTagCompound nbt) {
         nbt.setByte("Rarity", (byte) this.getRarity().getId());
         nbt.setInteger("FallTicks", this.fallTicks);
+        nbt.setFloat("FallSpeed", this.getFallSpeed());
         nbt.setLong("ExpiresAt", this.expiresAt);
     }
 
@@ -182,6 +202,7 @@ public class EntityFallingPresent extends Entity implements EntityWithCustomPack
             dataStream.writeDouble(this.posY);
             dataStream.writeDouble(this.posZ);
             dataStream.writeByte(this.getRarity().getId());
+            dataStream.writeFloat(this.getFallSpeed());
         } catch (Exception e) {
             e.printStackTrace();
         }

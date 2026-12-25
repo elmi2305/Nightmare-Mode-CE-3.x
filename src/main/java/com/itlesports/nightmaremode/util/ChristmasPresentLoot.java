@@ -21,7 +21,7 @@ public class ChristmasPresentLoot {
     private ChristmasPresentLoot() {}
 
     public static void spawnFallingPresentNear(World world, double centerX, double centerZ, int minRadius, int maxRadius, Random rand) {
-        spawnFallingPresentNear(world, centerX, centerZ, minRadius, maxRadius, 12, 26, rand);
+        spawnFallingPresentNear(world, centerX, centerZ, minRadius, maxRadius, 24, 72, rand);
     }
 
     public static void spawnFallingPresentNear(World world, double centerX, double centerZ, int minRadius, int maxRadius, int minHeightAbove, int maxHeightAbove, Random rand) {

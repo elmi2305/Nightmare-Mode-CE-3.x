@@ -8,3 +8,15 @@ accessible class api/config/ConfigElementValidator
 accessible class net/minecraft/src/SlotEnchantment
 accessible class net/minecraft/src/SlotEnchantmentTable
 accessible method btw/crafting/manager/SawCraftingManager <init> ()V
+
+# christmas hat anchors and child head offsets
+accessible field net/minecraft/src/ModelBat batHead Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelBlaze blazeHead Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelDragon head Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelGhast body Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelOcelot ocelotHead Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelSilverfish silverfishBodyParts [Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelMagmaCube field_78109_a [Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelWither field_82904_b [Lnet/minecraft/src/ModelRenderer;
+accessible field net/minecraft/src/ModelQuadruped field_78145_g F
+accessible field net/minecraft/src/ModelQuadruped field_78151_h F

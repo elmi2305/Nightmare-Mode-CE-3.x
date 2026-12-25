@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
 
-import java.lang.reflect.Field;
 import java.util.*;
 
 @Environment(EnvType.CLIENT)
@@ -19,8 +18,6 @@ public class ModelChristmasHat extends ModelBase {
     private static ModelChristmasHat INSTANCE;
 
     private final ModelRenderer hat = createHat(this);
-
-    private static final Map<Class<?>, List<Field>> HEAD_FIELD_CACHE = new HashMap<>();
 
     static ModelRenderer createHat(ModelBase model) {
         ModelRenderer hat = new ModelRenderer(model, 0, 0);
@@ -72,13 +69,18 @@ public class ModelChristmasHat extends ModelBase {
         GL11.glPushMatrix();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        if (model.isChild && (model instanceof ModelBiped || model instanceof ModelQuadruped || model instanceof ModelChicken || model instanceof ModelWolf || model instanceof ModelOcelot)) {
+        // baby heads use different transforms from their bodies
+        if (model.isChild) {
             if (model instanceof ModelBiped) {
                 GL11.glScalef(0.75F, 0.75F, 0.75F);
-                GL11.glTranslatef(0.0F, 16.0F * scale, 0.0F);
-            } else {
-                GL11.glScalef(0.5F, 0.5F, 0.5F);
-                GL11.glTranslatef(0.0F, 24.0F * scale, 0.0F);
+                GL11.glTranslatef(0, 16 * scale, 0);
+            } else if (model instanceof ModelQuadruped animal) {
+                GL11.glTranslatef(0, animal.field_78145_g * scale, animal.field_78151_h * scale);
+            } else if (model instanceof ModelChicken || model instanceof ModelWolf) {
+                GL11.glTranslatef(0, 5 * scale, 2 * scale);
+            } else if (model instanceof ModelOcelot) {
+                GL11.glScalef(0.75F, 0.75F, 0.75F);
+                GL11.glTranslatef(0, 10 * scale, 4 * scale);
             }
         }
 
@@ -149,93 +151,27 @@ public class ModelChristmasHat extends ModelBase {
         GL11.glPopMatrix();
     }
 
+    // direct references follow loom remapping in packaged clients
     private static List<ModelRenderer> resolveHeadRenderers(ModelBase model) {
-        List<Field> fields = HEAD_FIELD_CACHE.computeIfAbsent(model.getClass(), ModelChristmasHat::findHeadFields);
-        if (fields.isEmpty()) return Collections.emptyList();
-
-        List<ModelRenderer> result = new ArrayList<>(fields.size());
-        for (Field f : fields) {
-            try {
-                Object val = f.get(model);
-                if (val instanceof ModelRenderer mr) {
-                    result.add(mr);
-                } else if (val instanceof ModelRenderer[] arr) {
-                    if (model instanceof ModelWither) {
-                        for (ModelRenderer mr : arr) {
-                            if (mr != null) result.add(mr);
-                        }
-                    } else if (arr.length > 0 && arr[0] != null) {
-                        result.add(arr[0]);
-                    }
-                }
-            } catch (IllegalAccessException ignored) {
-            }
-        }
-        return result;
-    }
-
-    private static List<Field> findHeadFields(Class<?> clazz) {
-        List<Field> found = new ArrayList<>();
-
-        // special multi-headed / body-as-head vanilla models
-        if (ModelWither.class.isAssignableFrom(clazz)) {
-            addFieldByName(clazz, "field_82904_b", found);
-            if (!found.isEmpty()) return found;
-        }
-        if (ModelGhast.class.isAssignableFrom(clazz)) {
-            addFieldByName(clazz, "body", found);
-            if (!found.isEmpty()) return found;
-        }
-        if (ModelSquid.class.isAssignableFrom(clazz)) {
-            addFieldByName(clazz, "squidBody", found);
-            if (!found.isEmpty()) return found;
-        }
-        if (ModelMagmaCube.class.isAssignableFrom(clazz)) {
-            addFieldByName(clazz, "field_78109_a", found);
-            if (!found.isEmpty()) return found;
-        }
-        if (ModelSilverfish.class.isAssignableFrom(clazz)) {
-            addFieldByName(clazz, "silverfishBodyParts", found);
-            if (!found.isEmpty()) return found;
-        }
-
-        // generic search for head ModelRenderer fields up the hierarchy
-        Class<?> cur = clazz;
-        while (cur != null && cur != ModelBase.class && cur != Object.class) {
-            for (Field f : cur.getDeclaredFields()) {
-                Class<?> type = f.getType();
-                if (type != ModelRenderer.class && type != ModelRenderer[].class) continue;
-                String lower = f.getName().toLowerCase(java.util.Locale.ROOT);
-                if (lower.contains("head")
-                        && !lower.contains("wear")
-                        && !lower.contains("saddle")
-                        && !lower.contains("parts")
-                        && !lower.contains("ear")
-                        && !lower.contains("horn")) {
-                    f.setAccessible(true);
-                    found.add(f);
-                    // for standard single-headed models, prefer first direct head field
-                    if (type == ModelRenderer.class) {
-                        return found;
-                    }
-                }
-            }
-            cur = cur.getSuperclass();
-        }
-        return found;
-    }
-
-    private static void addFieldByName(Class<?> clazz, String name, List<Field> out) {
-        Class<?> cur = clazz;
-        while (cur != null && cur != Object.class) {
-            try {
-                Field f = cur.getDeclaredField(name);
-                f.setAccessible(true);
-                out.add(f);
-                return;
-            } catch (NoSuchFieldException ignored) {
-                cur = cur.getSuperclass();
-            }
-        }
+        if (model instanceof ModelWither m) return Arrays.asList(m.field_82904_b);
+        if (model instanceof ModelChicken m) return Collections.singletonList(m.head);
+        if (model instanceof ModelQuadruped m) return Collections.singletonList(m.head);
+        if (model instanceof ModelBiped m) return Collections.singletonList(m.bipedHead);
+        if (model instanceof ModelCreeper m) return Collections.singletonList(m.head);
+        if (model instanceof ModelSpider m) return Collections.singletonList(m.spiderHead);
+        if (model instanceof ModelWolf m) return Collections.singletonList(m.wolfHeadMain);
+        if (model instanceof ModelVillager m) return Collections.singletonList(m.villagerHead);
+        if (model instanceof ModelIronGolem m) return Collections.singletonList(m.ironGolemHead);
+        if (model instanceof ModelSnowMan m) return Collections.singletonList(m.head);
+        if (model instanceof ModelSquid m) return Collections.singletonList(m.squidBody);
+        if (model instanceof ModelSkeletonHead m) return Collections.singletonList(m.skeletonHead);
+        if (model instanceof ModelBat m) return Collections.singletonList(m.batHead);
+        if (model instanceof ModelBlaze m) return Collections.singletonList(m.blazeHead);
+        if (model instanceof ModelDragon m) return Collections.singletonList(m.head);
+        if (model instanceof ModelGhast m) return Collections.singletonList(m.body);
+        if (model instanceof ModelOcelot m) return Collections.singletonList(m.ocelotHead);
+        if (model instanceof ModelSilverfish m) return Collections.singletonList(m.silverfishBodyParts[0]);
+        if (model instanceof ModelMagmaCube m) return Collections.singletonList(m.field_78109_a[0]);
+        return Collections.emptyList();
     }
 }

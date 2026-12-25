@@ -892,7 +892,7 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
                 if (this.dimension == 0 && this.ticksExisted > 200 && this.ticksExisted % 420 == 0) {
                     boolean isNight = !this.worldObj.isDaytime();
                     if (this.rand.nextInt(100) < (isNight ? 65 : 45)) {
-                        ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 12, 40, this.rand);
+                        ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 10, 64, this.rand);
                     }
                 }
             }
