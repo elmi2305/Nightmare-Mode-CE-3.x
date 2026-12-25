@@ -9,7 +9,7 @@ import net.minecraft.src.World;
 
 public class ItemNetherFishingRod extends ItemUpgradeableFishingRod implements INetherItem {
     public ItemNetherFishingRod(int id, boolean baited) {
-        this(id, baited ? 2717 : 2718, baited, 256);
+        this(id, baited ? 4869 : 4870, baited, 256);
     }
 
     public ItemNetherFishingRod(int id, int counterpartId, boolean baited, int durability) {

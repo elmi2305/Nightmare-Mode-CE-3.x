@@ -84,9 +84,9 @@ public class NMFields {
     public static final double BIOME_DRAIN_MULTIPLIER = 0.04;
     public static final double ENEMY_DRAIN_MULTIPLIER = 0.015;
 
-    // cached item IDs
-    public static final int ITEM_WASHED_IRON = 2608;
-    public static final int ITEM_STOMPED_CRUSHED_IRON = 2609;
+    // cached item IDs (kept above 4095 and clear of Accessories addon 2600..2720)
+    public static final int ITEM_WASHED_IRON = 4808;
+    public static final int ITEM_STOMPED_CRUSHED_IRON = 4809;
 
     // Knowledge books use one item ID; these zero-based metadata pools control structure loot.
     public static final int KNOWLEDGE_BOOK_COUNT = 8;
@@ -113,11 +113,11 @@ public class NMFields {
     public static final int BLOCK_WOOD_CUP = 2461;
     public static final int BLOCK_CUP_OF_SAP = 2462;
     public static final int BLOCK_THICKENED_SAP = 2463;
-    public static final int BLOCK_DIRTY_WOOD_CUP = 2551;
-    public static final int BLOCK_CLAY_CUP = 2552;
-    public static final int BLOCK_DIRTY_CLAY_CUP = 2553;
-    public static final int BLOCK_RAW_CLAY_CUP = 2554;
-    public static final int BLOCK_WATERLEAF_TEA = 2555;
+    public static final int BLOCK_DIRTY_WOOD_CUP = 2490;
+    public static final int BLOCK_CLAY_CUP = 2491;
+    public static final int BLOCK_DIRTY_CLAY_CUP = 2492;
+    public static final int BLOCK_RAW_CLAY_CUP = 2493;
+    public static final int BLOCK_WATERLEAF_TEA = 2494;
     // icons - registered in TextureMapMixin
     public static Icon ICON_SLURRY;
     public static Icon ICON_BRINE;

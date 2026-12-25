@@ -676,77 +676,78 @@ public class NMItems {
         // instead of getting the block id from the NMBlocks field. attempting to do so crashes the game with a nullptr
 
         // ovens multiply furnace fuel time by four, giving seaweed two seconds of oven fuel.
-        seaweed = new NMItem(2600).setTextureName("nightmare:ifhySeaweed").setUnlocalizedName("ifhySeaweed")
+        // relocated from 2600..2650 to 4800..4850 to avoid clashing with Accessories addon item IDs.
+        seaweed = new NMItem(4800).setTextureName("nightmare:ifhySeaweed").setUnlocalizedName("ifhySeaweed")
                 .setCreativeTab(CreativeTabs.tabMaterials).setBuoyant().setfurnaceburntime(10).setIncineratedInCrucible();
-        twig = new NMItem(2601).setTextureName("nightmare:ifhyTwig").setUnlocalizedName("ifhyTwig").setCreativeTab(CreativeTabs.tabMaterials);
-        sharpTwig = new NMToolItem(2602, EnumToolMaterial.WOOD, new Block[]{Block.wood}, 1, 0.5f).setTextureName("nightmare:ifhyTwigSharp").setUnlocalizedName("ifhyTwigSharp");
-        sharpBarkTwig = new NMToolItem(2603, EnumToolMaterial.WOOD, new Block[]{Block.wood}, 3, 0.75f).setTextureName("nightmare:ifhyTwigSharpBark").setUnlocalizedName("ifhyTwigSharpBark");
-        woodClump = new NMProgressiveItem(2604, Item.stick.itemID).setTargetDurability(120).setTextureName("nightmare:ifhyWoodClump").setUnlocalizedName("ifhyWoodClump").setCreativeTab(CreativeTabs.tabMaterials);
-        leaf = new NMItem(2605).setTextureName("nightmare:ifhyLeaf").setUnlocalizedName("ifhyLeaf").setCreativeTab(CreativeTabs.tabMaterials);
+        twig = new NMItem(4801).setTextureName("nightmare:ifhyTwig").setUnlocalizedName("ifhyTwig").setCreativeTab(CreativeTabs.tabMaterials);
+        sharpTwig = new NMToolItem(4802, EnumToolMaterial.WOOD, new Block[]{Block.wood}, 1, 0.5f).setTextureName("nightmare:ifhyTwigSharp").setUnlocalizedName("ifhyTwigSharp");
+        sharpBarkTwig = new NMToolItem(4803, EnumToolMaterial.WOOD, new Block[]{Block.wood}, 3, 0.75f).setTextureName("nightmare:ifhyTwigSharpBark").setUnlocalizedName("ifhyTwigSharpBark");
+        woodClump = new NMProgressiveItem(4804, Item.stick.itemID).setTargetDurability(120).setTextureName("nightmare:ifhyWoodClump").setUnlocalizedName("ifhyWoodClump").setCreativeTab(CreativeTabs.tabMaterials);
+        leaf = new NMItem(4805).setTextureName("nightmare:ifhyLeaf").setUnlocalizedName("ifhyLeaf").setCreativeTab(CreativeTabs.tabMaterials);
         twig.setfurnaceburntime(8);
         sharpTwig.setfurnaceburntime(8);
         sharpBarkTwig.setfurnaceburntime(10);
         woodClump.setfurnaceburntime(40);
         leaf.setfurnaceburntime(4);
         Item.itemsList[Block.leaves.blockID].setfurnaceburntime(4);
-        twigSharpening = new NMProgressiveItem(2606, NMItems.sharpTwig.itemID).setTargetDurability(200).setTextureName("nightmare:ifhyTwigSharpen").setUnlocalizedName("ifhyTwigSharpen").setCreativeTab(CreativeTabs.tabMaterials);
-        sharpTwigBarkWrapping = new NMProgressiveItem(2607, NMItems.sharpBarkTwig.itemID).setTargetDurability(50).setTextureName("nightmare:ifhyTwigWrap").setUnlocalizedName("ifhyTwigWrap").setCreativeTab(CreativeTabs.tabMaterials);
-        knowledgeBook = new ItemKnowledgeBook(2741);
+        twigSharpening = new NMProgressiveItem(4806, NMItems.sharpTwig.itemID).setTargetDurability(200).setTextureName("nightmare:ifhyTwigSharpen").setUnlocalizedName("ifhyTwigSharpen").setCreativeTab(CreativeTabs.tabMaterials);
+        sharpTwigBarkWrapping = new NMProgressiveItem(4807, NMItems.sharpBarkTwig.itemID).setTargetDurability(50).setTextureName("nightmare:ifhyTwigWrap").setUnlocalizedName("ifhyTwigWrap").setCreativeTab(CreativeTabs.tabMaterials);
+        knowledgeBook = new ItemKnowledgeBook(4873);
 
-        // NMPostItems takes 2608 2609
-        diamondHammer = new ItemHammer(2610, EnumToolMaterial.EMERALD).setUnlocalizedName("ifhyDiamondHammer").setTextureName("nightmare:ifhyDiamondHammer").setCreativeTab(CreativeTabs.tabTools);
-        goldHammer = new ItemHammer(2611, EnumToolMaterial.GOLD).setUnlocalizedName("ifhyGoldHammer").setTextureName("nightmare:ifhyGoldHammer").setCreativeTab(CreativeTabs.tabTools);
-        ironHammer = new ItemHammer(2612, EnumToolMaterial.IRON).setUnlocalizedName("ifhyIronHammer").setTextureName("nightmare:ifhyIronHammer").setCreativeTab(CreativeTabs.tabTools);
-        steelHammer = new ItemHammer(2613, EnumToolMaterial.SOULFORGED_STEEL).setUnlocalizedName("ifhySteelHammer").setTextureName("nightmare:ifhySteelHammer").setCreativeTab(CreativeTabs.tabTools);
-        woodHammer = new ItemHammer(2614, EnumToolMaterial.WOOD).setUnlocalizedName("ifhyWoodHammer").setTextureName("nightmare:ifhyWoodHammer").setCreativeTab(CreativeTabs.tabTools);
+        // NMPostItems takes 4808 4809
+        diamondHammer = new ItemHammer(4810, EnumToolMaterial.EMERALD).setUnlocalizedName("ifhyDiamondHammer").setTextureName("nightmare:ifhyDiamondHammer").setCreativeTab(CreativeTabs.tabTools);
+        goldHammer = new ItemHammer(4811, EnumToolMaterial.GOLD).setUnlocalizedName("ifhyGoldHammer").setTextureName("nightmare:ifhyGoldHammer").setCreativeTab(CreativeTabs.tabTools);
+        ironHammer = new ItemHammer(4812, EnumToolMaterial.IRON).setUnlocalizedName("ifhyIronHammer").setTextureName("nightmare:ifhyIronHammer").setCreativeTab(CreativeTabs.tabTools);
+        steelHammer = new ItemHammer(4813, EnumToolMaterial.SOULFORGED_STEEL).setUnlocalizedName("ifhySteelHammer").setTextureName("nightmare:ifhySteelHammer").setCreativeTab(CreativeTabs.tabTools);
+        woodHammer = new ItemHammer(4814, EnumToolMaterial.WOOD).setUnlocalizedName("ifhyWoodHammer").setTextureName("nightmare:ifhyWoodHammer").setCreativeTab(CreativeTabs.tabTools);
         ((ItemAccessor) woodHammer).invSetMaxDamage(50);
-        stoneHammer = new ItemHammer(2615, EnumToolMaterial.STONE).setUnlocalizedName("ifhyStoneHammer").setTextureName("nightmare:ifhyStoneHammer").setCreativeTab(CreativeTabs.tabTools);
+        stoneHammer = new ItemHammer(4815, EnumToolMaterial.STONE).setUnlocalizedName("ifhyStoneHammer").setTextureName("nightmare:ifhyStoneHammer").setCreativeTab(CreativeTabs.tabTools);
         ((ItemAccessor) stoneHammer).invSetMaxDamage(150);
         ((ItemAccessor) Item.pickaxeStone).invSetMaxDamage(100);
         ((ItemAccessor) ironHammer).invSetMaxDamage(1536);
 
-        ironBloom = new NMPlaceAsBlockItem(2616, NMFields.BLOCK_IRON_BLOOM).setUnlocalizedName("ifhyIronBloom").setTextureName("nightmare:ifhyIronBloom").setCreativeTab(CreativeTabs.tabMaterials);
-        scrapedBark = new NMItem(2617).setUnlocalizedName("ifhyScrapedBark").setTextureName("nightmare:ifhyScrapedBark").setCreativeTab(CreativeTabs.tabMaterials);
-        woodCup = new ItemDrinkingCup(2618, NMFields.BLOCK_WOOD_CUP).setMaxStackSize(4).setUnlocalizedName("ifhyWoodCup").setTextureName("nightmare:ifhyWoodCup").setCreativeTab(CreativeTabs.tabMaterials);
-        cupOfSap = new ItemWoodCup(2619, NMFields.BLOCK_CUP_OF_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyCupOfSap").setTextureName("nightmare:ifhyCupOfSap").setCreativeTab(CreativeTabs.tabMaterials);
-        thickenedSap = new ItemWoodCup(2620, NMFields.BLOCK_THICKENED_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyThickenedSap").setTextureName("nightmare:ifhyThickenedSap").setCreativeTab(CreativeTabs.tabMaterials);
+        ironBloom = new NMPlaceAsBlockItem(4816, NMFields.BLOCK_IRON_BLOOM).setUnlocalizedName("ifhyIronBloom").setTextureName("nightmare:ifhyIronBloom").setCreativeTab(CreativeTabs.tabMaterials);
+        scrapedBark = new NMItem(4817).setUnlocalizedName("ifhyScrapedBark").setTextureName("nightmare:ifhyScrapedBark").setCreativeTab(CreativeTabs.tabMaterials);
+        woodCup = new ItemDrinkingCup(4818, NMFields.BLOCK_WOOD_CUP).setMaxStackSize(4).setUnlocalizedName("ifhyWoodCup").setTextureName("nightmare:ifhyWoodCup").setCreativeTab(CreativeTabs.tabMaterials);
+        cupOfSap = new ItemWoodCup(4819, NMFields.BLOCK_CUP_OF_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyCupOfSap").setTextureName("nightmare:ifhyCupOfSap").setCreativeTab(CreativeTabs.tabMaterials);
+        thickenedSap = new ItemWoodCup(4820, NMFields.BLOCK_THICKENED_SAP).setMaxStackSize(4).setUnlocalizedName("ifhyThickenedSap").setTextureName("nightmare:ifhyThickenedSap").setCreativeTab(CreativeTabs.tabMaterials);
         scrapedBark.setfurnaceburntime(25);
         woodCup.setfurnaceburntime(40);
         thickenedSap.setfurnaceburntime(15);
-        ovenPart = new NMItem(2621).setMaxStackSize(4).setUnlocalizedName("ifhyOvenPart").setTextureName("nightmare:ifhyOvenPart").setCreativeTab(CreativeTabs.tabMaterials);
-        drill = new ItemDrill(2622).setUnlocalizedName("ifhyDrill").setTextureName("nightmare:ifhyDrill").setCreativeTab(CreativeTabs.tabTools);
+        ovenPart = new NMItem(4821).setMaxStackSize(4).setUnlocalizedName("ifhyOvenPart").setTextureName("nightmare:ifhyOvenPart").setCreativeTab(CreativeTabs.tabMaterials);
+        drill = new ItemDrill(4822).setUnlocalizedName("ifhyDrill").setTextureName("nightmare:ifhyDrill").setCreativeTab(CreativeTabs.tabTools);
 
-        nickelRawRock = new NMItem(2623).setUnlocalizedName("ifhyRawNickelRock").setTextureName("nightmare:ifhyRawNickelRock").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelCrushedRock = new NMItem(2624).setUnlocalizedName("ifhyCrushedNickelRock").setTextureName("nightmare:ifhyCrushedNickelRock").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelWashedConcentrate = new NMItem(2625).setUnlocalizedName("ifhyWashedNickelConcentrate").setTextureName("nightmare:ifhyWashedNickelConcentrate").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelRoastedConcentrate = new NMItem(2626).setUnlocalizedName("ifhyRoastedNickelConcentrate").setTextureName("nightmare:ifhyRoastedNickelConcentrate").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelIngot = new NMItem(2627).setUnlocalizedName("ifhyNickelIngot").setTextureName("nightmare:ifhyNickelIngot").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelPlate = new NMItem(2628).setUnlocalizedName("ifhyNickelPlate").setTextureName("nightmare:ifhyNickelPlate").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelBinding = new NMItem(2629).setUnlocalizedName("ifhyNickelBinding").setTextureName("nightmare:ifhyNickelBinding").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelMachinePart = new NMItem(2630).setUnlocalizedName("ifhyNickelMachinePart").setTextureName("nightmare:ifhyNickelMachinePart").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelHeatComponent = new NMItem(2631).setUnlocalizedName("ifhyNickelHeatComponent").setTextureName("nightmare:ifhyNickelHeatComponent").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelRawRock = new NMItem(4823).setUnlocalizedName("ifhyRawNickelRock").setTextureName("nightmare:ifhyRawNickelRock").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelCrushedRock = new NMItem(4824).setUnlocalizedName("ifhyCrushedNickelRock").setTextureName("nightmare:ifhyCrushedNickelRock").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelWashedConcentrate = new NMItem(4825).setUnlocalizedName("ifhyWashedNickelConcentrate").setTextureName("nightmare:ifhyWashedNickelConcentrate").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelRoastedConcentrate = new NMItem(4826).setUnlocalizedName("ifhyRoastedNickelConcentrate").setTextureName("nightmare:ifhyRoastedNickelConcentrate").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelIngot = new NMItem(4827).setUnlocalizedName("ifhyNickelIngot").setTextureName("nightmare:ifhyNickelIngot").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelPlate = new NMItem(4828).setUnlocalizedName("ifhyNickelPlate").setTextureName("nightmare:ifhyNickelPlate").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelBinding = new NMItem(4829).setUnlocalizedName("ifhyNickelBinding").setTextureName("nightmare:ifhyNickelBinding").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelMachinePart = new NMItem(4830).setUnlocalizedName("ifhyNickelMachinePart").setTextureName("nightmare:ifhyNickelMachinePart").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelHeatComponent = new NMItem(4831).setUnlocalizedName("ifhyNickelHeatComponent").setTextureName("nightmare:ifhyNickelHeatComponent").setCreativeTab(CreativeTabs.tabMaterials);
 
-        lithiumRaw = new NMItem(2632).setUnlocalizedName("ifhyRawLithium").setTextureName("nightmare:ifhyRawLithium").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumHammered = new NMItem(2633).setUnlocalizedName("ifhyHammeredLithium").setTextureName("nightmare:ifhyHammeredLithium").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumWashed = new NMItem(2634).setUnlocalizedName("ifhyWashedLithium").setTextureName("nightmare:ifhyWashedLithium").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumRefined = new NMItem(2635).setUnlocalizedName("ifhyRefinedLithium").setTextureName("nightmare:ifhyRefinedLithium").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumSalt = new NMItem(2636).setUnlocalizedName("ifhyLithiumSalt").setTextureName("nightmare:ifhyLithiumSalt").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumStabilizer = new NMItem(2637).setUnlocalizedName("ifhyLithiumStabilizer").setTextureName("nightmare:ifhyLithiumStabilizer").setCreativeTab(CreativeTabs.tabMaterials);
-        lithiumHeatCompound = new NMItem(2638).setUnlocalizedName("ifhyLithiumHeatCompound").setTextureName("nightmare:ifhyLithiumHeatCompound").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumRaw = new NMItem(4832).setUnlocalizedName("ifhyRawLithium").setTextureName("nightmare:ifhyRawLithium").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumHammered = new NMItem(4833).setUnlocalizedName("ifhyHammeredLithium").setTextureName("nightmare:ifhyHammeredLithium").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumWashed = new NMItem(4834).setUnlocalizedName("ifhyWashedLithium").setTextureName("nightmare:ifhyWashedLithium").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumRefined = new NMItem(4835).setUnlocalizedName("ifhyRefinedLithium").setTextureName("nightmare:ifhyRefinedLithium").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumSalt = new NMItem(4836).setUnlocalizedName("ifhyLithiumSalt").setTextureName("nightmare:ifhyLithiumSalt").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumStabilizer = new NMItem(4837).setUnlocalizedName("ifhyLithiumStabilizer").setTextureName("nightmare:ifhyLithiumStabilizer").setCreativeTab(CreativeTabs.tabMaterials);
+        lithiumHeatCompound = new NMItem(4838).setUnlocalizedName("ifhyLithiumHeatCompound").setTextureName("nightmare:ifhyLithiumHeatCompound").setCreativeTab(CreativeTabs.tabMaterials);
 
-        crystalUncleanedShard = new NMItem(2639).setUnlocalizedName("ifhyUncleanedCrystalShard").setTextureName("nightmare:ifhyUncleanedCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
-        crystalCleanShard = new NMProgressiveItem(2640, () -> crystalPolishedShard.itemID).setTargetDurability(80).setUnlocalizedName("ifhyCleanCrystalShard").setTextureName("nightmare:ifhyCleanCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
-        crystalPolishedShard = new NMItem(2641).setUnlocalizedName("ifhyPolishedCrystalShard").setTextureName("nightmare:ifhyPolishedCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
-        crystalLens = new NMItem(2642).setUnlocalizedName("ifhyCrystalLens").setTextureName("nightmare:ifhyCrystalLens").setCreativeTab(CreativeTabs.tabMaterials);
-        crystalPrecisionGear = new NMItem(2643).setUnlocalizedName("ifhyPrecisionCrystalGear").setTextureName("nightmare:ifhyPrecisionCrystalGear").setCreativeTab(CreativeTabs.tabMaterials);
+        crystalUncleanedShard = new NMItem(4839).setUnlocalizedName("ifhyUncleanedCrystalShard").setTextureName("nightmare:ifhyUncleanedCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
+        crystalCleanShard = new NMProgressiveItem(4840, () -> crystalPolishedShard.itemID).setTargetDurability(80).setUnlocalizedName("ifhyCleanCrystalShard").setTextureName("nightmare:ifhyCleanCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
+        crystalPolishedShard = new NMItem(4841).setUnlocalizedName("ifhyPolishedCrystalShard").setTextureName("nightmare:ifhyPolishedCrystalShard").setCreativeTab(CreativeTabs.tabMaterials);
+        crystalLens = new NMItem(4842).setUnlocalizedName("ifhyCrystalLens").setTextureName("nightmare:ifhyCrystalLens").setCreativeTab(CreativeTabs.tabMaterials);
+        crystalPrecisionGear = new NMItem(4843).setUnlocalizedName("ifhyPrecisionCrystalGear").setTextureName("nightmare:ifhyPrecisionCrystalGear").setCreativeTab(CreativeTabs.tabMaterials);
 
-        diamondBearingRock = new NMItem(2644).setUnlocalizedName("ifhyDiamondBearingRock").setTextureName("nightmare:ifhyDiamondBearingRock").setCreativeTab(CreativeTabs.tabMaterials);
-        crackedDiamondBearingRock = new NMItem(2645).setUnlocalizedName("ifhyCrackedDiamondBearingRock").setTextureName("nightmare:ifhyCrackedDiamondBearingRock").setCreativeTab(CreativeTabs.tabMaterials);
-        washedDiamondGrit = new NMItem(2646).setUnlocalizedName("ifhyWashedDiamondGrit").setTextureName("nightmare:ifhyWashedDiamondGrit").setCreativeTab(CreativeTabs.tabMaterials);
-        stabilizedDiamondSlurry = new NMItem(2647).setUnlocalizedName("ifhyStabilizedDiamondSlurry").setTextureName("nightmare:ifhyStabilizedDiamondSlurry").setCreativeTab(CreativeTabs.tabMaterials);
-        seededDiamondMatrix = new NMItem(2648).setUnlocalizedName("ifhySeededDiamondMatrix").setTextureName("nightmare:ifhySeededDiamondMatrix").setCreativeTab(CreativeTabs.tabMaterials);
-        nickelBoundDiamondMatrix = new NMItem(2649).setUnlocalizedName("ifhyNickelBoundDiamondMatrix").setTextureName("nightmare:ifhyNickelBoundDiamondMatrix").setCreativeTab(CreativeTabs.tabMaterials);
-        diamondBearingMaterial = new NMItem(2650).setUnlocalizedName("ifhyDiamondBearingMaterial").setTextureName("nightmare:ifhyDiamondBearingMaterial").setCreativeTab(CreativeTabs.tabMaterials);
+        diamondBearingRock = new NMItem(4844).setUnlocalizedName("ifhyDiamondBearingRock").setTextureName("nightmare:ifhyDiamondBearingRock").setCreativeTab(CreativeTabs.tabMaterials);
+        crackedDiamondBearingRock = new NMItem(4845).setUnlocalizedName("ifhyCrackedDiamondBearingRock").setTextureName("nightmare:ifhyCrackedDiamondBearingRock").setCreativeTab(CreativeTabs.tabMaterials);
+        washedDiamondGrit = new NMItem(4846).setUnlocalizedName("ifhyWashedDiamondGrit").setTextureName("nightmare:ifhyWashedDiamondGrit").setCreativeTab(CreativeTabs.tabMaterials);
+        stabilizedDiamondSlurry = new NMItem(4847).setUnlocalizedName("ifhyStabilizedDiamondSlurry").setTextureName("nightmare:ifhyStabilizedDiamondSlurry").setCreativeTab(CreativeTabs.tabMaterials);
+        seededDiamondMatrix = new NMItem(4848).setUnlocalizedName("ifhySeededDiamondMatrix").setTextureName("nightmare:ifhySeededDiamondMatrix").setCreativeTab(CreativeTabs.tabMaterials);
+        nickelBoundDiamondMatrix = new NMItem(4849).setUnlocalizedName("ifhyNickelBoundDiamondMatrix").setTextureName("nightmare:ifhyNickelBoundDiamondMatrix").setCreativeTab(CreativeTabs.tabMaterials);
+        diamondBearingMaterial = new NMItem(4850).setUnlocalizedName("ifhyDiamondBearingMaterial").setTextureName("nightmare:ifhyDiamondBearingMaterial").setCreativeTab(CreativeTabs.tabMaterials);
         failedDiamondRefinement = new NMItem(2651).setUnlocalizedName("ifhyFailedDiamondRefinement").setTextureName("nightmare:ifhyFailedDiamondRefinement").setCreativeTab(CreativeTabs.tabMaterials);
         refinementWaste = new NMItem(2652).setUnlocalizedName("ifhyRefinementWaste").setTextureName("nightmare:ifhyRefinementWaste").setCreativeTab(CreativeTabs.tabMaterials);
         oxygenMask = (ItemOxygenGear) new ItemOxygenGear(2653, 0, 3, 240, 0.50F, 0.0D, "ifhyOxygenMask")
@@ -802,7 +803,7 @@ public class NMItems {
         jungleCatfish = createRawFish(2672, "nmJungleCatfish");
         arapaima = createRawFish(2673, "nmArapaima");
         salmon = createRawFish(2674, "nmSalmon");
-        perch = createRawFish(2675, "nmPerch");
+        perch = createRawFish(4851, "nmPerch");
         icefish = createRawFish(2676, "nmIcefish");
         frostfish = (FoodItem) createRawFish(2677, "nmFrostfish").setPotionEffect(Potion.moveSlowdown.id, 20, 0, 1.0F);
         desertMinnow = createRawFish(2678, "nmDesertMinnow");
@@ -852,31 +853,32 @@ public class NMItems {
         plantSheet.setfurnaceburntime(15);
         washedSugarCane.setfurnaceburntime(20);
         pileOfSticks.setfurnaceburntime(180);
-        boneShard = new NetherItem(2700).setTextureName("nightmare:ifhyBoneShard").setUnlocalizedName("ifhyBoneShard").setCreativeTab(CreativeTabs.tabMaterials);
-        stoneKnife = (ItemKnife) new ItemKnife(2701, 300, ItemKnife.TIER_STONE, 32).setDamageVsEntity(2).setTextureName("nightmare:ifhyStoneKnife").setUnlocalizedName("ifhyStoneKnife");
-        ironKnife = (ItemKnife) new ItemKnife(2702, 160, ItemKnife.TIER_IRON, 96).setDamageVsEntity(3).setTextureName("nightmare:ifhyIronKnife").setUnlocalizedName("ifhyIronKnife");
-        diamondKnife = (ItemKnife) new ItemKnife(2703, 80, ItemKnife.TIER_DIAMOND, 350).setDamageVsEntity(4).setTextureName("nightmare:ifhyDiamondKnife").setUnlocalizedName("ifhyDiamondKnife");
+        // relocated from 2700..2720 to 4852..4872 to avoid clashing with Accessories addon item IDs.
+        boneShard = new NetherItem(4852).setTextureName("nightmare:ifhyBoneShard").setUnlocalizedName("ifhyBoneShard").setCreativeTab(CreativeTabs.tabMaterials);
+        stoneKnife = (ItemKnife) new ItemKnife(4853, 300, ItemKnife.TIER_STONE, 32).setDamageVsEntity(2).setTextureName("nightmare:ifhyStoneKnife").setUnlocalizedName("ifhyStoneKnife");
+        ironKnife = (ItemKnife) new ItemKnife(4854, 160, ItemKnife.TIER_IRON, 96).setDamageVsEntity(3).setTextureName("nightmare:ifhyIronKnife").setUnlocalizedName("ifhyIronKnife");
+        diamondKnife = (ItemKnife) new ItemKnife(4855, 80, ItemKnife.TIER_DIAMOND, 350).setDamageVsEntity(4).setTextureName("nightmare:ifhyDiamondKnife").setUnlocalizedName("ifhyDiamondKnife");
         goldKnife = (ItemKnife) new ItemKnife(2742, 60, ItemKnife.TIER_DIAMOND, 128).setDamageVsEntity(2).setTextureName("nightmare:ifhyGoldKnife").setUnlocalizedName("ifhyGoldKnife");
         tungstenKnife = (ItemKnife) new ItemNetherKnife(2743, 80, ItemKnife.TIER_DIAMOND, 3200).setDamageVsEntity(3).setTextureName("nightmare:ifhyTungstenKnife").setUnlocalizedName("ifhyTungstenKnife");
 
-        ash = new NetherItem(2704).setTextureName("nightmare:ifhyAsh").setUnlocalizedName("ifhyAsh").setCreativeTab(CreativeTabs.tabMaterials);
-        ashClump = new NetherItem(2705).setTextureName("nightmare:ifhyAshClump").setUnlocalizedName("ifhyAshClump").setCreativeTab(CreativeTabs.tabMaterials);
-        soulChip = new NetherItem(2706).setTextureName("nightmare:ifhySoulChip").setUnlocalizedName("ifhySoulChip").setCreativeTab(CreativeTabs.tabMaterials);
-        soulFlint = new ItemSoulFlint(2707).setTextureName("nightmare:ifhySoulFlint").setUnlocalizedName("ifhySoulFlint");
-        pigHide = new NetherItem(2708).setTextureName("nightmare:ifhyPigHide").setUnlocalizedName("ifhyPigHide").setCreativeTab(CreativeTabs.tabMaterials);
-        pighideString = new NetherItem(2709).setTextureName("nightmare:ifhyPighideString").setUnlocalizedName("ifhyPighideString").setCreativeTab(CreativeTabs.tabMaterials);
-        pighideStringCrafting = (NMProgressiveItem)new NetherProgressiveItem(2710, pighideString.itemID).setTargetDurability(100).setTextureName("nightmare:ifhyPighideStringCrafting").setUnlocalizedName("ifhyPighideStringCrafting").setCreativeTab(CreativeTabs.tabMaterials);
-        quartzDust = new NetherItem(2711).setTextureName("nightmare:ifhyQuartzDust").setUnlocalizedName("ifhyQuartzDust").setCreativeTab(CreativeTabs.tabMaterials);
-        tungstenDust = new NetherItem(2712).setTextureName("nightmare:ifhyTungstenDust").setUnlocalizedName("ifhyTungstenDust").setCreativeTab(CreativeTabs.tabMaterials);
-        netherrackChunk = new NetherItem(2713).setTextureName("nightmare:ifhyNetherrackChunk").setUnlocalizedName("ifhyNetherrackChunk").setCreativeTab(CreativeTabs.tabMaterials);
-        netherWorkbenchPart = new NetherItem(2714).setTextureName("nightmare:ifhyNetherWorkbenchPart").setUnlocalizedName("ifhyNetherWorkbenchPart").setCreativeTab(CreativeTabs.tabMaterials);
-        netherStick = new ItemNetherStick(2715).setTextureName("nightmare:ifhyNetherStick").setUnlocalizedName("ifhyNetherStick").setCreativeTab(CreativeTabs.tabMaterials);
+        ash = new NetherItem(4856).setTextureName("nightmare:ifhyAsh").setUnlocalizedName("ifhyAsh").setCreativeTab(CreativeTabs.tabMaterials);
+        ashClump = new NetherItem(4857).setTextureName("nightmare:ifhyAshClump").setUnlocalizedName("ifhyAshClump").setCreativeTab(CreativeTabs.tabMaterials);
+        soulChip = new NetherItem(4858).setTextureName("nightmare:ifhySoulChip").setUnlocalizedName("ifhySoulChip").setCreativeTab(CreativeTabs.tabMaterials);
+        soulFlint = new ItemSoulFlint(4859).setTextureName("nightmare:ifhySoulFlint").setUnlocalizedName("ifhySoulFlint");
+        pigHide = new NetherItem(4860).setTextureName("nightmare:ifhyPigHide").setUnlocalizedName("ifhyPigHide").setCreativeTab(CreativeTabs.tabMaterials);
+        pighideString = new NetherItem(4861).setTextureName("nightmare:ifhyPighideString").setUnlocalizedName("ifhyPighideString").setCreativeTab(CreativeTabs.tabMaterials);
+        pighideStringCrafting = (NMProgressiveItem)new NetherProgressiveItem(4862, pighideString.itemID).setTargetDurability(100).setTextureName("nightmare:ifhyPighideStringCrafting").setUnlocalizedName("ifhyPighideStringCrafting").setCreativeTab(CreativeTabs.tabMaterials);
+        quartzDust = new NetherItem(4863).setTextureName("nightmare:ifhyQuartzDust").setUnlocalizedName("ifhyQuartzDust").setCreativeTab(CreativeTabs.tabMaterials);
+        tungstenDust = new NetherItem(4864).setTextureName("nightmare:ifhyTungstenDust").setUnlocalizedName("ifhyTungstenDust").setCreativeTab(CreativeTabs.tabMaterials);
+        netherrackChunk = new NetherItem(4865).setTextureName("nightmare:ifhyNetherrackChunk").setUnlocalizedName("ifhyNetherrackChunk").setCreativeTab(CreativeTabs.tabMaterials);
+        netherWorkbenchPart = new NetherItem(4866).setTextureName("nightmare:ifhyNetherWorkbenchPart").setUnlocalizedName("ifhyNetherWorkbenchPart").setCreativeTab(CreativeTabs.tabMaterials);
+        netherStick = new ItemNetherStick(4867).setTextureName("nightmare:ifhyNetherStick").setUnlocalizedName("ifhyNetherStick").setCreativeTab(CreativeTabs.tabMaterials);
         netherStick.setfurnaceburntime(50);
-        netherrackPickaxe = new ItemNetherrackPickaxe(2716).setTextureName("nightmare:ifhyNetherrackPickaxe").setUnlocalizedName("ifhyNetherrackPickaxe").setCreativeTab(CreativeTabs.tabTools);
+        netherrackPickaxe = new ItemNetherrackPickaxe(4868).setTextureName("nightmare:ifhyNetherrackPickaxe").setUnlocalizedName("ifhyNetherrackPickaxe").setCreativeTab(CreativeTabs.tabTools);
         netherrackSword = new ItemAlloySword(3477, EnumToolMaterial.STONE, 64, 2.0D, 5, netherrackChunk.itemID)
                 .setTextureName("nightmare:ifhyNetherrackSword").setUnlocalizedName("ifhyNetherrackSword").setCreativeTab(CreativeTabs.tabCombat);
-        netherFishingRod = new ItemNetherFishingRod(2717, false).setTextureName("nightmare:ifhyNetherFishingRod").setUnlocalizedName("ifhyNetherFishingRod").setCreativeTab(CreativeTabs.tabTools);
-        netherFishingRodBaited = new ItemNetherFishingRod(2718, true).setTextureName("nightmare:ifhyNetherFishingRodBaited").setUnlocalizedName("ifhyNetherFishingRodBaited").setCreativeTab(null);
+        netherFishingRod = new ItemNetherFishingRod(4869, false).setTextureName("nightmare:ifhyNetherFishingRod").setUnlocalizedName("ifhyNetherFishingRod").setCreativeTab(CreativeTabs.tabTools);
+        netherFishingRodBaited = new ItemNetherFishingRod(4870, true).setTextureName("nightmare:ifhyNetherFishingRodBaited").setUnlocalizedName("ifhyNetherFishingRodBaited").setCreativeTab(null);
         tungstenShears = new ItemTungstenShears(3514).setTextureName("nightmare:ifhyTungstenShears")
                 .setUnlocalizedName("ifhyTungstenShears");
         tungstenFishingRod = new ItemNetherFishingRod(3515, 3516, false, 500)
@@ -889,8 +891,8 @@ public class NMItems {
         emeraldApple = new NMFoodItem(3533, ((ItemFood)Item.appleRed).getHungerRestored(), 0.0F, false, "ifhyEmeraldApple", false)
                 .setTextureName("nightmare:ifhyEmeraldApple").setMaxStackSize(16).setCreativeTab(CreativeTabs.tabFood);
 
-        lavafish = new ItemLavafish(2719).setTextureName("nightmare:ifhyLavafish").setCreativeTab(CreativeTabs.tabFood);
-        tungstenPickaxe = new ItemTungstenPickaxe(2720).setTextureName("nightmare:ifhyTungstenPickaxe").setUnlocalizedName("ifhyTungstenPickaxe").setCreativeTab(CreativeTabs.tabTools);
+        lavafish = new ItemLavafish(4871).setTextureName("nightmare:ifhyLavafish").setCreativeTab(CreativeTabs.tabFood);
+        tungstenPickaxe = new ItemTungstenPickaxe(4872).setTextureName("nightmare:ifhyTungstenPickaxe").setUnlocalizedName("ifhyTungstenPickaxe").setCreativeTab(CreativeTabs.tabTools);
         netherrackHammer = new ItemNetherrackHammer(2721).setTextureName("nightmare:ifhyNetherrackHammer").setUnlocalizedName("ifhyNetherrackHammer").setCreativeTab(CreativeTabs.tabTools);
         tungstenHammer = new ItemTungstenHammer(3478).setTextureName("nightmare:ifhyTungstenHammer")
                 .setUnlocalizedName("ifhyTungstenHammer").setCreativeTab(CreativeTabs.tabTools);
