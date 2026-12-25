@@ -93,6 +93,7 @@ public class NightmareMode extends BTWAddon {
     public static Boolean fastVillagers;
     public static Boolean bloodMoonHelper;
     public static Boolean realTime;
+    public static Boolean christmasSeason = NMChristmasUtils.isNearChristmasDate();
     private boolean griefLogging;
     public static boolean renderFancyClouds;
     public static boolean renderVignette;
@@ -786,6 +787,75 @@ public class NightmareMode extends BTWAddon {
                     .syncPlayer()
                     .buildPlayer();
 
+    public static final DataEntry.PlayerDataEntry<Boolean> CHRISTMAS_WELCOMED =
+            DataProvider.getBuilder(Boolean.class)
+                    .name("ChristmasWelcomed")
+                    .defaultSupplier(() -> false)
+                    .readNBT(nbt -> nbt.getBoolean("ChristmasWelcomed"))
+                    .writeNBT((nbt, v) -> nbt.setBoolean("ChristmasWelcomed", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.WorldDataEntry<Integer> LAST_SANTA_BOSS_DAY =
+            DataProvider.getBuilder(Integer.class)
+                    .name("LastSantaBossDay")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> nbt.getInteger("LastSantaBossDay"))
+                    .writeNBT((nbt, v) -> nbt.setInteger("LastSantaBossDay", v))
+                    .global()
+                    .build();
+
+    public static final DataEntry.PlayerDataEntry<int[]> COMFY_BED_POS =
+            DataProvider.getBuilder(int[].class)
+                    .name("ComfyBedPos")
+                    .defaultSupplier(() -> new int[]{0, -1, 0})
+                    .readNBT(nbt -> nbt.getIntArray("ComfyBedPos"))
+                    .writeNBT((nbt, v) -> nbt.setIntArray("ComfyBedPos", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> FRUIT_SPEED_BONUS =
+            DataProvider.getBuilder(Integer.class)
+                    .name("FruitSpeedBonus")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> nbt.getInteger("FruitSpeedBonus"))
+                    .writeNBT((nbt, v) -> nbt.setInteger("FruitSpeedBonus", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> FRUIT_DAMAGE_BONUS =
+            DataProvider.getBuilder(Integer.class)
+                    .name("FruitDamageBonus")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> nbt.getInteger("FruitDamageBonus"))
+                    .writeNBT((nbt, v) -> nbt.setInteger("FruitDamageBonus", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> FRUIT_JUMP_BONUS =
+            DataProvider.getBuilder(Integer.class)
+                    .name("FruitJumpBonus")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> nbt.getInteger("FruitJumpBonus"))
+                    .writeNBT((nbt, v) -> nbt.setInteger("FruitJumpBonus", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
+    public static final DataEntry.PlayerDataEntry<Integer> FRUIT_RESIST_BONUS =
+            DataProvider.getBuilder(Integer.class)
+                    .name("FruitResistBonus")
+                    .defaultSupplier(() -> 0)
+                    .readNBT(nbt -> nbt.getInteger("FruitResistBonus"))
+                    .writeNBT((nbt, v) -> nbt.setInteger("FruitResistBonus", v))
+                    .player()
+                    .syncPlayer()
+                    .buildPlayer();
+
     public static final DataEntry.WorldDataEntry<int[]> CONFIGS_CREATED =
             DataProvider.getBuilder(int[].class)
                     .name("ConfigsInit")
@@ -802,7 +872,8 @@ public class NightmareMode extends BTWAddon {
                                     0, // NightmareMode.unkillableMobs
                                     0, // NightmareMode.darkStormyNightmare
                                     0, // NightmareMode.realTime
-                                    0  // NightmareMode.isAprilFools
+                                    0, // NightmareMode.isAprilFools
+                                    0  // NightmareMode.christmasSeason
                             }
 
                     )
@@ -832,6 +903,13 @@ public class NightmareMode extends BTWAddon {
         SANITY.register();
         DEFEATED_BM.register();
         DEFEATED_BLOODWITHER.register();
+        CHRISTMAS_WELCOMED.register();
+        LAST_SANTA_BOSS_DAY.register();
+        COMFY_BED_POS.register();
+        FRUIT_SPEED_BONUS.register();
+        FRUIT_DAMAGE_BONUS.register();
+        FRUIT_JUMP_BONUS.register();
+        FRUIT_RESIST_BONUS.register();
     }
 
     @Override
@@ -864,6 +942,7 @@ public class NightmareMode extends BTWAddon {
         config.registerBoolean("FastVillagers", false);
         config.registerBoolean("BloodMoonHelper", false);
         config.registerBoolean("RealTime", false);
+        config.registerBoolean("ChristmasSeason", NMChristmasUtils.isNearChristmasDate());
         config.registerString("WorldInfoString", "STDHF");
         config.registerBoolean("GriefLogging", false, "Enables logging of Tile Entity destruction and signs, including who placed them & where they were placed.", "Useful for detecting griefers.", "Also logs TNT ignited", "MULTIPLAYER ONLY!");
         config.registerInt("GriefLoggingLevel", 1, "First two bits decide logging level", "1 = only log Chests.", "2 = only log Container tile entities", "3 = log ALL tile entity destruction", "Add 4 to any of those values = whether to log items being taken out of chests", "Add 8 to any of those values = whether to log items being destroyed indirectly (not by players mining them)");
@@ -903,6 +982,7 @@ public class NightmareMode extends BTWAddon {
         fastVillagers = config.getBoolean("FastVillagers");
         bloodMoonHelper = config.getBoolean("BloodMoonHelper");
         realTime = config.getBoolean("RealTime");
+        christmasSeason = config.getBoolean("ChristmasSeason");
         renderFancyClouds = config.getBoolean("RenderFancyClouds");
         renderVignette = config.getBoolean("RenderVignette");
         if (MinecraftServer.getIsServer()) {

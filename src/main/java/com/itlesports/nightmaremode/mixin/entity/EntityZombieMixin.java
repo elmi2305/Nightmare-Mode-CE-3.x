@@ -326,6 +326,16 @@ public abstract class EntityZombieMixin extends EntityMob implements EntityZombi
 
     @Inject(method = "addRandomArmor", at = @At("TAIL"))
     private void manageZombieVariants(CallbackInfo ci) {
+        Object self = this;
+        if (self instanceof com.itlesports.nightmaremode.entity.variants.EntityBloodZombie
+                || self instanceof com.itlesports.nightmaremode.entity.variants.EntityShadowZombie
+                || self instanceof com.itlesports.nightmaremode.entity.variants.EntityStoneZombie
+                || self instanceof com.itlesports.nightmaremode.entity.underworld.FlowerZombie
+                || self instanceof com.itlesports.nightmaremode.entity.EntityPhantomZombie
+                || self instanceof com.itlesports.nightmaremode.entity.underworld.EntityWalker
+                || self instanceof com.itlesports.nightmaremode.entity.EntitySantaZombie) {
+            return;
+        }
         if (this.worldObj != null && !this.isVillager()) {
             boolean wasVariantSelected = false;
 

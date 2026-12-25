@@ -218,17 +218,7 @@ public class EntityShadowZombie extends EntityZombieVariant {
 
     @Override
     protected void addRandomArmor() {
-        if(NMUtils.getIsMobEclipsed(this)){
-            if (this.rand.nextFloat() < 0.05f) {
-                int iHeldType = this.rand.nextInt(3);
-                if (iHeldType == 0) {
-                    this.setCurrentItemOrArmor(0, new ItemStack(Item.swordIron));
-                } else {
-                    this.setCurrentItemOrArmor(0, new ItemStack(Item.shovelIron));
-                }
-                this.equipmentDropChances[0] = 1f;
-            }
-        }
+        // shadow zombies should never spawn with tools
     }
     private void teleportBehindTarget(EntityPlayer targetPlayer) {
         // get player's facing direction (yaw) and calculate the opposite direction

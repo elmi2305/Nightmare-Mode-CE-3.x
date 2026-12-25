@@ -3,6 +3,7 @@ package com.itlesports.nightmaremode.mixin.entity;
 import api.world.WorldUtils;
 
 import btw.community.nightmaremode.NightmareMode;
+import com.itlesports.nightmaremode.block.blocks.BlockComfyBed;
 import btw.item.BTWItems;
 import com.itlesports.nightmaremode.util.NMConfUtils;
 import com.itlesports.nightmaremode.util.elements.NMDifficultyParam;
@@ -129,7 +130,15 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
             this.playSound("mob.wither.death", 0.9f, 0.905f);
             WorldUtils.gameProgressSetNetherBeenAccessedServerOnly();
             NightmareMode.sendNetherLightmapUpdateToClients();
-            ((WorldProviderHell)this.worldObj.provider).generateLightBrightnessTable();
+            if (this.worldObj.provider instanceof WorldProviderHell) {
+                this.worldObj.provider.generateLightBrightnessTable();
+            } else if (this.mcServer != null && this.mcServer.worldServers != null) {
+                for (WorldServer ws : this.mcServer.worldServers) {
+                    if (ws != null && ws.provider instanceof WorldProviderHell) {
+                        ws.provider.generateLightBrightnessTable();
+                    }
+                }
+            }
 
         }
     }
@@ -148,6 +157,12 @@ public abstract class EntityPlayerMPMixin extends EntityPlayer implements IPlaye
             this.worldObj.createExplosion(null, par2, par4, par6, par8, true);
         }
         if(this.worldObj.isRemote) return;
+        // preserve the existing config exemption, but leave the bed until respawn
+        if (BlockComfyBed.isBound(this)) {
+            int[] pos = this.getData(NightmareMode.COMFY_BED_POS);
+            WorldServer world = MinecraftServer.getServer().worldServerForDimension(0);
+            if (BlockComfyBed.isIntact(world, pos[0], pos[1], pos[2])) return;
+        }
         int[] zeroConfigs = new int[NMConfUtils.CONFIG_COUNT];
         Arrays.fill(zeroConfigs, 0);
 

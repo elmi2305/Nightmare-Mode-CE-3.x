@@ -37,6 +37,7 @@ public class NMConfUtils {
         confList.add(CONFIG.UNKILLABLE_MOBS);
         confList.add(CONFIG.NO_HIT);
         confList.add(CONFIG.REAL_TIME);
+        confList.add(CONFIG.CHRISTMAS_SEASON);
     }
 
     public enum CONFIG {
@@ -78,6 +79,9 @@ public class NMConfUtils {
         },
         CANCER_MODE(13, "isAprilFools", ClearCondition.CLEAR_HARDMODE){
             @Override public boolean isActive() {return NightmareMode.isAprilFools;}
+        },
+        CHRISTMAS_SEASON(14, "christmasSeason", ClearCondition.CLEAR_BW){
+            @Override public boolean isActive() {return Boolean.TRUE.equals(NightmareMode.christmasSeason);}
         };
 
         private final int id;
@@ -161,12 +165,13 @@ public class NMConfUtils {
                 logical(NightmareMode.unkillableMobs),
                 logical(NightmareMode.darkStormyNightmare),
                 logical(NightmareMode.realTime),
-                logical(NightmareMode.isAprilFools)
+                logical(NightmareMode.isAprilFools),
+                logical(Boolean.TRUE.equals(NightmareMode.christmasSeason))
         };
     }
 
     private static final String FILE_NAME = "nmsavedata.nmdata";
-    public static final int CONFIG_COUNT = 13;
+    public static final int CONFIG_COUNT = 14;
 
     private static File getConfigFile() {
         return new File(FILE_NAME);
@@ -226,16 +231,19 @@ public class NMConfUtils {
             byte[] plaintext = decrypt(ciphertext, iv);
 
             String[] parts = new String(plaintext, "UTF-8").split(",");
-            if (parts.length != CONFIG_COUNT) {
+            if (parts.length < 13 || parts.length > CONFIG_COUNT) {
                 throw new IllegalStateException("Invalid config data");
             }
 
             int[] configs = new int[CONFIG_COUNT];
-            for (int i = 0; i < CONFIG_COUNT; i++) {
+            for (int i = 0; i < parts.length; i++) {
                 configs[i] = Integer.parseInt(parts[i].trim());
                 if (configs[i] != 0 && configs[i] != 1) {
                     throw new IllegalStateException("Invalid config value");
                 }
+            }
+            if (parts.length < CONFIG_COUNT) {
+                writeConfigs(configs);
             }
 
             return configs;
@@ -323,6 +331,7 @@ public class NMConfUtils {
         if (isEnabled(arr, CONFIG.CANCER_MODE.getId() - 1)) appendFlag(sb, "CM");
         if (isEnabled(arr, CONFIG.DARK_STORMY_NIGHTMARE.getId() - 1)) appendFlag(sb, "DSN");
         if (isEnabled(arr, CONFIG.REAL_TIME.getId() - 1)) appendFlag(sb, "RT");
+        if (isEnabled(arr, CONFIG.CHRISTMAS_SEASON.getId() - 1)) appendFlag(sb, "XMAS");
 
         if (isEnabled(arr, CONFIG.NO_HIT.getId() - 1)) {
             return !sb.isEmpty() ? "NoHit " + sb : "NoHit";

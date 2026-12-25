@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.nmgui;
 
 import api.config.AddonConfig;
 import btw.community.nightmaremode.NightmareMode;
+import com.itlesports.nightmaremode.util.NMChristmasUtils;
 import com.itlesports.nightmaremode.util.NMConfUtils;
 import net.minecraft.src.GuiButton;
 import net.minecraft.src.GuiScreen;
@@ -34,6 +35,9 @@ public class GuiConfig extends GuiScreen {
     private static final int HELPFUL_BASE = 0x429c32;
     private static final int HELPFUL_ACTIVE = 0x5fe647;
 
+    private static final int HOLIDAY_BASE = 0x1e7a34;
+    private static final int HOLIDAY_ACTIVE = 0xe82c2c;
+
 
     private boolean isOnSecondPage = false;
     private int onPage = 1;
@@ -62,6 +66,7 @@ public class GuiConfig extends GuiScreen {
 
         EVOLVED_MOBS(2, "evolvedMobs", "EvolvedMobs", "gui.config.evolved_mobs", "gui.config.tooltip.evolved_mobs", IMPOSSIBLE_BASE, IMPOSSIBLE_ACTIVE, Page.ONE, Column.RIGHT, NMConfUtils.CONFIG.EVOLVED_MOBS),
         NO_HIT(12, "noHit", "NoHit", "gui.config.no_hit", "gui.config.tooltip.no_hit", IMPOSSIBLE_BASE, IMPOSSIBLE_ACTIVE, Page.ONE, Column.RIGHT, NMConfUtils.CONFIG.NO_HIT),
+        CHRISTMAS_SEASON(31, "christmasSeason", "ChristmasSeason", "gui.config.christmas_season", "gui.config.tooltip.christmas_season", HOLIDAY_BASE, HOLIDAY_ACTIVE, Page.ONE, Column.RIGHT, NMConfUtils.CONFIG.CHRISTMAS_SEASON),
 
 
         SHOULD_SHOW_DATE_TIMER(15, "shouldShowDateTimer", "NmMinecraftDayTimer", "gui.config.date_timer", "gui.config.tooltip.date_timer", AMBIENT_BASE, AMBIENT_ACTIVE, Page.TWO, Column.LEFT, null),
@@ -163,7 +168,8 @@ public class GuiConfig extends GuiScreen {
             ConfigOption.CANCER_MODE,
             ConfigOption.DARK_STORMY_NIGHTMARE,
             ConfigOption.EVOLVED_MOBS,
-            ConfigOption.NO_HIT
+            ConfigOption.NO_HIT,
+            ConfigOption.CHRISTMAS_SEASON
     );
 
     private static final List<ConfigOption> PAGE_TWO_LEFT = Arrays.asList(
@@ -201,6 +207,12 @@ public class GuiConfig extends GuiScreen {
     @Override
     public void drawScreen(int par1, int par2, float par3) {
         this.drawDefaultBackground();
+        GuiColoredButton xmasBtn = this.buttons.get(ConfigOption.CHRISTMAS_SEASON);
+        if (xmasBtn != null) {
+            int rainbow = getRainbowColor(12.0f, 0.0f, 0.85f, 1.0f) & 0xFFFFFF;
+            int dimRainbow = getRainbowColor(12.0f, 0.0f, 0.7f, 0.55f) & 0xFFFFFF;
+            xmasBtn.changeColors(dimRainbow, rainbow, 0xD4D4D4, 0xFFFFFF);
+        }
         super.drawScreen(par1, par2, par3);
 
         Page currentPage = this.onPage == 1 ? Page.ONE : (this.onPage == 2 ? Page.TWO : Page.THREE);
@@ -221,12 +233,12 @@ public class GuiConfig extends GuiScreen {
                     NMConfUtils.CONFIG configValue = tempButton.getConfigValue();
 
 
-                    if(configValue != null && tempButton.id < 14 && arr[configValue.getId() - 1] == 1){
+                    if(configValue != null && arr[configValue.getId() - 1] == 1){
                         fillColor = 0xDFCF00;
                     } else{
                         fillColor = 0;
                     }
-                    if (tempButton.id < 14) { // hardcoded for first page buttons and real time button
+                    if (configValue != null) {
                         this.drawStar(starX, starY, starRadius, fillColor, outlineColor);
                     }
                 }
@@ -269,6 +281,7 @@ public class GuiConfig extends GuiScreen {
         buttons.get(ConfigOption.UNKILLABLE_MOBS).setConfigValue(NMConfUtils.CONFIG.UNKILLABLE_MOBS);
         buttons.get(ConfigOption.NO_HIT).setConfigValue(NMConfUtils.CONFIG.NO_HIT);
         buttons.get(ConfigOption.REAL_TIME).setConfigValue(NMConfUtils.CONFIG.REAL_TIME);
+        buttons.get(ConfigOption.CHRISTMAS_SEASON).setConfigValue(NMConfUtils.CONFIG.CHRISTMAS_SEASON);
     }
 
     private void drawPageText(Page page) {
@@ -285,7 +298,9 @@ public class GuiConfig extends GuiScreen {
 
                 boolean value = this.getValue(option);
                 String textToDisplay = cap(Boolean.toString(value));
-                int color = value ? option.getActiveColor() : option.getBaseColor();
+                int color = (option == ConfigOption.CHRISTMAS_SEASON)
+                        ? (getRainbowColor(12.0f, 0.15f, 0.85f, value ? 1.0f : 0.6f) & 0xFFFFFF)
+                        : (value ? option.getActiveColor() : option.getBaseColor());
                 int stringWidth = this.fontRenderer.getStringWidth(textToDisplay);
                 int textX = button.xPosition + 110 + stringWidth;
                 int textY = button.yPosition + 7;
@@ -470,6 +485,9 @@ public class GuiConfig extends GuiScreen {
                     option.getActiveColor()
             );
             button.setTooltipText(I18n.getString(option.getTooltipKey()));
+            if (option == ConfigOption.CHRISTMAS_SEASON) {
+                button.enabled = NMChristmasUtils.isChristmasToggleWindow();
+            }
             if (option.getConfigEnum() != null) {
 //                System.out.println("set: "+ option.getConfigEnum());
                 button.setConfigValue(option.getConfigEnum());

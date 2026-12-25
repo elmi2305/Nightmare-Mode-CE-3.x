@@ -4,6 +4,7 @@ import btw.item.BTWTags;
 import btw.item.items.*;
 import com.itlesports.nightmaremode.item.items.*;
 import com.itlesports.nightmaremode.item.items.bloodItems.*;
+import com.itlesports.nightmaremode.item.items.christmas.*;
 import com.itlesports.nightmaremode.item.items.template.ItemStructureLocator;
 import com.itlesports.nightmaremode.item.items.template.NMFoodItem;
 import com.itlesports.nightmaremode.item.items.template.NMItem;
@@ -92,6 +93,84 @@ public class NMItems {
     public static final Item honeyMelon;
     public static final Item awakenedStar;
     public static final Item hellGem;
+
+    // christmas holiday items
+    public static final Item infiniteSnowball;
+    public static final Item weakBloodSword;
+    public static final Item jellyBall;
+    public static final Item permanentEnderPearl;
+    public static final Item darknessSword;
+    public static final Item lightSword;
+    public static final Item superSnowball;
+    public static final Item teleportSnowball;
+    public static final Item frostbiteSnowball;
+    public static final Item candyCane;
+    public static final Item diamondNugget;
+    public static final Item emeraldNugget;
+    public static final Item ornamentRed;
+    public static final Item ornamentGold;
+    public static final Item ornamentBlue;
+    public static final Item ornamentGreen;
+    public static final ItemChristmasSocks socksSpeed;
+    public static final ItemChristmasSocks socksStrength;
+    public static final ItemChristmasSocks socksResistance;
+    public static final ItemChristmasSocks socksFireResistance;
+    public static final ItemChristmasSocks socksJumpBoost;
+    public static final ItemChristmasSocks socksNightVision;
+    public static final ItemChristmasSocks socksRegeneration;
+    public static final ItemChristmasSocks elfSlippers;
+
+    public static final Item waterJellyBall;
+    public static final Item lavaJellyBall;
+    public static final Item snowglobe;
+    public static final Item starTopper;
+    public static final Item lumpOfCoal;
+    public static final Item tinselWhip;
+    public static final Item popperCracker;
+    public static final Item icicleDagger;
+    public static final Item candyCaneSword;
+    public static final Item candyCaneHammer;
+    public static final Item frostbitePickaxe;
+    public static final Item mistletoeBlade;
+    public static final Item santaHat;
+    public static final Item uglyChristmasSweater;
+    public static final Item reindeerAntlers;
+    public static final Item snowmanScarf;
+    public static final Item fruitcake;
+    public static final Item gingerbreadMan;
+    public static final Item peppermintBark;
+    public static final Item eggnog;
+    public static final Item hotCocoaMug;
+    public static final Item infiniteBandage;
+    public static final Item infiniteLooseDirtSlab;
+    public static final Item ultimateStoneAxe;
+    public static final Item infiniteSplashHealth;
+    public static final ItemBloodElfShoes bloodElfShoes;
+    public static final Item grapplingHook;
+    public static final Item superHorseWhistle;
+    public static final Item angelSquidBell;
+
+    // wave 4 holiday dopamineslop items
+    public static final Item infiniteCrudeTorch;
+    public static final Item recallPotion;
+    public static final Item creeperOysterSword;
+    public static final Item treasureHunter;
+    public static final Item quiverNormal;
+    public static final Item quiverRotten;
+    public static final Item quiverBroadhead;
+    public static final Item quiverMagic;
+    public static final Item snowballCannon;
+    public static final Item slimeBounceBoots;
+    public static final Item magneticCandyCane;
+    public static final Item infiniteBonemeal;
+    public static final Item miracleFertilizer;
+    public static final Item santasSack;
+    public static final Item superXPBottle;
+    public static final Item miniGolemSnowball;
+    public static final Item fruitSpeed;
+    public static final Item fruitDamage;
+    public static final Item fruitJump;
+    public static final Item fruitResist;
 
 
 
@@ -182,6 +261,85 @@ public class NMItems {
 
         hellGem = new NMItem(2369).setIndestructible().setTextureName("nightmare:nmHellGem").setUnlocalizedName("nmHellGem").setCreativeTab(CreativeTabs.tabMaterials);
 
+        // christmas holiday items (IDs 2370-2392)
+        infiniteSnowball = new ItemInfiniteSnowball(2370);
+        weakBloodSword = new ItemWeakBloodSword(2371);
+        jellyBall = new ItemJellyBall(2372);
+        permanentEnderPearl = new ItemPermanentEnderPearl(2373);
+        darknessSword = new ItemDarknessSword(2374);
+        lightSword = new ItemLightSword(2375);
+        superSnowball = new ItemSpecialSnowball(2376, com.itlesports.nightmaremode.entity.EntitySpecialSnowball.TYPE_SUPER, "nmSuperSnowball", "nightmare:nmSuperSnowball");
+        teleportSnowball = new ItemSpecialSnowball(2377, com.itlesports.nightmaremode.entity.EntitySpecialSnowball.TYPE_TELEPORT, "nmTeleportSnowball", "nightmare:nmTeleportSnowball");
+        frostbiteSnowball = new ItemSpecialSnowball(2378, com.itlesports.nightmaremode.entity.EntitySpecialSnowball.TYPE_FROSTBITE, "nmFrostbiteSnowball", "nightmare:nmFrostbiteSnowball");
+        candyCane = new NMFoodItem(2379, 3, 0.35F, false, "nmCandyCane", false).setAlwaysEdible().setPotionEffect(Potion.moveSpeed.id, 5, 0, 1.0F).setTextureName("nightmare:nmCandyCane").setCreativeTab(CreativeTabs.tabFood);
+        diamondNugget = new NMItem(2380).setTextureName("nightmare:nmDiamondNugget").setUnlocalizedName("nmDiamondNugget").setCreativeTab(CreativeTabs.tabMaterials);
+        emeraldNugget = new NMItem(2381).setTextureName("nightmare:nmEmeraldNugget").setUnlocalizedName("nmEmeraldNugget").setCreativeTab(CreativeTabs.tabMaterials);
+        ornamentRed = new NMFoodItem(2382, 4, 0.4F, false, "nmOrnamentRed", false).setAlwaysEdible().setPotionEffect(Potion.moveSpeed.id, 6, 0, 1.0F).setTextureName("nightmare:nmOrnamentRed").setCreativeTab(CreativeTabs.tabFood);
+        ornamentGold = new NMFoodItem(2383, 6, 0.6F, false, "nmOrnamentGold", false).setAlwaysEdible().setPotionEffect(Potion.regeneration.id, 5, 0, 1.0F).setTextureName("nightmare:nmOrnamentGold").setCreativeTab(CreativeTabs.tabFood);
+        ornamentBlue = new ItemThrowableOrnament(2384, com.itlesports.nightmaremode.entity.EntityChristmasOrnament.TYPE_FROST, "nmOrnamentBlue", "nightmare:nmOrnamentBlue");
+        ornamentGreen = new ItemThrowableOrnament(2385, com.itlesports.nightmaremode.entity.EntityChristmasOrnament.TYPE_POP, "nmOrnamentGreen", "nightmare:nmOrnamentGreen");
+        socksSpeed = new ItemChristmasSocks(2386, "nmSocksSpeed", "nightmare:nmSocksSpeed", 0xE63939, Potion.moveSpeed.id, 0);
+        socksStrength = new ItemChristmasSocks(2387, "nmSocksStrength", "nightmare:nmSocksStrength", 0xA81414, Potion.damageBoost.id, 0);
+        socksResistance = new ItemChristmasSocks(2388, "nmSocksResistance", "nightmare:nmSocksResistance", 0x4A7EC7, Potion.resistance.id, 0);
+        socksFireResistance = new ItemChristmasSocks(2389, "nmSocksFireResistance", "nightmare:nmSocksFireResistance", 0xF07C24, Potion.fireResistance.id, 0);
+        socksJumpBoost = new ItemChristmasSocks(2390, "nmSocksJumpBoost", "nightmare:nmSocksJumpBoost", 0x3CB848, Potion.jump.id, 1);
+        socksNightVision = new ItemChristmasSocks(2391, "nmSocksNightVision", "nightmare:nmSocksNightVision", 0x7A3BE6, Potion.nightVision.id, 0);
+        socksRegeneration = new ItemChristmasSocks(2392, "nmSocksRegeneration", "nightmare:nmSocksRegeneration", 0xF06CA8, Potion.regeneration.id, 0);
+
+        // christmas expansion items (IDs 2425-2446)
+        waterJellyBall = new ItemSingleJellyBall(2425, ItemJellyBall.COLOR_WATER, "nmJellyBallWater", "nightmare:nmJellyBall_water");
+        lavaJellyBall = new ItemSingleJellyBall(2426, ItemJellyBall.COLOR_LAVA, "nmJellyBallLava", "nightmare:nmJellyBall_lava");
+        snowglobe = new ItemSnowglobe(2427);
+        starTopper = new ItemStarTopper(2428);
+        lumpOfCoal = new ItemHolidayGadget(2429, ItemHolidayGadget.GADGET_COAL, "nmLumpOfCoal", "nightmare:nmLumpOfCoal");
+        tinselWhip = new ItemHolidayGadget(2430, ItemHolidayGadget.GADGET_TINSEL_WHIP, "nmTinselWhip", "nightmare:nmTinselWhip");
+        popperCracker = new ItemHolidayGadget(2431, ItemHolidayGadget.GADGET_POPPER, "nmPopperCracker", "nightmare:nmPopperCracker");
+        icicleDagger = new ItemHolidayWeapon(2432, ItemHolidayWeapon.WEAPON_ICICLE, EnumToolMaterial.IRON, 14, "nmIcicleDagger", "nightmare:nmIcicleDagger");
+        candyCaneSword = new ItemHolidayWeapon(2433, ItemHolidayWeapon.WEAPON_CANDY_SWORD, EnumToolMaterial.IRON, 260, "nmCandyCaneSword", "nightmare:nmCandyCaneSword");
+        candyCaneHammer = new ItemHolidayWeapon(2434, ItemHolidayWeapon.WEAPON_CANDY_HAMMER, EnumToolMaterial.IRON, 280, "nmCandyCaneHammer", "nightmare:nmCandyCaneHammer");
+        frostbitePickaxe = new ItemFrostbitePickaxe(2435);
+        mistletoeBlade = new ItemHolidayWeapon(2436, ItemHolidayWeapon.WEAPON_MISTLETOE, EnumToolMaterial.STONE, 220, "nmMistletoeBlade", "nightmare:nmMistletoeBlade");
+        santaHat = new ItemHolidayArmor(2437, 0, 120, 0xD92626, "nmSantaHat", "nightmare:nmSantaHat");
+        uglyChristmasSweater = new ItemHolidayArmor(2438, 1, 140, 0xB61D2B, "nmUglyChristmasSweater", "nightmare:nmUglyChristmasSweater");
+        reindeerAntlers = new ItemHolidayArmor(2439, 0, 120, 0x8B5A2B, "nmReindeerAntlers", "nightmare:nmReindeerAntlers");
+        snowmanScarf = new ItemHolidayArmor(2440, 1, 130, 0xD92626, "nmSnowmanScarf", "nightmare:nmSnowmanScarf");
+        elfSlippers = new ItemChristmasSocks(2441, "nmElfSlippers", "nightmare:nmElfSlippers", 0x2E9E3C, Potion.digSpeed.id, 0);
+        fruitcake = new NMFoodItem(2442, 6, 0.6F, false, "nmFruitcake", false).setAlwaysEdible().setPotionEffect(Potion.moveSpeed.id, 8, 0, 1.0F).setTextureName("nightmare:nmFruitcake").setCreativeTab(CreativeTabs.tabFood);
+        gingerbreadMan = new NMFoodItem(2443, 4, 0.45F, false, "nmGingerbreadMan", false).setAlwaysEdible().setPotionEffect(Potion.moveSpeed.id, 6, 1, 1.0F).setTextureName("nightmare:nmGingerbreadMan").setCreativeTab(CreativeTabs.tabFood);
+        peppermintBark = new ItemHolidayDrink(2444, ItemHolidayDrink.FOOD_PEPPERMINT_BARK, 3, 0.3F, "nmPeppermintBark", "nightmare:nmPeppermintBark");
+        eggnog = new ItemHolidayDrink(2445, ItemHolidayDrink.DRINK_EGGNOG, 4, 0.5F, "nmEggnog", "nightmare:nmEggnog");
+        hotCocoaMug = new ItemHolidayDrink(2446, ItemHolidayDrink.DRINK_COCOA, 6, 0.8F, "nmHotCocoaMug", "nightmare:nmHotCocoaMug");
+        infiniteBandage = new ItemInfiniteBandage(2447);
+        infiniteLooseDirtSlab = new ItemInfiniteLooseDirtSlab(2448);
+        ultimateStoneAxe = new ItemUltimateStoneAxe(2449);
+        infiniteSplashHealth = new ItemInfiniteSplashHealth(2450);
+        bloodElfShoes = new ItemBloodElfShoes(2451);
+        grapplingHook = new ItemGrapplingHook(2452);
+        superHorseWhistle = new ItemSuperHorseWhistle(2453);
+        angelSquidBell = new ItemAngelSquidBell(2454);
+
+        // wave 4 holiday dopamineslop items (IDs 2455-2474)
+        infiniteCrudeTorch = new ItemInfiniteCrudeTorch(2455);
+        recallPotion = new ItemRecallPotion(2456);
+        creeperOysterSword = new ItemCreeperOysterSword(2457);
+        treasureHunter = new ItemTreasureHunter(2458);
+        quiverNormal = new ItemArrowQuiver(2459, () -> Item.arrow, "nmQuiverNormal", "nightmare:nmQuiverNormal");
+        quiverRotten = new ItemArrowQuiver(2460, () -> btw.item.BTWItems.rottenArrow, "nmQuiverRotten", "nightmare:nmQuiverRotten");
+        quiverBroadhead = new ItemArrowQuiver(2461, () -> btw.item.BTWItems.broadheadArrow, "nmQuiverBroadhead", "nightmare:nmQuiverBroadhead");
+        quiverMagic = new ItemArrowQuiver(2462, () -> magicArrow, "nmQuiverMagic", "nightmare:nmQuiverMagic");
+        snowballCannon = new ItemSnowballCannon(2463);
+        slimeBounceBoots = new ItemSlimeBounceBoots(2464);
+        magneticCandyCane = new ItemMagneticCandyCane(2465);
+        infiniteBonemeal = new ItemInfiniteBonemeal(2466);
+        miracleFertilizer = new ItemMiracleFertilizer(2467);
+        santasSack = new ItemSantasSack(2468);
+        superXPBottle = new ItemSuperXPBottle(2469);
+        miniGolemSnowball = new ItemMiniGolemSnowball(2470);
+        fruitSpeed = new ItemStatFruit(2471, ItemStatFruit.STAT_SPEED, "nmFruitSpeed", "nightmare:nmFruitSpeed");
+        fruitDamage = new ItemStatFruit(2472, ItemStatFruit.STAT_DAMAGE, "nmFruitDamage", "nightmare:nmFruitDamage");
+        fruitJump = new ItemStatFruit(2473, ItemStatFruit.STAT_JUMP, "nmFruitJump", "nightmare:nmFruitJump");
+        fruitResist = new ItemStatFruit(2474, ItemStatFruit.STAT_RESIST, "nmFruitResist", "nightmare:nmFruitResist");
+
 
 
 
@@ -213,11 +371,8 @@ public class NMItems {
     }
 
     public static void hideItems(){
-        lightningBolt.hideFromEMI().setCreativeTab(null);
         refinedElement.hideFromEMI().setCreativeTab(null);
         honeyBall.hideFromEMI().setCreativeTab(null);
-        honeyMelon.hideFromEMI().setCreativeTab(null);
-        lifeFruit.hideFromEMI().setCreativeTab(null);
         awakenedStar.hideFromEMI().setCreativeTab(null);
     }
 
@@ -230,6 +385,21 @@ public class NMItems {
         BTWTags.foods.add(creeperChop);
         BTWTags.foods.add(dungApple);
         BTWTags.foods.add(creeperBallSoup);
+        BTWTags.foods.add(candyCane);
+        BTWTags.foods.add(ornamentRed);
+        BTWTags.foods.add(ornamentGold);
+        BTWTags.foods.add(fruitcake);
+        BTWTags.foods.add(gingerbreadMan);
+        BTWTags.foods.add(peppermintBark);
+        BTWTags.foods.add(eggnog);
+        BTWTags.foods.add(hotCocoaMug);
+        BTWTags.foods.add(recallPotion);
+        BTWTags.foods.add(fruitSpeed);
+        BTWTags.foods.add(fruitDamage);
+        BTWTags.foods.add(fruitJump);
+        BTWTags.foods.add(fruitResist);
+        BTWTags.highQualityAxes.addIgnoringMeta(bloodAxe);
+        BTWTags.highQualityAxes.addIgnoringMeta(ultimateStoneAxe);
     }
 
 }

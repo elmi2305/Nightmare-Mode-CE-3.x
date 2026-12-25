@@ -54,6 +54,20 @@ public class NMEntityMapper {
         EntityList.addMapping(EntityVoidSquid.class, "NmVoidSquid", 2340 /*, 0x00446e, 0 */);
         EntityList.addMapping(EntityAwakenedWither.class, "NmAwakenedWither", 2341 /*, 0xFFFFFF, 0 */);
         EntityList.addMapping(EntityWalker.class, "NmWalker", 2342 /* , 0xFFFFFF, 0 */);
+        EntityList.addMapping(EntityFallingPresent.class, "NmFallingPresent", 2343);
+        EntityList.addMapping(EntityJellyBall.class, "NmJellyBall", 2344);
+        EntityList.addMapping(EntityChristmasOrnament.class, "NmChristmasOrnament", 2345);
+        EntityList.addMapping(EntitySpecialSnowball.class, "NmSpecialSnowball", 2346);
+        EntityList.addMapping(EntitySnowglobe.class, "NmSnowglobe", 2347);
+        EntityList.addMapping(EntitySnowglobeCloud.class, "NmSnowglobeCloud", 2348);
+        EntityList.addMapping(EntityHolidayProjectile.class, "NmHolidayProjectile", 2349);
+        EntityList.addMapping(EntitySantaZombie.class, "NmSantaZombie", 2350, 0xCC1B1B, 0x3A8A3E);
+        EntityList.addMapping(EntityGrapplingHook.class, "NmGrapplingHook", 2351);
+        EntityList.addMapping(EntitySuperHorse.class, "NmSuperHorse", 2352, 0x7A3BE6, 0xD4A8FF);
+        EntityList.addMapping(EntityAngelSquid.class, "NmAngelSquid", 2353, 0xFFFFFF, 0xFFE885);
+        EntityList.addMapping(EntityCannonSnowball.class, "NmCannonSnowball", 2354);
+        EntityList.addMapping(EntitySuperXPBottle.class, "NmSuperXPBottle", 2355);
+        EntityList.addMapping(EntityMiniGolem.class, "NmMiniGolem", 2356);
 
     }
 
@@ -66,5 +80,6 @@ public class NMEntityMapper {
         TileEntity.addMapping(TileEntityDisenchantmentTable.class, "TileEntityDisenchantmentTable");
         TileEntity.addMapping(TileEntityBloodBone.class, "TileEntityBloodBone");
         TileEntity.addMapping(TileEntityPortalCore.class, "TileEntityPortalCore");
+        TileEntity.addMapping(TileEntityChristmasPresent.class, "TileEntityChristmasPresent");
     }
 }

@@ -56,6 +56,20 @@ public class BTWRenderMapperMixin {
         RenderManager.addEntityRenderer(EntityAwakenedWither.class, new RenderWither());
         RenderManager.addEntityRenderer(EntityWalker.class, new RenderWalker());
         RenderManager.addEntityRenderer(EntityZombieVariant.class, new RenderEntityZombieVariant());
+        RenderManager.addEntityRenderer(EntityFallingPresent.class, new RenderFallingPresent());
+        RenderChristmasProjectile christmasProjRenderer = new RenderChristmasProjectile();
+        RenderManager.addEntityRenderer(EntityJellyBall.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntityChristmasOrnament.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntitySpecialSnowball.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntitySnowglobe.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntityHolidayProjectile.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntitySantaZombie.class, new RenderSantaZombie());
+        RenderManager.addEntityRenderer(EntityGrapplingHook.class, new RenderGrapplingHook());
+        RenderManager.addEntityRenderer(EntitySuperHorse.class, new RenderSuperHorse());
+        RenderManager.addEntityRenderer(EntityAngelSquid.class, new RenderAngelSquid());
+        RenderManager.addEntityRenderer(EntityCannonSnowball.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntitySuperXPBottle.class, christmasProjRenderer);
+        RenderManager.addEntityRenderer(EntityMiniGolem.class, new RenderMiniGolem());
 
 
 
@@ -64,6 +78,7 @@ public class BTWRenderMapperMixin {
         TileEntityRenderer.instance.addSpecialRendererForClass(TileEntityDisenchantmentTable.class, new RenderDisenchantmentTable());
         TileEntityRenderer.instance.addSpecialRendererForClass(TileEntityBloodBone.class, new TileEntityBloodBoneRenderer());
         TileEntityRenderer.instance.addSpecialRendererForClass(TileEntityPortalCore.class, new TileEntityPortalCoreRenderer());
+        TileEntityRenderer.instance.addSpecialRendererForClass(TileEntityChristmasPresent.class, new TileEntityChristmasPresentRenderer());
 
     }
 }

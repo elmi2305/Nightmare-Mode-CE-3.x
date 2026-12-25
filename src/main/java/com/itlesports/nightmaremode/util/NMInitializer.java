@@ -1267,6 +1267,26 @@ public abstract class NMInitializer implements AchievementExt {
         RecipeManager.addShapelessRecipe(new ItemStack(NMItems.elementalRod, 1), new Object[]{NMItems.shadowRod, Item.blazeRod, NMItems.fireRod, NMItems.waterRod});
         // done adding blaze rod recipes
 
+        // christmas ore nugget recipes
+        RecipeManager.addRecipe(new ItemStack(Item.diamond), new Object[]{"###", "###", "###", Character.valueOf('#'), new ItemStack(NMItems.diamondNugget)});
+        RecipeManager.addRecipe(new ItemStack(Item.emerald), new Object[]{"###", "###", "###", Character.valueOf('#'), new ItemStack(NMItems.emeraldNugget)});
+
+        // 3x3 crafting table recipes for piston-packing-only storage blocks (only added if missing)
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockRedstone), new ItemStack(Item.redstone));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockIron), new ItemStack(Item.ingotIron));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.coalBlock), new ItemStack(Item.coal, 1, 0));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.solidSnow), new ItemStack(Item.snowball));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.nethercoalBlock), new ItemStack(BTWItems.nethercoal));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockLapis), new ItemStack(Item.dyePowder, 1, 4));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockGold), new ItemStack(Item.ingotGold));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockDiamond), new ItemStack(Item.diamond));
+        addStorageBlockRecipeIfMissing(new ItemStack(Block.blockEmerald), new ItemStack(Item.emerald));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.diamondIngot), new ItemStack(BTWItems.diamondIngot));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.soulforgedSteelBlock), new ItemStack(BTWItems.soulforgedSteelIngot));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.goldOreChunkStorage), new ItemStack(BTWItems.goldOreChunk));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.ironOreChunkStorage), new ItemStack(BTWItems.ironOreChunk));
+        addStorageBlockRecipeIfMissing(new ItemStack(BTWBlocks.aestheticOpaque, 1, 7), new ItemStack(Item.flint));
+
         RecipeManager.addRecipe(new ItemStack(Item.book), new Object[]{"###", "XXX", Character.valueOf('#'), NMTags.bookLeather, Character.valueOf('X'), new ItemStack(Item.paper, 1, Short.MAX_VALUE)});
 
         RecipeManager.removeVanillaShapelessRecipe(new ItemStack(Item.gunpowder), new Object[]{new ItemStack(BTWItems.nitre), new ItemStack(BTWItems.brimstone), new ItemStack(BTWItems.coalDust)});
@@ -1718,6 +1738,18 @@ public abstract class NMInitializer implements AchievementExt {
     private static void setIcon(Achievement acObj, ItemStack stack){
         AchievementExt ext = (AchievementExt) acObj;
         ext.nightmareMode$setIcon(stack);
+    }
+
+    private static void addStorageBlockRecipeIfMissing(ItemStack output, ItemStack ingredient) {
+        for (Object obj : CraftingManager.getInstance().getRecipeList()) {
+            if (obj instanceof IRecipe recipe) {
+                ItemStack res = recipe.getRecipeOutput();
+                if (res != null && res.itemID == output.itemID && res.getItemDamage() == output.getItemDamage() && res.stackSize == output.stackSize) {
+                    return;
+                }
+            }
+        }
+        RecipeManager.addRecipe(output, new Object[]{"###", "###", "###", Character.valueOf('#'), ingredient});
     }
 
 }

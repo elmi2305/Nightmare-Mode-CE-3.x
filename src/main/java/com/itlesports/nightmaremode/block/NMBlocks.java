@@ -9,6 +9,7 @@ import com.itlesports.nightmaremode.block.blocks.templates.NMBlock;
 import com.itlesports.nightmaremode.block.blocks.templates.NMBlockGroundLayer;
 import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.item.items.ItemVillagerContainer;
+import com.itlesports.nightmaremode.item.itemblock.ItemBlockComfyBed;
 import com.itlesports.nightmaremode.item.itemblock.ItemBlockTallFlower;
 import com.itlesports.nightmaremode.item.itemblock.NMItemBlock;
 import com.itlesports.nightmaremode.item.itemblock.NMItemBlockMeta;
@@ -102,6 +103,9 @@ public class NMBlocks {
     public static Block customLog;
     public static Block blockBloodIngot;
     public static Block blockRefinedDiamondIngot;
+    public static Block christmasPresent;
+    public static Block pricklyBush;
+    public static Block comfyBed;
 
 
 
@@ -111,6 +115,15 @@ public class NMBlocks {
     // -------------------------------------------------------------------------
 
     public static void initNightmareBlocks(){
+        christmasPresent = new BlockChristmasPresent(2361);
+        Item.itemsList[christmasPresent.blockID] = new ItemBlockWithMetadata(NMBlocks.christmasPresent.blockID - 256, NMBlocks.christmasPresent);
+
+        pricklyBush = new BlockPricklyBush(2362);
+        Item.itemsList[pricklyBush.blockID] = new NMItemBlock(NMBlocks.pricklyBush.blockID - 256);
+
+        comfyBed = new BlockComfyBed(2363);
+        Item.itemsList[comfyBed.blockID] = new ItemBlockComfyBed(comfyBed.blockID - 256);
+
         steelOre = (new SteelOre(2305)).setHardness(13.0F).setResistance(200.0F).setStepSound(BTWBlocks.oreStepSound).setUnlocalizedName("nmSteelOre").setTextureName("nightmare:steel_ore");
         Item.itemsList[steelOre.blockID] = new NMItemBlock(NMBlocks.steelOre.blockID - 256);
 

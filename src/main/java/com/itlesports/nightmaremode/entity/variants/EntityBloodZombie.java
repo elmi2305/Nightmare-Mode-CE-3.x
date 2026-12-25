@@ -118,15 +118,7 @@ public class EntityBloodZombie extends EntityZombieVariant {
 
     @Override
     protected void addRandomArmor() {
-        if (this.rand.nextFloat() < 0.01f && this.worldObj.getWorldTime() > 240000) {
-            int iHeldType = this.rand.nextInt(3);
-            if (iHeldType == 0) {
-                this.setCurrentItemOrArmor(0, new ItemStack(Item.swordIron));
-            } else {
-                this.setCurrentItemOrArmor(0, new ItemStack(Item.shovelIron));
-            }
-            this.equipmentDropChances[0] = 1f;
-        }
+        // blood zombies should never spawn with tools or armor
     }
 
     @Override

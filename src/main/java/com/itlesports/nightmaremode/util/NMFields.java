@@ -29,6 +29,16 @@ public class NMFields {
     public static final int PACKET_BLOOD_ALTAR = 42; // EntityBloodAltar
     public static final int PACKET_RITUAL_ENTITY = 43; // EntityRitualPortal
     public static final int PACKET_RIFT = 44; // EntityRift
+    public static final int PACKET_FALLING_PRESENT = 45; // EntityFallingPresent
+    public static final int PACKET_JELLY_BALL = 46; // EntityJellyBall
+    public static final int PACKET_ORNAMENT = 47; // EntityChristmasOrnament
+    public static final int PACKET_SPECIAL_SNOWBALL = 48; // EntitySpecialSnowball
+    public static final int PACKET_SNOWGLOBE = 49; // EntitySnowglobe
+    public static final int PACKET_SNOWGLOBE_CLOUD = 50; // EntitySnowglobeCloud
+    public static final int PACKET_HOLIDAY_PROJ = 51; // EntityHolidayProjectile
+    public static final int PACKET_GRAPPLING_HOOK = 52; // EntityGrapplingHook
+    public static final int PACKET_CANNON_SNOWBALL = 53; // EntityCannonSnowball
+    public static final int PACKET_SUPER_XP = 54; // EntitySuperXPBottle
 
     // vehicle types
     public static final int VEHICLE_SPORE = 2300;

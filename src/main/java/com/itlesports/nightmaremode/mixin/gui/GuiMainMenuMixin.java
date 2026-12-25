@@ -4,6 +4,7 @@ import api.AddonHandler;
 import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.nmgui.GuiTexturedButton;
 import com.itlesports.nightmaremode.nmgui.GuiWorldInfoConfig;
+import com.itlesports.nightmaremode.util.NMChristmasUtils;
 import com.itlesports.nightmaremode.util.NMUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.*;
@@ -47,6 +48,15 @@ public class GuiMainMenuMixin extends GuiScreen {
             NIGHTMARE_MODE_PURPLE
     );
     @Unique private final ResourceLocation GEAR = new ResourceLocation("nightmare:textures/gui/gear.png");
+    @Unique private final ResourceLocation NIGHTMARE_MODE_CHRISTMAS = new ResourceLocation("nightmare:textures/menu/NightmareModeChristmas.png");
+    @Unique private static final int SNOW_COUNT = 95;
+    @Unique private final float[] snowX = new float[SNOW_COUNT];
+    @Unique private final float[] snowY = new float[SNOW_COUNT];
+    @Unique private final float[] snowSpeed = new float[SNOW_COUNT];
+    @Unique private final float[] snowDrift = new float[SNOW_COUNT];
+    @Unique private final int[] snowSize = new int[SNOW_COUNT];
+    @Unique private boolean snowInitialized = false;
+    @Unique private long lastSnowTimeMs = 0L;
 
     @Unique private boolean createClicked;
     @Unique private int heightMod;
@@ -62,9 +72,10 @@ public class GuiMainMenuMixin extends GuiScreen {
     private void manageSplashText(CallbackInfo ci){
         this.splashText = getLocalizedSplash();
         if (MENU == null) {
-            MENU = NightmareMode.isAprilFools ? CANCER_MODE
+            MENU = NMChristmasUtils.isChristmasActive() ? NIGHTMARE_MODE_CHRISTMAS
+                    : (NightmareMode.isAprilFools ? CANCER_MODE
                     : (NightmareMode.bloodmare ? (rand.nextInt(64) == 0 ? BLOODMARE : BLOODMARE_CLEAN)
-                    : (rand.nextInt(100000) == 0 ? logoList.get(rand.nextInt(logoList.size())) : NIGHTMARE_MODE));
+                    : (rand.nextInt(100000) == 0 ? logoList.get(rand.nextInt(logoList.size())) : NIGHTMARE_MODE)));
         }
     }
 
@@ -196,10 +207,53 @@ public class GuiMainMenuMixin extends GuiScreen {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
         int customTextureY = var7 + 46;
-
         int customWidth = 256;
         int customHeight = 51;
+        if (NMChristmasUtils.isChristmasActive() && MENU == NIGHTMARE_MODE_CHRISTMAS) {
+            customTextureY -= 22;
+            customHeight = 73;
+        }
 
         this.drawTexturedModalRect(var6, customTextureY, 0, 0, customWidth, customHeight);
+    }
+
+    @Inject(method = "drawScreen", at = @At("TAIL"))
+    private void renderChristmasMenuSnow(int par1, int par2, float par3, CallbackInfo ci) {
+        if (!NMChristmasUtils.isChristmasActive()) {
+            return;
+        }
+        if (!this.snowInitialized && this.width > 0 && this.height > 0) {
+            for (int i = 0; i < SNOW_COUNT; i++) {
+                this.snowX[i] = rand.nextFloat() * this.width;
+                this.snowY[i] = rand.nextFloat() * this.height;
+                this.snowSpeed[i] = 18.0F + rand.nextFloat() * 32.0F;
+                this.snowDrift[i] = (rand.nextFloat() - 0.5F) * 14.0F;
+                this.snowSize[i] = rand.nextInt(4) == 0 ? 3 : 2;
+            }
+            this.snowInitialized = true;
+            this.lastSnowTimeMs = System.currentTimeMillis();
+        }
+        long now = System.currentTimeMillis();
+        float dt = Math.min(0.1F, Math.max(0.0F, (now - this.lastSnowTimeMs) / 1000.0F));
+        this.lastSnowTimeMs = now;
+
+        for (int i = 0; i < SNOW_COUNT; i++) {
+            this.snowY[i] += this.snowSpeed[i] * dt;
+            this.snowX[i] += (this.snowDrift[i] + (float) Math.sin(now * 0.0015D + i) * 6.0F) * dt;
+            if (this.snowY[i] > this.height + 4) {
+                this.snowY[i] = -4.0F;
+                this.snowX[i] = rand.nextFloat() * this.width;
+            }
+            if (this.snowX[i] < -4) {
+                this.snowX[i] = this.width + 2;
+            } else if (this.snowX[i] > this.width + 4) {
+                this.snowX[i] = -2;
+            }
+            int ix = (int) this.snowX[i];
+            int iy = (int) this.snowY[i];
+            int sz = this.snowSize[i];
+            int color = (sz == 3) ? 0xEEFFFFFF : 0xBBE6F5FF;
+            drawRect(ix, iy, ix + sz, iy + sz, color);
+        }
     }
 }

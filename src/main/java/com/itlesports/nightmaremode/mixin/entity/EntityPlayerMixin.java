@@ -17,6 +17,7 @@ import com.itlesports.nightmaremode.achievements.NMAchievementEvents;
 import com.itlesports.nightmaremode.achievements.NMAchievements;
 import com.itlesports.nightmaremode.entity.EntityBloodWither;
 import com.itlesports.nightmaremode.item.NMItems;
+import com.itlesports.nightmaremode.item.items.christmas.ItemChristmasSocks;
 import com.itlesports.nightmaremode.mixin.interfaces.EntityAnimalInvoker;
 import com.itlesports.nightmaremode.util.elements.NMDamageSource;
 import com.itlesports.nightmaremode.util.elements.NMDifficultyParam;
@@ -409,6 +410,23 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
         }
     }
 
+    @Inject(method = "jump", at = @At("TAIL"))
+    private void nm$applyJumpFruitBonus(CallbackInfo ci) {
+        int jmp = this.getData(FRUIT_JUMP_BONUS);
+        if (jmp > 0) {
+            this.motionY += Math.min(0.45D, jmp * 0.035D);
+        }
+    }
+
+    @Inject(method = "fall", at = @At("HEAD"), cancellable = true)
+    private void preventSlimeBootFallDamage(float distance, CallbackInfo ci) {
+        ItemStack boots = ((EntityPlayer) (Object) this).inventory.armorInventory[0];
+        if (boots != null && boots.itemID == NMItems.slimeBounceBoots.itemID) {
+            this.fallDistance = 0.0F;
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "sleepInBedAt", at = @At("HEAD"),cancellable = true)
     private void preventPlayerFromSleepingIfBlocked(int par1, int par2, int par3, CallbackInfoReturnable<EnumStatus> cir){
         if(this.worldObj.getBlockId(par1, par2 + 1, par3) != 0){
@@ -424,9 +442,11 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
 
     @Unique
     private boolean isWorldUsingConfigs(int[] wConf){
-        int[] nullConf = new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-
-        return !Arrays.equals(nullConf, wConf);
+        if (wConf == null) return false;
+        for (int v : wConf) {
+            if (v != 0) return true;
+        }
+        return false;
     }
 
     @Unique private void invalidateConfig(){
@@ -790,6 +810,88 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
             }
 
             this.checkAndValidateConfig();
+        }
+
+        // christmas season: welcome message, initial present shower, ambient presents, and sock effects
+        if (!this.worldObj.isRemote) {
+            EntityPlayer selfPlayer = (EntityPlayer) (Object) this;
+
+            // apply christmas socks, holiday armor, and persisted stat fruit bonuses
+            if (this.ticksExisted % 20 == 0) {
+                ItemStack boots = selfPlayer.inventory.armorInventory[0];
+                if (boots != null && boots.getItem() instanceof ItemChristmasSocks socks) {
+                    socks.applySockEffect(selfPlayer);
+                }
+                ItemStack helm = selfPlayer.inventory.armorInventory[3];
+                if (helm != null && helm.itemID == NMItems.reindeerAntlers.itemID) {
+                    selfPlayer.addPotionEffect(new PotionEffect(Potion.moveSpeed.id, 60, 0, true));
+                    selfPlayer.addPotionEffect(new PotionEffect(Potion.jump.id, 60, 0, true));
+                }
+                int spd = this.getData(FRUIT_SPEED_BONUS);
+                if (spd > 0) {
+                    double want = 0.1D + spd * 0.008D;
+                    if (Math.abs(selfPlayer.getEntityAttribute(SharedMonsterAttributes.movementSpeed).getBaseValue() - want) > 0.0001D) {
+                        selfPlayer.getEntityAttribute(SharedMonsterAttributes.movementSpeed).setAttribute(want);
+                    }
+                }
+                int dmg = this.getData(FRUIT_DAMAGE_BONUS);
+                if (dmg > 0) {
+                    double want = 1.0D + dmg * 0.5D;
+                    if (Math.abs(selfPlayer.getEntityAttribute(SharedMonsterAttributes.attackDamage).getBaseValue() - want) > 0.0001D) {
+                        selfPlayer.getEntityAttribute(SharedMonsterAttributes.attackDamage).setAttribute(want);
+                    }
+                }
+            }
+
+            if (NMChristmasUtils.isChristmasActive()) {
+                long totalTime = this.worldObj.getTotalWorldTime();
+                if (this.ticksExisted >= 2 && !this.getData(CHRISTMAS_WELCOMED)) {
+                    this.setData(CHRISTMAS_WELCOMED, true);
+                    ChatMessageComponent welcome = new ChatMessageComponent();
+                    welcome.addKey("world.christmas.welcome");
+                    welcome.setColor(EnumChatFormatting.GOLD);
+                    selfPlayer.sendChatToPlayer(welcome);
+
+                    // initial bonus presents spread far across render distance and very high up
+                    if (this.dimension == 0 && totalTime <= 240L) {
+                        for (int i = 0; i < 16; i++) {
+                            ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 24, 110, 48, 88, this.rand);
+                        }
+                    }
+                }
+
+                // spawn Santa Zombie Boss every 10th day (10, 20, 30...)
+                if (this.dimension == 0 && this.ticksExisted % 40 == 0) {
+                    int day = NMUtils.getDayCountFromWorld(this.worldObj);
+                    if (day >= 10 && day % 10 == 0) {
+                        int lastBossDay = this.worldObj.getData(LAST_SANTA_BOSS_DAY);
+                        if (lastBossDay < day) {
+                            this.worldObj.setData(LAST_SANTA_BOSS_DAY, day);
+                            double angle = this.rand.nextDouble() * Math.PI * 2.0D;
+                            double dist = 42.0D + this.rand.nextDouble() * 18.0D;
+                            int sx = MathHelper.floor_double(this.posX + Math.cos(angle) * dist);
+                            int sz = MathHelper.floor_double(this.posZ + Math.sin(angle) * dist);
+                            int sy = Math.max(64, this.worldObj.getTopSolidOrLiquidBlock(sx, sz) + 1);
+                            com.itlesports.nightmaremode.entity.EntitySantaZombie santa = new com.itlesports.nightmaremode.entity.EntitySantaZombie(this.worldObj);
+                            santa.setLocationAndAngles(sx + 0.5D, sy, sz + 0.5D, this.rand.nextFloat() * 360.0F, 0.0F);
+                            santa.scaleForDay(day);
+                            this.worldObj.spawnEntityInWorld(santa);
+
+                            ChatMessageComponent bossMsg = new ChatMessageComponent();
+                            bossMsg.addText("" + EnumChatFormatting.DARK_RED + EnumChatFormatting.BOLD + "Ho... Ho... Ho... Santa Zombie has arrived!");
+                            selfPlayer.sendChatToPlayer(bossMsg);
+                            this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "mob.wither.spawn", 0.9F, 0.75F);
+                        }
+                    }
+                }
+
+                if (this.dimension == 0 && this.ticksExisted > 200 && this.ticksExisted % 420 == 0) {
+                    boolean isNight = !this.worldObj.isDaytime();
+                    if (this.rand.nextInt(100) < (isNight ? 65 : 45)) {
+                        ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 12, 40, this.rand);
+                    }
+                }
+            }
         }
         // manage underworld events
         if(this.dimension == UNDERWORLD_DIMENSION && devMode){

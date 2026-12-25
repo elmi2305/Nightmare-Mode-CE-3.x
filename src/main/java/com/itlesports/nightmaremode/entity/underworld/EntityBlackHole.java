@@ -12,6 +12,7 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
 
     private int lifeTimer = 200;
     private double radius;
+    private boolean enemiesOnly = false;
 
     public EntityBlackHole(World world) {
         super(world);
@@ -34,6 +35,16 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
     public EntityBlackHole(World world, double x, double y, double z, double rad) {
         this(world, x, y, z);
         this.radius = rad;
+    }
+
+    public EntityBlackHole setEnemiesOnly(boolean enemiesOnly) {
+        this.enemiesOnly = enemiesOnly;
+        return this;
+    }
+
+    public EntityBlackHole setLifeTimer(int ticks) {
+        this.lifeTimer = ticks;
+        return this;
     }
 
     @Override
@@ -110,6 +121,7 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
 
         for (EntityLivingBase living : entities) {
             if (living instanceof EntityBlackHole) continue;
+            if (this.enemiesOnly && living instanceof EntityPlayer) continue;
 
             double dx = this.posX - living.posX;
             double dy = this.posY + 0.6D - living.posY;
@@ -184,11 +196,15 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
 
     private void explode() {
         if (!this.worldObj.isRemote) {
-            this.worldObj.createExplosion(this, this.posX, this.posY, this.posZ, 4.5F, true);
+            if (!this.enemiesOnly) {
+                this.worldObj.createExplosion(this, this.posX, this.posY, this.posZ, 4.5F, true);
+            } else {
+                this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "random.explode", 1.5F, 0.85F);
+            }
             AxisAlignedBB box = this.boundingBox.expand(7.0D, 5.0D, 7.0D);
             List<EntityLivingBase> list = this.worldObj.getEntitiesWithinAABB(EntityLivingBase.class, box);
             for (EntityLivingBase e : list) {
-                if (e != this) {
+                if (e != this && (!this.enemiesOnly || !(e instanceof EntityPlayer))) {
                     e.attackEntityFrom(DamageSource.magic, 14.0F);
                 }
             }
@@ -199,6 +215,7 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
     public void writeEntityToNBT(NBTTagCompound nbt) {
         nbt.setInteger("Life", this.lifeTimer);
         nbt.setDouble("radius", this.radius);
+        nbt.setBoolean("EnemiesOnly", this.enemiesOnly);
         super.writeEntityToNBT(nbt);
     }
 
@@ -206,6 +223,7 @@ public class EntityBlackHole extends EntityLiving implements EntityWithCustomPac
     public void readEntityFromNBT(NBTTagCompound nbt) {
         this.lifeTimer = nbt.getInteger("Life");
         this.radius = nbt.getDouble(("radius"));
+        this.enemiesOnly = nbt.getBoolean("EnemiesOnly");
         super.readEntityFromNBT(nbt);
     }
 

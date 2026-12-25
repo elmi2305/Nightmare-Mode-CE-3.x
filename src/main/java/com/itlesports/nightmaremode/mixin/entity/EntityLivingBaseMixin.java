@@ -152,4 +152,79 @@ public abstract class EntityLivingBaseMixin extends Entity {
             AchievementEventDispatcher.triggerEvent(NMAchievementEvents.MobSnowballedByPlayerEvent.class, this.lastSnowBaller, true);
         }
     }
+
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "attackEntityFrom", at = @At("HEAD"), argsOnly = true, index = 2)
+    private float nm$applyResistFruitReduction(float dmg) {
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (self instanceof EntityPlayer player) {
+            int res = player.getData(btw.community.nightmaremode.NightmareMode.FRUIT_RESIST_BONUS);
+            if (res > 0) {
+                float mult = Math.max(0.4F, 1.0F - res * 0.03F);
+                return dmg * mult;
+            }
+        }
+        return dmg;
+    }
+
+    @Inject(method = "attackEntityFrom", at = @At("RETURN"))
+    private void nm$handleChristmasChestplateEffects(DamageSource src, float dmg, CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValue() || this.worldObj.isRemote) return;
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (!(self instanceof EntityPlayer player)) return;
+        if (!(src.getEntity() instanceof EntityLivingBase attacker) || attacker == player) return;
+
+        ItemStack chest = player.inventory.armorInventory[2];
+        if (chest == null) return;
+
+        if (chest.itemID == com.itlesports.nightmaremode.item.NMItems.snowmanScarf.itemID) {
+            EntitySnowman snowman = new EntitySnowman(this.worldObj);
+            snowman.setPosition(player.posX, player.posY, player.posZ);
+            snowman.setAttackTarget(attacker);
+            snowman.setRevengeTarget(attacker);
+            this.worldObj.spawnEntityInWorld(snowman);
+            this.worldObj.playSoundEffect(player.posX, player.posY, player.posZ, "step.snow", 1.0F, 0.9F);
+        } else if (chest.itemID == com.itlesports.nightmaremode.item.NMItems.uglyChristmasSweater.itemID) {
+            if (this.rand.nextInt(3) == 0) {
+                attacker.addPotionEffect(new PotionEffect(Potion.moveSlowdown.id, 60, 1));
+            }
+        }
+    }
+
+    @Inject(method = "onDeath", at = @At("TAIL"))
+    private void nm$dropChristmasStarTopper(DamageSource src, CallbackInfo ci) {
+        if (this.worldObj.isRemote) return;
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (!(self instanceof IMob)) return;
+
+        // Blood Elf Shoes: drastically boosts blood orb drops during blood moons + small chance anytime!
+        if (src != null && src.getEntity() instanceof EntityPlayer killer) {
+            ItemStack boots = killer.inventory.armorInventory[0];
+            if (boots != null && boots.itemID == com.itlesports.nightmaremode.item.NMItems.bloodElfShoes.itemID) {
+                if (NMUtils.getIsBloodMoon()) {
+                    if (this.rand.nextInt(100) < 75) {
+                        this.entityDropItem(new ItemStack(com.itlesports.nightmaremode.item.NMItems.bloodOrb, 1 + (this.rand.nextInt(3) == 0 ? 1 : 0)), 0.2F);
+                    }
+                } else {
+                    if (this.rand.nextInt(100) < 5) {
+                        this.entityDropItem(new ItemStack(com.itlesports.nightmaremode.item.NMItems.bloodOrb, 1), 0.2F);
+                    }
+                }
+            }
+        }
+
+        if (!com.itlesports.nightmaremode.util.NMChristmasUtils.isChristmasActive()) return;
+
+        int roll = this.rand.nextInt(10000);
+        int tier = -1;
+        if (roll < 5) tier = 5;        // 0.05% mythical
+        else if (roll < 23) tier = 4;  // 0.18% legendary
+        else if (roll < 73) tier = 3;  // 0.50% epic
+        else if (roll < 193) tier = 2; // 1.20% rare
+        else if (roll < 443) tier = 1; // 2.50% uncommon
+        else if (roll < 943) tier = 0; // 5.00% common
+
+        if (tier >= 0) {
+            this.entityDropItem(new ItemStack(com.itlesports.nightmaremode.item.NMItems.starTopper, 1, tier), 0.2F);
+        }
+    }
 }

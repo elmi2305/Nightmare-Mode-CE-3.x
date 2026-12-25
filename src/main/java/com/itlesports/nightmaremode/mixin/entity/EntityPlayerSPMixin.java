@@ -2,6 +2,7 @@ package com.itlesports.nightmaremode.mixin.entity;
 
 import btw.community.nightmaremode.NightmareMode;
 import com.itlesports.nightmaremode.util.NMUtils;
+import com.itlesports.nightmaremode.item.NMItems;
 import com.itlesports.nightmaremode.NightmareModeAddon;
 import com.itlesports.nightmaremode.util.interfaces.IPlayerDirectionTracker;
 import net.minecraft.src.*;
@@ -15,6 +16,41 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityPlayerSP.class)
 public abstract class EntityPlayerSPMixin extends EntityPlayer implements IPlayerDirectionTracker {
     @Unique private boolean oldBloodMoon = false;
+    @Unique private boolean rebounding;
+
+    @Inject(method = "onLivingUpdate", at = @At("HEAD"))
+    private void continueSlimeHop(CallbackInfo ci) {
+        // send one normal ground contact to the server, then skip ground drag and auto-jump
+        if (this.rebounding && this.motionY > 0) this.onGround = false;
+        this.rebounding = false;
+    }
+
+    @Override
+    public void moveEntityWithHeading(float strafe, float forward) {
+        ItemStack feet = this.inventory.armorInventory[0];
+        boolean bouncing = feet != null && feet.itemID == NMItems.slimeBounceBoots.itemID
+                && !this.isSneaking() && !this.capabilities.isFlying && !this.isRiding()
+                && !this.isOnLadder() && !this.isInWater() && !this.handleLavaMovement();
+        double incomingY = this.motionY;
+        boolean airborne = !this.onGround;
+        super.moveEntityWithHeading(strafe, forward);
+        if (!bouncing || !airborne || this.isInWater() || this.isOnLadder() || this.handleLavaMovement()) return;
+
+        // preserve air steering while reducing the vanilla 0.91 drag, without boosting knockback
+        double speed = Math.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
+        if (speed > 0.0D && speed < 0.72D) {
+            double retention = Math.min(0.985D / 0.91D, 0.72D / speed);
+            this.motionX *= retention;
+            this.motionZ *= retention;
+        }
+        if (this.onGround && incomingY < -0.20D) {
+            // collision has already zeroed vertical motion. predict the impulse locally
+            this.motionY = Math.min(1.35D, Math.max(0.42D, -incomingY * 0.9D));
+            this.isAirBorne = true;
+            this.rebounding = true;
+            this.playSound("mob.slime.big", 0.85F, 1.1F);
+        }
+    }
 
     public EntityPlayerSPMixin(World par1World, String par2Str) {
         super(par1World, par2Str);

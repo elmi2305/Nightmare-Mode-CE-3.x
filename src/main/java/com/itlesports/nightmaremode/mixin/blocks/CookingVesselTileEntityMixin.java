@@ -20,4 +20,9 @@ public class CookingVesselTileEntityMixin {
     private int lowerCookTimeVisually(int constant){
         return Math.max(constant - 2800, 400);
     }
+
+    @ModifyConstant(method = "attemptToCookWithManager", constant = @Constant(intValue = 8), remap = false)
+    private int nm$allowAllOutputSlots(int constant) {
+        return 26;
+    }
 }

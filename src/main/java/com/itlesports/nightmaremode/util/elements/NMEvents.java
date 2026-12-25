@@ -59,6 +59,7 @@ public class NMEvents {
         private final ConditionType condition;
         private final int constant;
         private boolean wasChosen;
+        private int lastAnnouncedDay = -1;
         public final int id;
         public final int worldStateRequirement;
         public final EnumChatFormatting color;
@@ -135,8 +136,10 @@ public class NMEvents {
         protected abstract void doCustomEventLogic(World w);
 
         public void displayEventAndStart(World w){
-            if(this.wasChosen) return;
-            // this helps it only run initialization logic once!
+            int currentDay = NMUtils.getDayCountFromWorld(w);
+            if(this.wasChosen || this.lastAnnouncedDay == currentDay) return;
+            this.lastAnnouncedDay = currentDay;
+            // this helps it only run initialization logic once per day!
             this.doCustomEventLogic(w);
             if(this.string == null) return; // event does not want to be displayed in chat
 
@@ -157,6 +160,9 @@ public class NMEvents {
     }
 
     public static void onServerTick(WorldServer w){
+        if (w.provider.dimensionId != 0) {
+            return;
+        }
         SimpleEvent chosen = null;
 
         if(w.getMinecraftServer().getCurrentPlayerCount() == 0){

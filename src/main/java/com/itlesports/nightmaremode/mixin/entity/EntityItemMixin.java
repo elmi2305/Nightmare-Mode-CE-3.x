@@ -21,6 +21,44 @@ public abstract class EntityItemMixin extends Entity {
         super(par1World);
     }
 
+    @Inject(method = "onUpdate", at = @At("HEAD"), cancellable = true)
+    private void nm$guardNullItemStack(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        ItemStack stack = this.getEntityItem();
+        if (stack == null || stack.getItem() == null) {
+            this.setDead();
+            ci.cancel();
+            return;
+        }
+        if (!this.worldObj.isRemote) {
+            // Infinite Crude Torch dies permanently in rain or water -> becomes regular unlit torch
+            if (stack.itemID == NMItems.infiniteCrudeTorch.itemID) {
+                int bx = MathHelper.floor_double(this.posX);
+                int by = MathHelper.floor_double(this.posY);
+                int bz = MathHelper.floor_double(this.posZ);
+                if (this.isInWater() || (this.worldObj.isRaining() && this.worldObj.canLightningStrikeAt(bx, by, bz))) {
+                    this.worldObj.playSoundEffect(this.posX, this.posY, this.posZ, "random.fizz", 0.6F, 2.2F);
+                    ((EntityItem) (Object) this).setEntityItemStack(new ItemStack(btw.block.BTWBlocks.finiteUnlitTorch, 1));
+                }
+            }
+            // Lightning Bolt item spawns lightning 3 seconds (60 ticks) after contacting ground!
+            if (stack.itemID == NMItems.lightningBolt.itemID && this.onGround) {
+                NBTTagCompound tag = stack.getTagCompound();
+                if (tag == null) {
+                    tag = new NBTTagCompound();
+                    stack.setTagCompound(tag);
+                }
+                int groundTicks = tag.getInteger("GroundTicks") + 1;
+                if (groundTicks >= 60) {
+                    this.worldObj.addWeatherEffect(new EntityLightningBolt(this.worldObj, this.posX, this.posY, this.posZ));
+                    this.setDead();
+                    ci.cancel();
+                } else {
+                    tag.setInteger("GroundTicks", groundTicks);
+                }
+            }
+        }
+    }
+
     @Inject(method = "attackEntityFrom", at = @At("HEAD"),cancellable = true)
     private void bloodOrbImmunity(DamageSource par1DamageSource, float par2, CallbackInfoReturnable<Boolean> cir){
         if(this.getEntityItem() != null && !this.getIsItemBurnable(this.getEntityItem())){

@@ -7,6 +7,7 @@ public class ItemLightningBolt extends NMItem {
 
     public ItemLightningBolt(int id) {
         super(id);
+        this.maxStackSize = 1;
     }
 
     @Override
@@ -24,6 +25,9 @@ public class ItemLightningBolt extends NMItem {
         }
         Entity bolt = new EntityLightningBolt(w,par4 + 0.5, (double)par5 + var12 + 1.5, (double)par6 + 0.5);
         w.addWeatherEffect(bolt);
+        if (!par2EntityPlayer.capabilities.isCreativeMode) {
+            --par1ItemStack.stackSize;
+        }
         return true;
     }
 }

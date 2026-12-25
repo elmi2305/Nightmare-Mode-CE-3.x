@@ -148,13 +148,14 @@ public abstract class GuiSelectWorldMixin extends GuiScreen implements GuiSelect
         this.lastMouseX = par1;
         this.lastMouseY = par2;
     }
-    @Inject(method = "actionPerformed", at = @At(value = "INVOKE", target = "Lnet/minecraft/src/GuiSelectWorld;getDeleteWorldScreen(Lnet/minecraft/src/GuiScreen;Ljava/lang/String;I)Lnet/minecraft/src/GuiYesNo;"))
-    private void removeFromFavoritesWhenPressedDelete(GuiButton par1GuiButton, CallbackInfo ci){
-        String var2 = this.getSaveName(this.selectedWorld);
-        this.favoritedWorlds.remove(var2);
-        this.validateTextFile();
-        // this removes the world name from the favorites list when the delete button is clicked REGARDLESS of whether the user presses Y/N
-        // technically, this should only trigger when the user selects Yes, but it doesn't matter
+    @Inject(method = "confirmClicked", at = @At("HEAD"))
+    private void removeFromFavoritesWhenConfirmedDelete(boolean confirmed, int worldIndex, CallbackInfo ci){
+        if (confirmed && this.saveList != null && worldIndex >= 0 && worldIndex < this.saveList.size()) {
+            String filename = ((SaveFormatComparator) this.saveList.get(worldIndex)).getFileName();
+            if (this.favoritedWorlds.remove(filename)) {
+                this.validateTextFile();
+            }
+        }
     }
 
     @Override
