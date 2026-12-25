@@ -6,7 +6,6 @@ import com.itlesports.nightmaremode.nmgui.GuiTexturedButton;
 import com.itlesports.nightmaremode.nmgui.GuiWorldInfoConfig;
 import com.itlesports.nightmaremode.util.NMChristmasUtils;
 import com.itlesports.nightmaremode.util.NMUtils;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Final;
@@ -106,7 +105,8 @@ public class GuiMainMenuMixin extends GuiScreen {
     @Inject(method = "actionPerformed", at = @At("TAIL"), cancellable = true)
     private void doCustomButton(GuiButton par1GuiButton, CallbackInfo ci){
         if(par1GuiButton.id == 33){
-            if (this.createClicked) {
+            // login briefly opens a fresh main menu before the client world exists
+            if (this.createClicked || this.mc.currentScreen != this || this.mc.getIntegratedServer() != null) {
                 return;
             }
 
@@ -126,10 +126,6 @@ public class GuiMainMenuMixin extends GuiScreen {
             String mostRecentWorld = NMUtils.updateWorldName(((SaveFormatComparator) saveList.get(0)).getDisplayName());
 
             try {
-                if (MinecraftServer.getServer() != null) {
-                    MinecraftServer.getServer().stopServer();
-                    this.mc.loadWorld(null);
-                }
                 this.mc.launchIntegratedServer(NMUtils.makeUseableName(mostRecentWorld,this.mc), mostRecentWorld.trim(), settings);
                 this.mc.statFileWriter.readStat(StatList.createWorldStat, 1);
             } catch (Exception e) {

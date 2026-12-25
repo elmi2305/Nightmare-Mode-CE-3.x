@@ -889,10 +889,14 @@ public abstract class EntityPlayerMixin extends EntityLivingBase implements Enti
                     }
                 }
 
-                if (this.dimension == 0 && this.ticksExisted > 200 && this.ticksExisted % 420 == 0) {
+                if (this.dimension == 0 && this.ticksExisted > 200 && this.ticksExisted % 320 == 0) {
                     boolean isNight = !this.worldObj.isDaytime();
                     if (this.rand.nextInt(100) < (isNight ? 65 : 45)) {
-                        ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 10, 64, this.rand);
+                        int multiRoll = this.rand.nextInt(100);
+                        int count = multiRoll < 70 ? 1 : (multiRoll < 92 ? 2 : 3);
+                        for (int i = 0; i < count; i++) {
+                            ChristmasPresentLoot.spawnFallingPresentNear(this.worldObj, this.posX, this.posZ, 10, 64, this.rand);
+                        }
                     }
                 }
             }

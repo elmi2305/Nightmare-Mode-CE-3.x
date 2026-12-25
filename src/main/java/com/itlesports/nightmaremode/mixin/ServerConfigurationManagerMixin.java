@@ -42,8 +42,17 @@ public class ServerConfigurationManagerMixin {
 
     @Inject(method = "respawnPlayer", at = @At("RETURN"))
     private void forgetUsedBed(EntityPlayerMP oldPlayer, int dimension, boolean leavingEnd, CallbackInfoReturnable<EntityPlayerMP> cir) {
-        if (leavingEnd || !BlockComfyBed.isBound(oldPlayer)) return;
         EntityPlayerMP player = cir.getReturnValue();
+        if (!leavingEnd && !MinecraftServer.getIsServer()
+                && com.itlesports.nightmaremode.util.NMChristmasUtils.isChristmasActive()
+                && player != null && player.worldObj != null && player.dimension == 0) {
+            int count = 3 + player.worldObj.rand.nextInt(4);
+            for (int i = 0; i < count; i++) {
+                com.itlesports.nightmaremode.util.ChristmasPresentLoot.spawnFallingPresentNear(
+                        player.worldObj, player.posX, player.posZ, 14, 64, 28, 76, player.worldObj.rand);
+            }
+        }
+        if (leavingEnd || !BlockComfyBed.isBound(oldPlayer)) return;
         if (player.isSpawnForced() && oldPlayer.getBedLocation().equals(player.getBedLocation())) {
             player.setSpawnChunk(null, false);
         }
